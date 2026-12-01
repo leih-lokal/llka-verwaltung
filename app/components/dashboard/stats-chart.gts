@@ -9,11 +9,8 @@ import { on } from '@ember/modifier';
 import { htmlSafe } from '@ember/template';
 import { modifier } from 'ember-modifier';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  transformStatsForChart,
-  type ChartDataPoint,
-  type StatsResponse,
-} from '@/lib/dashboard/stats';
+import type { StatsResponse } from '@/lib/api/stats';
+import { transformStatsForChart, type ChartDataPoint } from '@/lib/utils/stats';
 
 type SeriesKey = 'activeCustomers' | 'rentals' | 'newCustomers' | 'totalItems';
 

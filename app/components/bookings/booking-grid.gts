@@ -12,6 +12,7 @@
 
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
 import { cached, tracked } from '@glimmer/tracking';
@@ -27,6 +28,7 @@ import type {
   GridDate,
   ItemColumn,
 } from '@/lib/utils/booking-grid';
+import type SettingsService from '@/services/settings';
 import type { BookingExpanded } from '@/types';
 
 interface DragState {
@@ -105,8 +107,20 @@ class BookingGrid extends Component<BookingGridSignature> {
   @tracked dragState: DragState | null = null;
   mousePosition = { x: 0, y: 0 };
   today = new Date();
-  // The mock settings have no opening hours, so the defaults apply
-  closedWeekdays = getClosedWeekdays(undefined);
+  @service declare settings: SettingsService;
+
+  // Days without opening hours are shaded; the defaults apply while the
+  // settings service has no opening hours
+  @cached
+  get closedWeekdays() {
+    const source = this.settings as unknown as {
+      opening_hours?: unknown;
+      settings?: { opening_hours?: unknown };
+    };
+    return getClosedWeekdays(
+      source.settings?.opening_hours ?? source.opening_hours,
+    );
+  }
 
   @cached
   get columnKeyToIndex() {

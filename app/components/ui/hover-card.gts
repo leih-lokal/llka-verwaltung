@@ -94,8 +94,10 @@ class HoverCard extends Component<HoverCardSignature> {
     };
   }
 
-  <template>{{! template-lint-disable no-yield-only }}
-    {{yield}}</template>
+  <template>
+    {{! template-lint-disable no-yield-only }}
+    {{yield}}
+  </template>
 }
 
 interface HoverCardTriggerSignatureAsChild {
@@ -125,8 +127,7 @@ interface HoverCardTriggerSignatureAsRoot {
 }
 
 type HoverCardTriggerSignature =
-  | HoverCardTriggerSignatureAsChild
-  | HoverCardTriggerSignatureAsRoot;
+  HoverCardTriggerSignatureAsChild | HoverCardTriggerSignatureAsRoot;
 
 class HoverCardTrigger extends Component<HoverCardTriggerSignature> {
   @consume(HoverCardContext) context!: ContextRegistry[typeof HoverCardContext];
@@ -160,7 +161,8 @@ class HoverCardTrigger extends Component<HoverCardTriggerSignature> {
     };
   });
 
-  <template>{{#if @asChild}}
+  <template>
+    {{#if @asChild}}
       {{yield (hash modifiers=this.applyTriggerBehavior)}}
     {{else}}
       <span
@@ -173,7 +175,8 @@ class HoverCardTrigger extends Component<HoverCardTriggerSignature> {
       >
         {{yield}}
       </span>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface HoverCardContentSignature {
@@ -231,8 +234,7 @@ class HoverCardContent extends Component<HoverCardContentSignature> {
       'left-end': 'left-end',
     };
 
-    const placement =
-      placementMap[`${side}-${align}`] || ('bottom');
+    const placement = placementMap[`${side}-${align}`] || 'bottom';
 
     const update = () => {
       void computePosition(triggerElement, element, {
@@ -264,11 +266,12 @@ class HoverCardContent extends Component<HoverCardContentSignature> {
 
   get positionStyle() {
     return htmlSafe(
-      `position: fixed; left: ${this.x}px; top: ${this.y}px; z-index: 50;`
+      `position: fixed; left: ${this.x}px; top: ${this.y}px; z-index: 50;`,
     );
   }
 
-  <template>{{#if this.context.isRendered}}
+  <template>
+    {{#if this.context.isRendered}}
       {{#in-element this.destinationElement insertBefore=null}}
         <div
           class={{cn
@@ -287,7 +290,8 @@ class HoverCardContent extends Component<HoverCardContentSignature> {
           {{yield}}
         </div>
       {{/in-element}}
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 export { HoverCard, HoverCardTrigger, HoverCardContent };

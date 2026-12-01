@@ -2,10 +2,11 @@
  * Bookings page — spreadsheet-like grid for managing protected item bookings
  */
 
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
-import { cached, tracked } from '@glimmer/tracking';
+import { tracked } from '@glimmer/tracking';
 
 import { BookingDetailPopover } from '@/components/bookings/booking-detail-popover';
 import { BookingGrid } from '@/components/bookings/booking-grid';
@@ -13,17 +14,21 @@ import { BookingToolbar } from '@/components/bookings/booking-toolbar';
 import { CreateBookingDialog } from '@/components/bookings/create-booking-dialog';
 import { CustomerPickerPopover } from '@/components/bookings/customer-picker-popover';
 import { RentalDetailSheet } from '@/components/detail-sheets/rental-detail-sheet';
+import { BookingConflictError, createBookings } from '@/lib/api/bookings';
 import { BookingGridState } from '@/lib/bookings/booking-grid-state';
-import {
-  BookingConflictError,
-  createBookings,
-} from '@/lib/bookings/create-bookings';
-import { buildRentalFromBooking } from '@/lib/bookings/rental-from-booking';
+import { collections } from '@/lib/pocketbase/client';
+import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
+import { buildRentalTemplate } from '@/lib/utils/rental-template';
 import { BookingStatus } from '@/types';
 
-import type DbService from '@/services/db';
 import type ToastService from '@/services/toast';
-import type { BookingExpanded, Customer, RentalExpanded } from '@/types';
+import type {
+  Booking,
+  BookingExpanded,
+  Customer,
+  RentalExpanded,
+} from '@/types';
+import type Owner from '@ember/owner';
 
 import CalendarRange from '~icons/lucide/calendar-range';
 import Loader2 from '~icons/lucide/loader-circle';
@@ -51,12 +56,23 @@ function toDateString(d: Date): string {
 }
 
 class BookingsPage extends Component {
-  @service declare db: DbService;
   @service declare toast: ToastService;
 
-  @cached
-  get grid() {
-    return new BookingGridState(this.db);
+  grid = new BookingGridState(this);
+
+  constructor(owner: Owner, args: object) {
+    super(owner, args);
+    void this.grid.refetch();
+    subscribeRealtime<Booking>(this, 'booking', {
+      onCreated: this.grid.refetch,
+      onUpdated: this.grid.refetch,
+      onDeleted: this.grid.refetch,
+      onResubscribe: this.grid.refetch,
+    });
+  }
+
+  get isGone() {
+    return isDestroying(this) || isDestroyed(this);
   }
 
   @tracked pickerOpen = false;
@@ -104,7 +120,7 @@ class BookingsPage extends Component {
     this.pickerOpen = true;
   };
 
-  handleCustomerSelected = (
+  handleCustomerSelected = async (
     customer: Customer | null,
     manualName?: string,
     quantity?: number,
@@ -125,8 +141,7 @@ class BookingsPage extends Component {
     try {
       // One booking per copy; refused if the copies aren't free
       const item = this.grid.items.find((i) => i.id === pending.itemId);
-      createBookings(
-        this.db,
+      await createBookings(
         {
           item: pending.itemId,
           customer: customer?.id || '',
@@ -140,10 +155,12 @@ class BookingsPage extends Component {
         count,
         item?.copies,
       );
+      if (this.isGone) return;
 
       this.toast.success(
         count > 1 ? `${count} Buchungen erstellt` : 'Buchung erstellt',
       );
+      void this.grid.refetch();
     } catch (err) {
       if (!(err instanceof BookingConflictError)) {
         console.error('Error creating booking:', err);
@@ -153,7 +170,7 @@ class BookingsPage extends Component {
         'Fehler beim Erstellen der Buchung';
       this.toast.error(message);
     } finally {
-      this.pendingBooking = null;
+      if (!this.isGone) this.pendingBooking = null;
     }
   };
 
@@ -163,32 +180,54 @@ class BookingsPage extends Component {
     this.detailOpen = true;
   };
 
-  handleConvertToRental = (booking: BookingExpanded) => {
+  handleConvertToRental = async (booking: BookingExpanded) => {
     this.detailOpen = false;
 
     // Active or returned booking with linked rental → open that rental
     if (booking.associated_rental) {
-      const rental = this.db.find<RentalExpanded>(
-        'rentals',
-        booking.associated_rental,
-      );
-      if (!rental) {
-        this.toast.error('Zugehörige Ausleihe nicht gefunden');
-        return;
+      try {
+        const rental = await collections
+          .rentals()
+          .getOne<RentalExpanded>(booking.associated_rental, {
+            expand: 'customer,items',
+          });
+        if (this.isGone) return;
+        this.rentalFromBooking = rental;
+        this.isRentalSheetOpen = true;
+      } catch (err) {
+        console.error('Error fetching linked rental:', err);
+        if (!this.isGone)
+          this.toast.error('Zugehörige Ausleihe nicht gefunden');
       }
-      this.rentalFromBooking = rental;
-      this.isRentalSheetOpen = true;
       return;
     }
 
     // Reserved booking → create a new rental pre-filled from booking
-    this.rentalFromBooking = buildRentalFromBooking(this.db, booking);
+    let customer = booking.expand?.customer;
+    if (booking.customer) {
+      try {
+        customer = await collections
+          .customers()
+          .getOne<Customer>(booking.customer);
+      } catch (err) {
+        console.error('Error fetching customer:', err);
+      }
+      if (this.isGone) return;
+    }
+
+    this.rentalFromBooking = buildRentalTemplate({
+      customer,
+      items: booking.expand?.item ? [booking.expand.item] : [],
+      expectedOn: booking.end_date,
+      remark: booking.notes,
+    });
     this.isRentalSheetOpen = true;
   };
 
   handleRentalSave = () => {
     this.isRentalSheetOpen = false;
     this.rentalFromBooking = null;
+    void this.grid.refetch();
   };
 
   setPickerOpen = (open: boolean) => {
@@ -209,7 +248,10 @@ class BookingsPage extends Component {
   };
 
   openCreateDialog = () => this.setCreateDialogOpen(true);
-  closeCreateDialog = () => this.setCreateDialogOpen(false);
+  handleCreated = () => {
+    this.setCreateDialogOpen(false);
+    void this.grid.refetch();
+  };
 
   <template>
     {{#if this.grid.unsupported}}
@@ -268,6 +310,7 @@ class BookingsPage extends Component {
           @open={{this.detailOpen}}
           @onOpenChange={{this.setDetailOpen}}
           @anchorPosition={{this.detailAnchor}}
+          @onChanged={{this.grid.refetch}}
           @onConvertToRental={{this.handleConvertToRental}}
         />
 
@@ -283,7 +326,7 @@ class BookingsPage extends Component {
           @open={{this.createDialogOpen}}
           @onOpenChange={{this.setCreateDialogOpen}}
           @items={{this.grid.items}}
-          @onCreated={{this.closeCreateDialog}}
+          @onCreated={{this.handleCreated}}
         />
       </div>
     {{/if}}

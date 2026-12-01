@@ -2,7 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { array, fn } from '@ember/helper';
 import { on } from '@ember/modifier';
-import { service } from '@ember/service';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { Button } from '@/components/ui/button';
 import {
   Command,
@@ -20,29 +20,12 @@ import {
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/utils/formatting';
-import type DbService from '@/services/db';
-import { ItemStatus, type Item } from '@/types';
+import { collections, pb } from '@/lib/pocketbase/client';
+import type { Item } from '@/types';
 import CheckIcon from '~icons/lucide/check';
 import ChevronsUpDownIcon from '~icons/lucide/chevrons-up-down';
 
-const contains = (value: string | undefined, term: string) =>
-  (value ?? '').toLowerCase().includes(term.toLowerCase());
-
-/** Rentable items (instock or reserved) matching iid, name, brand or model. */
-export function searchItems(items: Item[], term: string) {
-  const iid = /^\d+$/.test(term) ? parseInt(term, 10) : null;
-  return items
-    .filter(
-      (item) =>
-        (item.status === ItemStatus.InStock ||
-          item.status === ItemStatus.Reserved) &&
-        (item.iid === iid ||
-          contains(item.name, term) ||
-          contains(item.brand, term) ||
-          contains(item.model, term)),
-    )
-    .sort((a, b) => a.name.localeCompare(b.name));
-}
+const SEARCH_DEBOUNCE_MS = 300;
 
 interface ItemPickerSignature {
   Args: {
@@ -54,15 +37,55 @@ interface ItemPickerSignature {
 }
 
 class ItemPicker extends Component<ItemPickerSignature> {
-  @service declare db: DbService;
-
   @tracked open = false;
   @tracked search = '';
-  isSearching = false;
+  @tracked results: Item[] = [];
+  @tracked isSearching = false;
 
-  get results() {
-    if (this.search.length < 2) return [];
-    return searchItems(this.db.items, this.search).slice(0, 20);
+  private searchTimer?: ReturnType<typeof setTimeout>;
+  private requestId = 0;
+
+  willDestroy() {
+    super.willDestroy();
+    clearTimeout(this.searchTimer);
+  }
+
+  private async runSearch(term: string) {
+    const requestId = ++this.requestId;
+    const isStale = () =>
+      requestId !== this.requestId || isDestroying(this) || isDestroyed(this);
+    this.isSearching = true;
+    try {
+      const filters = [];
+      if (/^\d+$/.test(term)) filters.push(`iid=${parseInt(term, 10)}`);
+      filters.push(
+        pb.filter('name ~ {:q} || brand ~ {:q} || model ~ {:q}', { q: term }),
+      );
+      const result = await collections.items().getList<Item>(1, 20, {
+        filter: `(${filters.join(' || ')}) && (status='instock' || status='reserved')`,
+        sort: 'name',
+      });
+      if (!isStale()) this.results = result.items;
+    } catch (err) {
+      console.error('Error searching items:', err);
+    } finally {
+      if (!isStale()) this.isSearching = false;
+    }
+  }
+
+  private setSearchTerm(term: string) {
+    this.search = term;
+    clearTimeout(this.searchTimer);
+    if (term.length < 2) {
+      this.requestId++;
+      this.results = [];
+      this.isSearching = false;
+      return;
+    }
+    this.searchTimer = setTimeout(
+      () => void this.runSearch(term),
+      SEARCH_DEBOUNCE_MS,
+    );
   }
 
   get searched() {
@@ -78,14 +101,14 @@ class ItemPicker extends Component<ItemPickerSignature> {
   };
 
   setSearch = (event: Event) => {
-    this.search = (event.target as HTMLInputElement).value;
+    this.setSearchTerm((event.target as HTMLInputElement).value);
   };
 
   select = (item: Item) => {
     // an item that is already selected leaves the popover open, as in React
     if (!this.isSelected(item)) {
       this.open = false;
-      this.search = '';
+      this.setSearchTerm('');
     }
     this.args.onSelect(item);
   };
@@ -100,7 +123,9 @@ class ItemPicker extends Component<ItemPickerSignature> {
     this.args.selected.some((each) => each.id === item.id);
 
   thumbnail = (item: Item) =>
-    item.images?.[0] ? this.db.itemImageUrl(item, item.images[0]) : null;
+    item.images?.[0]
+      ? pb.files.getURL(item, item.images[0], { thumb: '40x40f' })
+      : null;
 
   <template>
     <Popover @open={{this.open}} @onOpenChange={{this.setOpen}}>

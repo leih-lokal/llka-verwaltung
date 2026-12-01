@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
@@ -46,16 +47,23 @@ import {
 } from '@/lib/constants/statuses';
 import { getHighlightColorClasses } from '@/lib/constants/colors';
 import { DOCUMENTATION } from '@/lib/constants/documentation';
+import { compressImage } from '@/lib/image/compress';
 import {
+  itemFormData,
   itemFormValues,
-  itemRecordValues,
-  itemRentalHistory,
   validateItemForm,
 } from '@/lib/items/item-form';
 import type { ItemFormErrors, ItemFormValues } from '@/lib/items/item-form';
-import type { GermanCategory, Item, RentalExpanded } from '@/types';
-import { ItemStatus } from '@/types';
-import type DbService from '@/services/db';
+import { collections, pb } from '@/lib/pocketbase/client';
+import { fetchNextIid } from '@/lib/utils/next-iid';
+import type {
+  GermanCategory,
+  ImageCompressionSettings,
+  Item,
+  RentalExpanded,
+} from '@/types';
+import { DEFAULT_IMAGE_COMPRESSION, ItemStatus } from '@/types';
+import type SettingsService from '@/services/settings';
 import type ToastService from '@/services/toast';
 import { RentalDetailSheet } from './rental-detail-sheet';
 import { FormHelpPanel, HelpCollapsed } from './form-help-panel';
@@ -110,6 +118,20 @@ const VALIDATED_FIELDS = [
   'parts',
 ] as const;
 
+const COMPRESS_CONCURRENCY = 4;
+
+async function compressInBatches(
+  files: File[],
+  cfg: ImageCompressionSettings,
+): Promise<File[]> {
+  const out: File[] = [];
+  for (let i = 0; i < files.length; i += COMPRESS_CONCURRENCY) {
+    const batch = files.slice(i, i + COMPRESS_CONCURRENCY);
+    out.push(...(await Promise.all(batch.map((f) => compressImage(f, cfg)))));
+  }
+  return out;
+}
+
 const START_MONTH = new Date(2020, 0);
 const END_MONTH = new Date(2030, 11);
 
@@ -146,10 +168,13 @@ const VIEW_TH_CLASS =
 
 /** Displays and edits item information with rental history. */
 class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
-  @service declare db: DbService;
+  @service declare settings: SettingsService;
   @service declare toast: ToastService;
 
   @tracked isEditMode = false;
+  @tracked isLoading = false;
+  @tracked rentals: RentalExpanded[] = [];
+  @tracked isLoadingHistory = false;
   @tracked showCancelDialog = false;
   // true when the cancel dialog was opened by closing the sheet
   @tracked closeOnDiscard = false;
@@ -164,7 +189,11 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 
   @tracked existingImages: string[] = [];
   @tracked newImages: NewImage[] = [];
+  @tracked imagesToDelete: string[] = [];
 
+  private isSaving = false;
+  // Bumped by every load so answers for an earlier item or opening are dropped
+  private loadId = 0;
   private objectUrls: string[] = [];
   private loadedItem: Item | null | undefined = undefined;
   private wasOpen = false;
@@ -182,9 +211,12 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
     return this.submitted ? validateItemForm(this.values) : {};
   }
 
-  get rentals() {
-    const id = this.args.item?.id;
-    return id ? itemRentalHistory(this.db.rentals, id) : [];
+  private get isGone() {
+    return isDestroying(this) || isDestroyed(this);
+  }
+
+  get showViewHistory() {
+    return !this.isLoadingHistory && this.rentals.length > 0;
   }
 
   get activeRentalCount() {
@@ -269,15 +301,56 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 
   load(item: Item | null) {
     const isNew = !item?.id;
-    this.values = itemFormValues(
-      item,
-      isNew ? this.db.nextIid('items') : undefined,
-    );
+    const loadId = ++this.loadId;
+    this.values = itemFormValues(item);
     this.initialValues = this.values;
     this.submitted = false;
     this.existingImages = item?.images || [];
     this.clearNewImages();
+    this.imagesToDelete = [];
     this.isEditMode = isNew;
+
+    if (item?.id) {
+      void this.loadHistory(item.id, loadId);
+      return;
+    }
+    this.rentals = [];
+    // The iid stays empty until the next free one has loaded
+    fetchNextIid(collections.items())
+      .then((nextIid) => {
+        if (this.isGone || loadId !== this.loadId) return;
+        this.values = itemFormValues(null, nextIid);
+        this.initialValues = this.values;
+      })
+      .catch((err) => {
+        if (this.isGone || loadId !== this.loadId) return;
+        // No fallback iid: after a failed request any guess is likely taken
+        console.error('Error fetching next IID:', err);
+        this.toast.error(
+          'Nächste freie ID konnte nicht geladen werden. Bitte ID manuell eintragen.',
+        );
+      });
+  }
+
+  async loadHistory(itemId: string, loadId: number) {
+    this.isLoadingHistory = true;
+    try {
+      const result = await collections
+        .rentals()
+        .getList<RentalExpanded>(1, 50, {
+          filter: pb.filter('items ~ {:id}', { id: itemId }),
+          sort: '-rented_on',
+          expand: 'customer,items',
+        });
+      if (this.isGone || loadId !== this.loadId) return;
+      this.rentals = result.items;
+    } catch (err) {
+      console.error('Error loading history:', err);
+    } finally {
+      if (!this.isGone && loadId === this.loadId) {
+        this.isLoadingHistory = false;
+      }
+    }
   }
 
   clearNewImages() {
@@ -292,7 +365,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
   }
 
   imageUrl = (file: string) =>
-    this.args.item ? this.db.itemImageUrl(this.args.item, file) : '';
+    this.args.item
+      ? pb.files.getURL(this.args.item, file, { thumb: '512x512f' })
+      : '';
 
   setField = (field: keyof ItemFormValues, event: Event) => {
     const target = event.target as HTMLInputElement;
@@ -344,16 +419,34 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
       ?.click();
   };
 
-  handleFileSelect = (event: Event) => {
+  handleFileSelect = async (event: Event) => {
     const input = event.target as HTMLInputElement;
-    const added = Array.from(input.files ?? []).map((file) => ({
+    if (!input.files) return;
+    const files = Array.from(input.files);
+    // so that selecting the same file again fires "change"
+    input.value = '';
+    const loadId = this.loadId;
+    let compressed = files;
+    try {
+      compressed = await compressInBatches(
+        files,
+        // the settings service has no image_compression yet
+        (this.settings as { image_compression?: ImageCompressionSettings })
+          .image_compression ?? DEFAULT_IMAGE_COMPRESSION,
+      );
+    } catch (err) {
+      console.error('Image compression failed', err);
+      this.toast.error(
+        'Bildkomprimierung fehlgeschlagen, Bilder werden unverändert übernommen',
+      );
+    }
+    if (this.isGone || loadId !== this.loadId) return;
+    const added = compressed.map((file) => ({
       file,
       url: URL.createObjectURL(file),
     }));
     this.objectUrls.push(...added.map((image) => image.url));
     this.newImages = [...this.newImages, ...added];
-    // so that selecting the same file again fires "change"
-    input.value = '';
   };
 
   removeNewImage = (image: NewImage) => {
@@ -361,6 +454,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
   };
 
   removeExistingImage = (name: string) => {
+    this.imagesToDelete = [...this.imagesToDelete, name];
     this.existingImages = this.existingImages.filter((image) => image !== name);
   };
 
@@ -382,7 +476,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
     }
   };
 
-  handleSave = (event: Event) => {
+  handleSave = async (event: Event) => {
     event.preventDefault();
     this.submitted = true;
     const errors = this.errors;
@@ -392,24 +486,42 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
       return;
     }
 
-    // new images exist only as object URLs in this sheet, so they are not stored
-    const values = itemRecordValues(this.values, this.existingImages);
-    const item = this.args.item;
-    if (this.isNewItem) {
-      const saved = this.db.create<Item>('items', values);
-      this.toast.success('Artikel erfolgreich erstellt');
-      this.existingImages = [];
-      this.clearNewImages();
-      this.initialValues = this.values;
-      this.args.onSave?.(saved);
-      this.args.onOpenChange(false);
-    } else if (item) {
-      const saved = this.db.update<Item>('items', item.id, values);
-      this.toast.success('Artikel erfolgreich aktualisiert');
-      this.initialValues = this.values;
-      this.args.onSave?.(saved);
-      this.isEditMode = false;
-      this.args.onOpenChange(false);
+    // Enter in a field submits the form even while the save button is disabled
+    if (this.isSaving) return;
+    this.isSaving = true;
+    this.isLoading = true;
+    try {
+      const formData = itemFormData(
+        this.values,
+        this.newImages.map((image) => image.file),
+        this.imagesToDelete,
+      );
+      const item = this.args.item;
+      if (this.isNewItem) {
+        const saved = await collections.items().create<Item>(formData);
+        if (this.isGone) return;
+        this.toast.success('Artikel erfolgreich erstellt');
+        this.existingImages = [];
+        this.clearNewImages();
+        this.imagesToDelete = [];
+        this.initialValues = this.values;
+        this.args.onSave?.(saved);
+        this.args.onOpenChange(false);
+      } else if (item) {
+        const saved = await collections.items().update<Item>(item.id, formData);
+        if (this.isGone) return;
+        this.toast.success('Artikel erfolgreich aktualisiert');
+        this.initialValues = this.values;
+        this.args.onSave?.(saved);
+        this.isEditMode = false;
+        this.args.onOpenChange(false);
+      }
+    } catch (err) {
+      console.error('Error saving item:', err);
+      this.toast.error('Fehler beim Speichern des Artikels');
+    } finally {
+      this.isSaving = false;
+      if (!this.isGone) this.isLoading = false;
     }
   };
 
@@ -437,14 +549,23 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
     }
   };
 
-  handleDelete = () => {
+  handleDelete = async () => {
     const item = this.args.item;
     if (!item?.id) return;
-    this.db.remove('items', item.id);
-    this.toast.success('Artikel erfolgreich gelöscht');
-    this.showDeleteDialog = false;
-    this.args.onSave?.(item);
-    this.args.onOpenChange(false);
+    this.isLoading = true;
+    try {
+      await collections.items().delete(item.id);
+      if (this.isGone) return;
+      this.toast.success('Artikel erfolgreich gelöscht');
+      this.showDeleteDialog = false;
+      this.args.onSave?.(item);
+      this.args.onOpenChange(false);
+    } catch (err) {
+      console.error('Error deleting item:', err);
+      this.toast.error('Fehler beim Löschen des Artikels');
+    } finally {
+      if (!this.isGone) this.isLoading = false;
+    }
   };
 
   setShowCancelDialog = (open: boolean) => {
@@ -1027,7 +1148,13 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
                   <div class="border-b pb-2 mb-4">
                     <h3 class="font-semibold text-lg">Leihverlauf</h3>
                   </div>
-                  {{#if this.rentals.length}}
+                  {{#if this.isLoadingHistory}}
+                    <div class="flex justify-center py-4">
+                      <div
+                        class="h-6 w-6 animate-spin border-4 border-primary border-t-transparent rounded-full"
+                      ></div>
+                    </div>
+                  {{else if this.rentals.length}}
                     <div class="border rounded-lg overflow-hidden shadow-sm">
                       <table class="w-full text-sm">
                         <thead class="bg-muted/70">
@@ -1256,7 +1383,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
                 </section>
               {{/if}}
 
-              {{#if this.rentals.length}}
+              {{#if this.showViewHistory}}
                 <section>
                   <div
                     class="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3"
@@ -1323,13 +1450,21 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 
         {{#if this.isEditMode}}
           <SheetFooter @class="border-t pt-4 px-6 shrink-0 bg-background">
-            <Button @variant="outline" {{on "click" this.handleCancel}}>
+            <Button
+              @variant="outline"
+              @disabled={{this.isLoading}}
+              {{on "click" this.handleCancel}}
+            >
               <XIcon class="size-4 mr-2" />
               Abbrechen
             </Button>
-            <Button @type="submit" {{on "click" this.handleSave}}>
+            <Button
+              @type="submit"
+              @disabled={{this.isLoading}}
+              {{on "click" this.handleSave}}
+            >
               <SaveIcon class="size-4 mr-2" />
-              Speichern
+              {{if this.isLoading "Speichern..." "Speichern"}}
             </Button>
           </SheetFooter>
         {{else if @item.id}}
@@ -1342,6 +1477,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
                 </Button>
                 <Button
                   @variant="destructive"
+                  @disabled={{this.isLoading}}
                   {{on "click" (fn this.setShowDeleteDialog true)}}
                 >
                   <Trash2Icon class="size-4 mr-2" />
@@ -1438,7 +1574,11 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
           >
             Abbrechen
           </Button>
-          <Button @variant="destructive" {{on "click" this.handleDelete}}>
+          <Button
+            @variant="destructive"
+            @disabled={{this.isLoading}}
+            {{on "click" this.handleDelete}}
+          >
             Löschen
           </Button>
         </DialogFooter>

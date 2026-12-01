@@ -2,22 +2,41 @@
  * Today's reservations section with complete-to-rental functionality
  */
 import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { service } from '@ember/service';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { eq } from 'ember-truth-helpers';
+import { endOfDay, parseISO, startOfDay } from 'date-fns';
+import type Owner from '@ember/owner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { itemsSummary, todaysReservations } from '@/lib/dashboard/queries';
-import type DbService from '@/services/db';
+import { itemsSummary } from '@/lib/dashboard/queries';
+import { collections, pb } from '@/lib/pocketbase/client';
+import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import type ToastService from '@/services/toast';
-import type { ReservationExpanded } from '@/types';
+import type { Reservation, ReservationExpanded } from '@/types';
 import ArrowsUpFromLine from '~icons/lucide/arrows-up-from-line';
 import CheckCircle2 from '~icons/lucide/circle-check';
 import ExternalLink from '~icons/lucide/external-link';
 
 const itemsText = (reservation: ReservationExpanded) =>
   itemsSummary(reservation.expand?.items?.[0], reservation.items?.length || 0);
+
+const byCustomerName = (a: ReservationExpanded, b: ReservationExpanded) =>
+  a.customer_name.localeCompare(b.customer_name);
+
+/** Open reservation with pickup today */
+function isForToday(reservation: Reservation): boolean {
+  const today = new Date();
+  const pickupDate = parseISO(reservation.pickup);
+  return (
+    !reservation.done &&
+    pickupDate >= startOfDay(today) &&
+    pickupDate <= endOfDay(today)
+  );
+}
 
 export interface TodaysReservationsSectionSignature {
   Args: {
@@ -30,23 +49,115 @@ export interface TodaysReservationsSectionSignature {
 }
 
 export class TodaysReservationsSection extends Component<TodaysReservationsSectionSignature> {
-  @service declare db: DbService;
   @service declare toast: ToastService;
 
-  get reservations() {
-    return todaysReservations(this.db);
+  @tracked reservations: ReservationExpanded[] = [];
+  @tracked loading = true;
+  @tracked completingId: string | null = null;
+
+  constructor(owner: Owner, args: TodaysReservationsSectionSignature['Args']) {
+    super(owner, args);
+    void this.loadReservations();
+
+    subscribeRealtime<Reservation>(this, 'reservation', {
+      onCreated: async (reservation) => {
+        if (!isForToday(reservation)) return;
+        const expanded = await this.fetchExpanded(reservation.id);
+        if (!expanded || this.reservations.some((r) => r.id === expanded.id))
+          return;
+        this.reservations = [...this.reservations, expanded].sort(
+          byCustomerName,
+        );
+      },
+      onUpdated: async (reservation) => {
+        if (isForToday(reservation)) {
+          const expanded = await this.fetchExpanded(reservation.id);
+          if (!expanded) return;
+          this.reservations = this.reservations
+            .map((r) => (r.id === expanded.id ? expanded : r))
+            .sort(byCustomerName);
+        } else {
+          this.remove(reservation.id);
+        }
+      },
+      onDeleted: (reservation) => this.remove(reservation.id),
+      onResubscribe: () => this.loadReservations(),
+    });
   }
 
-  handleMarkAsDone = (reservationId: string) => {
+  private get gone() {
+    return isDestroying(this) || isDestroyed(this);
+  }
+
+  private remove(id: string) {
+    this.reservations = this.reservations.filter((r) => r.id !== id);
+  }
+
+  /** Undefined when the request failed or the component is gone */
+  private async fetchExpanded(id: string) {
+    try {
+      const expanded = await collections
+        .reservations()
+        .getOne<ReservationExpanded>(id, { expand: 'items' });
+      return this.gone ? undefined : expanded;
+    } catch (err) {
+      console.error('Error fetching expanded reservation:', err);
+      return undefined;
+    }
+  }
+
+  loadReservations = async () => {
+    try {
+      this.loading = true;
+
+      const today = new Date();
+      const start: Date = startOfDay(today);
+      const end: Date = endOfDay(today);
+      const result = await collections
+        .reservations()
+        .getFullList<ReservationExpanded>({
+          expand: 'items',
+          filter: pb.filter(
+            'done = false && pickup >= {:start} && pickup <= {:end}',
+            { start, end },
+          ),
+          sort: 'customer_name',
+        });
+      if (this.gone) return;
+
+      this.reservations = result;
+    } catch (error) {
+      if (this.gone) return;
+      console.error('Failed to load reservations:', error);
+      this.toast.error('Fehler beim Laden der Reservierungen');
+    } finally {
+      if (!this.gone) this.loading = false;
+    }
+  };
+
+  handleMarkAsDone = async (reservationId: string) => {
     if (!confirm('Reservierung als erledigt markieren?')) return;
 
-    this.db.update('reservations', reservationId, { done: true });
-    this.toast.success('Reservierung als erledigt markiert');
-    this.args.onReservationCompleted?.();
+    try {
+      this.completingId = reservationId;
+      await collections.reservations().update(reservationId, { done: true });
+      if (this.gone) return;
+      this.toast.success('Reservierung als erledigt markiert');
+      void this.loadReservations();
+      this.args.onReservationCompleted?.();
+    } catch (error) {
+      if (this.gone) return;
+      console.error('Failed to mark reservation as done:', error);
+      this.toast.error('Fehler beim Aktualisieren der Reservierung');
+    } finally {
+      if (!this.gone) this.completingId = null;
+    }
   };
 
   <template>
-    {{#if (eq this.reservations.length 0)}}
+    {{#if this.loading}}
+      <p class="text-sm text-muted-foreground">Lädt...</p>
+    {{else if (eq this.reservations.length 0)}}
       <p class="text-sm text-muted-foreground">
         Keine Reservierungen für heute geplant.
       </p>
@@ -83,6 +194,7 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
                 @variant="default"
                 @class="h-8 w-8 p-0"
                 title="In Ausleihe umwandeln"
+                disabled={{eq this.completingId reservation.id}}
                 {{on "click" (fn @onCompleteReservation reservation)}}
               >
                 <ArrowsUpFromLine class="h-4 w-4" />
@@ -92,6 +204,7 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
                 @variant="ghost"
                 @class="h-8 w-8 p-0"
                 title="Als erledigt markieren"
+                disabled={{eq this.completingId reservation.id}}
                 {{on "click" (fn this.handleMarkAsDone reservation.id)}}
               >
                 <CheckCircle2 class="h-4 w-4" />

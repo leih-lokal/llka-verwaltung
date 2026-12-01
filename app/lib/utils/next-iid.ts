@@ -7,7 +7,7 @@ export interface IidSource {
   getList<T>(
     page: number,
     perPage: number,
-    options?: { sort?: string; fields?: string; skipTotal?: boolean }
+    options?: { sort?: string; fields?: string; skipTotal?: boolean },
   ): Promise<{ items: T[] }>;
 }
 

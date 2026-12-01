@@ -13,7 +13,7 @@ import { getOverdueSeverity, type OverdueCounts } from './overdue';
  * @returns Breakdown of overdue rentals by severity level
  */
 export function calculateOverdueBreakdown(
-  rentals: RentalExpanded[]
+  rentals: RentalExpanded[],
 ): OverdueCounts {
   const breakdown: OverdueCounts = {
     overdue: 0,
@@ -45,7 +45,7 @@ export function calculateOverdueBreakdown(
  */
 export function getRentalsDueInDays(
   rentals: RentalExpanded[],
-  days: number
+  days: number,
 ): DueThisWeekItem[] {
   const today = new Date();
   today.setHours(0, 0, 0, 0);

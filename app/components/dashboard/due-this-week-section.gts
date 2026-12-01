@@ -3,15 +3,14 @@
  * Shows rentals due in the next 7 days
  */
 import Component from '@glimmer/component';
-import { service } from '@ember/service';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { eq, gt } from 'ember-truth-helpers';
 import { Badge } from '@/components/ui/badge';
-import { itemsSummary, unreturnedRentals } from '@/lib/dashboard/queries';
+import { itemsSummary } from '@/lib/dashboard/queries';
+import { UnreturnedRentals } from '@/lib/dashboard/unreturned-rentals';
 import { getRentalsDueInDays } from '@/lib/utils/dashboard-metrics';
 import { formatDate } from '@/lib/utils/formatting';
-import type DbService from '@/services/db';
 import type { RentalExpanded } from '@/types';
 import Calendar from '~icons/lucide/calendar';
 
@@ -23,10 +22,10 @@ export interface DueThisWeekSectionSignature {
 }
 
 export class DueThisWeekSection extends Component<DueThisWeekSectionSignature> {
-  @service declare db: DbService;
+  unreturned = new UnreturnedRentals(this);
 
   get dueItems() {
-    return getRentalsDueInDays(unreturnedRentals(this.db), 7);
+    return getRentalsDueInDays(this.unreturned.rentals, 7);
   }
 
   get displayedItems() {
@@ -41,7 +40,9 @@ export class DueThisWeekSection extends Component<DueThisWeekSectionSignature> {
   }
 
   <template>
-    {{#if (eq this.dueItems.length 0)}}
+    {{#if this.unreturned.loading}}
+      <p class="text-sm text-muted-foreground">Lädt...</p>
+    {{else if (eq this.dueItems.length 0)}}
       <div class="flex flex-col items-center justify-center py-8 text-center">
         <Calendar class="h-12 w-12 text-muted-foreground/50 mb-3" />
         <p class="text-sm font-medium text-muted-foreground">

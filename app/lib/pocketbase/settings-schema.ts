@@ -31,20 +31,22 @@ interface PocketBaseCollection {
 
 async function fetchSettingsCollection(
   pocketbaseUrl: string,
-  authToken: string
+  authToken: string,
 ): Promise<PocketBaseCollection> {
   const response = await fetch(`${pocketbaseUrl}/api/collections/settings`, {
     headers: { Authorization: authToken },
   });
   if (!response.ok) {
-    throw new Error(`Failed to fetch settings collection: HTTP ${response.status}`);
+    throw new Error(
+      `Failed to fetch settings collection: HTTP ${response.status}`,
+    );
   }
-  return response.json();
+  return (await response.json()) as PocketBaseCollection;
 }
 
 export async function hasImageCompressionField(
   pocketbaseUrl: string,
-  authToken: string
+  authToken: string,
 ): Promise<boolean> {
   try {
     const collection = await fetchSettingsCollection(pocketbaseUrl, authToken);
@@ -62,7 +64,7 @@ export async function hasImageCompressionField(
 
 export async function addImageCompressionField(
   pocketbaseUrl: string,
-  authToken: string
+  authToken: string,
 ): Promise<{ success: boolean; error?: string }> {
   try {
     const collection = await fetchSettingsCollection(pocketbaseUrl, authToken);
@@ -76,17 +78,22 @@ export async function addImageCompressionField(
       fields: [...collection.fields, IMAGE_COMPRESSION_FIELD],
     };
 
-    const response = await fetch(`${pocketbaseUrl}/api/collections/${collection.id}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: authToken,
+    const response = await fetch(
+      `${pocketbaseUrl}/api/collections/${collection.id}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: authToken,
+        },
+        body: JSON.stringify(updated),
       },
-      body: JSON.stringify(updated),
-    });
+    );
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
+      const errorData = (await response.json().catch(() => ({}))) as {
+        message?: string;
+      };
       return {
         success: false,
         error: errorData.message || `HTTP ${response.status}`,

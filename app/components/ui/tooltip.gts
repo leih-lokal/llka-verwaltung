@@ -205,7 +205,7 @@ class Tooltip extends Component<TooltipSignature> {
     const exitPoint = { x: event.clientX, y: event.clientY };
     const exitSide = getExitSideFromRect(
       exitPoint,
-      currentTarget.getBoundingClientRect()
+      currentTarget.getBoundingClientRect(),
     );
     this.removeGraceArea();
     this.graceArea = getHull([
@@ -229,7 +229,7 @@ class Tooltip extends Component<TooltipSignature> {
       this.contentElement?.contains(target);
     const isPointerOutsideGraceArea = !isPointInPolygon(
       { x: event.clientX, y: event.clientY },
-      this.graceArea
+      this.graceArea,
     );
 
     if (hasEnteredTarget) {
@@ -277,9 +277,11 @@ class Tooltip extends Component<TooltipSignature> {
     };
   }
 
-  <template><div data-slot="tooltip">
+  <template>
+    <div data-slot="tooltip">
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface TooltipTriggerSignature {
@@ -324,7 +326,8 @@ class TooltipTrigger extends Component<TooltipTriggerSignature> {
     };
   });
 
-  <template>{{#if @asChild}}
+  <template>
+    {{#if @asChild}}
       <span
         class={{cn "inline-block" @class}}
         data-slot="tooltip-trigger"
@@ -354,7 +357,8 @@ class TooltipTrigger extends Component<TooltipTriggerSignature> {
       >
         {{yield}}
       </span>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface TooltipContentSignature {
@@ -424,7 +428,7 @@ class TooltipContent extends Component<TooltipContentSignature> {
       'left-end': 'left-end',
     };
 
-    const placement = placementMap[`${side}-${align}`] || ('top');
+    const placement = placementMap[`${side}-${align}`] || 'top';
 
     const update = () => {
       void computePosition(triggerElement, element, {
@@ -440,10 +444,7 @@ class TooltipContent extends Component<TooltipContentSignature> {
         this.x = x;
         this.y = y;
         this.actualSide = actualPlacement.split('-')[0] as
-          | 'top'
-          | 'right'
-          | 'bottom'
-          | 'left';
+          'top' | 'right' | 'bottom' | 'left';
 
         if (middlewareData.arrow) {
           this.arrowX = middlewareData.arrow.x;
@@ -468,7 +469,7 @@ class TooltipContent extends Component<TooltipContentSignature> {
 
   get positionStyle() {
     return htmlSafe(
-      `position: fixed; left: ${this.x}px; top: ${this.y}px; z-index: 50;`
+      `position: fixed; left: ${this.x}px; top: ${this.y}px; z-index: 50;`,
     );
   }
 
@@ -515,7 +516,8 @@ class TooltipContent extends Component<TooltipContentSignature> {
     this.context.onContentLeave(event);
   };
 
-  <template>{{#if this.context.isRendered}}
+  <template>
+    {{#if this.context.isRendered}}
       {{#in-element this.destinationElement insertBefore=null}}
         <div
           class={{cn
@@ -543,7 +545,8 @@ class TooltipContent extends Component<TooltipContentSignature> {
           ></div>
         </div>
       {{/in-element}}
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 export { Tooltip, TooltipTrigger, TooltipContent };

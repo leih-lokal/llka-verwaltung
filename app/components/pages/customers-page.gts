@@ -4,11 +4,13 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import type Owner from '@ember/owner';
 import type RouterService from '@ember/routing/router-service';
 import { service } from '@ember/service';
+import { modifier } from 'ember-modifier';
 import { eq } from 'ember-truth-helpers';
 import { CustomerDetailSheet } from '@/components/detail-sheets/customer-detail-sheet';
 import { FilterPopover } from '@/components/search/filter-popover';
@@ -23,13 +25,17 @@ import {
   CUSTOMER_HIGHLIGHT_MEANINGS,
   getHighlightColorClasses,
 } from '@/lib/constants/colors';
+import { buildListFilter } from '@/lib/customers/list-filter';
 import { customersFilterConfig } from '@/lib/filters/filter-configs';
+import { buildRecordInListFilter } from '@/lib/filters/filter-utils';
 import { ColumnVisibility, ListSort } from '@/lib/list/column-visibility';
-import { ListFilters, sortRecords } from '@/lib/list/filters';
+import { ListFilters, type ActiveFilter } from '@/lib/list/filters';
 import { watchListQueryParams } from '@/lib/list/query-params';
+import { collections } from '@/lib/pocketbase/client';
+import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import { customersColumnConfig } from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
-import type DbService from '@/services/db';
+import { enrichCustomersWithStats } from '@/lib/utils/customer-stats';
 import { HighlightColor, type Customer, type CustomerWithStats } from '@/types';
 import History from '~icons/lucide/rotate-ccw-clock';
 import Mail from '~icons/lucide/mail';
@@ -53,6 +59,7 @@ const HEADER_LABELS: Record<string, string> = {
 };
 
 const SEARCH_DEBOUNCE_MS = 500;
+const PER_PAGE = 50;
 
 function paddedIid(customer: Customer) {
   return String(customer.iid).padStart(4, '0');
@@ -79,9 +86,15 @@ function rowClass(customer: Customer) {
 }
 
 export class CustomersPage extends Component {
-  @service declare db: DbService;
   @service declare router: RouterService;
 
+  @tracked customers: CustomerWithStats[] = [];
+  @tracked isLoading = true;
+  @tracked isLoadingMore = false;
+  @tracked isLoadingStats = false;
+  @tracked error: string | null = null;
+  @tracked currentPage = 1;
+  @tracked hasMore = true;
   @tracked searchQuery = '';
   @tracked debouncedSearch = '';
   @tracked selectedCustomer: Customer | null = null;
@@ -97,21 +110,54 @@ export class CustomersPage extends Component {
   });
   sort = new ListSort(customersColumnConfig);
 
-  // The mock db answers at once
-  isLoading = false;
-
   private searchTimer?: ReturnType<typeof setTimeout>;
+  // Bumped by every list request so responses of superseded ones are dropped
+  private requestId = 0;
+  // A disabled input loses focus; the React search bar restores it itself
+  private searchInput: HTMLInputElement | null = null;
 
   constructor(owner: Owner, args: object) {
     super(owner, args);
 
+    subscribeRealtime<Customer>(this, 'customer', {
+      onCreated: async (customer) => {
+        try {
+          if (!(await this.isListed(customer.id))) return;
+          const enriched = (await enrichCustomersWithStats([customer]))[0];
+          if (!enriched || this.isGone) return;
+          if (this.customers.some((c) => c.id === customer.id)) return;
+          this.customers = [enriched, ...this.customers];
+        } catch (err) {
+          console.error('Error handling created customer:', err);
+        }
+      },
+      onUpdated: async (customer) => {
+        try {
+          // Drop it if it no longer matches the filters
+          if (!(await this.isListed(customer.id))) {
+            if (!this.isGone) this.removeFromList(customer.id);
+            return;
+          }
+          const enriched = (await enrichCustomersWithStats([customer]))[0];
+          if (!enriched || this.isGone) return;
+          this.customers = this.customers.map((c) =>
+            c.id === customer.id ? enriched : c,
+          );
+        } catch (err) {
+          console.error('Error handling updated customer:', err);
+        }
+      },
+      onDeleted: (customer) => this.removeFromList(customer.id),
+      // Changes missed while paused or disconnected
+      onResubscribe: () => this.reloadFirstPage(),
+    });
+
     watchListQueryParams(this, this.router, 'customers', {
       onNew: this.newCustomer,
-      onOpen: (id) => {
-        const customer = this.db.find<Customer>('customers', id);
-        if (customer) this.openCustomer(customer);
-      },
+      onOpen: (id) => void this.openById(id),
     });
+
+    this.reloadFirstPage();
   }
 
   willDestroy() {
@@ -119,20 +165,146 @@ export class CustomersPage extends Component {
     clearTimeout(this.searchTimer);
   }
 
-  get customers(): CustomerWithStats[] {
-    const { rentals } = this.db;
-    const listed = this.db.customers.filter((customer) =>
-      this.filters.matches(customer, this.debouncedSearch),
-    );
-    return sortRecords(listed, this.sort.sortField).map((customer) => {
-      const own = rentals.filter((rental) => rental.customer === customer.id);
-      return {
-        ...customer,
-        active_rentals: own.filter((rental) => !rental.returned_on).length,
-        total_rentals: own.length,
-      };
-    });
+  private get isGone() {
+    return isDestroying(this) || isDestroyed(this);
   }
+
+  private get listFilter() {
+    return buildListFilter(
+      this.filters.activeFilters,
+      this.debouncedSearch,
+      customersFilterConfig,
+    );
+  }
+
+  // Whether a customer matches the current search and filters
+  private async isListed(id: string) {
+    const result = await collections.customers().getList<Customer>(1, 1, {
+      filter: buildRecordInListFilter(id, this.listFilter),
+      fields: 'id',
+      skipTotal: true,
+    });
+    return result.items.length > 0;
+  }
+
+  private removeFromList(id: string) {
+    this.customers = this.customers.filter((c) => c.id !== id);
+  }
+
+  private async openById(id: string) {
+    try {
+      const customer = await collections.customers().getOne<Customer>(id);
+      if (this.isGone) return;
+      this.openCustomer(customer);
+    } catch (err) {
+      console.error('Failed to load customer:', err);
+    }
+  }
+
+  fetchCustomers = async (page: number) => {
+    const requestId = ++this.requestId;
+    const isStale = () => this.isGone || requestId !== this.requestId;
+
+    try {
+      const isInitialLoad = page === 1;
+      if (isInitialLoad) {
+        if (document.activeElement instanceof HTMLInputElement) {
+          this.searchInput = document.activeElement;
+        }
+        this.isLoading = true;
+      } else {
+        this.isLoadingMore = true;
+      }
+
+      const result = await collections
+        .customers()
+        .getList<Customer>(page, PER_PAGE, {
+          sort: this.sort.sortField,
+          filter: this.listFilter,
+          skipTotal: true,
+        });
+      if (isStale()) return;
+
+      this.isLoadingStats = true;
+      const enrichedCustomers = await enrichCustomersWithStats(result.items);
+      if (isStale()) return;
+      this.isLoadingStats = false;
+
+      this.customers = isInitialLoad
+        ? enrichedCustomers
+        : [...this.customers, ...enrichedCustomers];
+      this.hasMore = result.items.length === PER_PAGE;
+      this.currentPage = page + 1;
+      this.error = null;
+    } catch (err) {
+      if (isStale()) return;
+      console.error('Error fetching customers:', err);
+      this.error =
+        err instanceof Error ? err.message : 'Fehler beim Laden der Kund:innen';
+    } finally {
+      if (!isStale()) {
+        this.isLoading = false;
+        this.isLoadingMore = false;
+        this.isLoadingStats = false;
+        const input = this.searchInput;
+        this.searchInput = null;
+        // after the render that enables the input again
+        requestAnimationFrame(() => {
+          if (document.activeElement === document.body) input?.focus();
+        });
+      }
+    }
+  };
+
+  // Start over at page 1. Also how the realtime subscription catches up.
+  reloadFirstPage = () => {
+    this.customers = [];
+    this.currentPage = 1;
+    this.hasMore = true;
+    void this.fetchCustomers(1);
+  };
+
+  // Runs again when an argument changes, so a sentinel that is still in view
+  // after a page has loaded requests the next page
+  observeEnd = modifier(
+    (
+      element: HTMLElement,
+      [page, hasMore, isLoadingMore]: [number, boolean, boolean],
+    ) => {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]?.isIntersecting && hasMore && !isLoadingMore) {
+            void this.fetchCustomers(page);
+          }
+        },
+        { threshold: 0.1 },
+      );
+      observer.observe(element);
+      return () => observer.disconnect();
+    },
+  );
+
+  // Filter and sort changes reload the list, as the React effect does
+  private reloadIfFiltersChanged(change: () => void) {
+    const before = this.filters.activeFilters;
+    change();
+    if (this.filters.activeFilters !== before) this.reloadFirstPage();
+  }
+
+  addFilter = (filter: Omit<ActiveFilter, 'id'>) =>
+    this.reloadIfFiltersChanged(() => this.filters.addFilter(filter));
+
+  removeFilter = (filterId: string) =>
+    this.reloadIfFiltersChanged(() => this.filters.removeFilter(filterId));
+
+  clearAllFilters = () =>
+    this.reloadIfFiltersChanged(() => this.filters.clearAllFilters());
+
+  toggleSort = (columnId: string) => {
+    const before = this.sort.sortField;
+    this.sort.toggle(columnId);
+    if (this.sort.sortField !== before) this.reloadFirstPage();
+  };
 
   get headerCells() {
     return this.columns.orderedVisibleColumns.map((id) => {
@@ -163,14 +335,14 @@ export class CustomersPage extends Component {
     this.searchQuery = value;
     clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => {
+      if (this.debouncedSearch === value) return;
       this.debouncedSearch = value;
+      this.reloadFirstPage();
     }, SEARCH_DEBOUNCE_MS);
   };
 
   openCustomer = (customer: Customer) => {
-    // The list rows carry stats; the sheet takes the stored record
-    this.selectedCustomer =
-      this.db.find<Customer>('customers', customer.id) ?? customer;
+    this.selectedCustomer = customer;
     this.isSheetOpen = true;
   };
 
@@ -197,17 +369,18 @@ export class CustomersPage extends Component {
             @dateFilters={{customersFilterConfig.dateFilters}}
             @categoryFilters={{customersFilterConfig.categoryFilters}}
             @activeFilters={{this.filters.activeFilters}}
-            @onAddFilter={{this.filters.addFilter}}
-            @onRemoveFilter={{this.filters.removeFilter}}
-            @onClearAll={{this.filters.clearAllFilters}}
+            @onAddFilter={{this.addFilter}}
+            @onRemoveFilter={{this.removeFilter}}
+            @onClearAll={{this.clearAllFilters}}
           >
             <div class="flex-1">
               <SearchBar
                 @value={{this.searchQuery}}
                 @onChange={{this.setSearchQuery}}
                 @placeholder="Kund:innen suchen..."
+                @disabled={{this.isLoading}}
                 @filters={{this.filters.activeFilters}}
-                @onRemoveFilter={{this.filters.removeFilter}}
+                @onRemoveFilter={{this.removeFilter}}
                 @onFilterClick={{this.filters.toggleFilterPopover}}
                 @filterCount={{this.filters.filterCount}}
               />
@@ -237,6 +410,13 @@ export class CustomersPage extends Component {
             ></div>
             <span class="sr-only">Lädt…</span>
           </div>
+        {{else if this.error}}
+          <div class="text-center py-8">
+            <p class="text-destructive font-medium">Fehler: {{this.error}}</p>
+            <p class="text-sm text-muted-foreground mt-2">
+              Bitte überprüfen Sie Ihre PocketBase-Verbindung
+            </p>
+          </div>
         {{else if this.customers.length}}
           <table class="w-full">
             <thead>
@@ -259,7 +439,7 @@ export class CustomersPage extends Component {
                       <SortableHeader
                         @ariaLabel="Newsletter"
                         @sortDirection={{cell.direction}}
-                        @onSort={{fn this.sort.toggle cell.id}}
+                        @onSort={{fn this.toggleSort cell.id}}
                       >
                         <Mail class="size-4" />
                       </SortableHeader>
@@ -272,7 +452,7 @@ export class CustomersPage extends Component {
                       <SortableHeader
                         @label={{cell.label}}
                         @sortDirection={{cell.direction}}
-                        @onSort={{fn this.sort.toggle cell.id}}
+                        @onSort={{fn this.toggleSort cell.id}}
                       />
                     </th>
                   {{/if}}
@@ -343,13 +523,13 @@ export class CustomersPage extends Component {
                       <td
                         class={{this.cellClass "px-4 py-3 text-sm text-center"}}
                       >
-                        {{customer.active_rentals}}
+                        {{if this.isLoadingStats "—" customer.active_rentals}}
                       </td>
                     {{else if (eq columnId "total_rentals")}}
                       <td
                         class={{this.cellClass "px-4 py-3 text-sm text-center"}}
                       >
-                        {{customer.total_rentals}}
+                        {{if this.isLoadingStats "—" customer.total_rentals}}
                       </td>
                     {{else if (eq columnId "street")}}
                       <td class={{this.cellClass "px-4 py-3 text-sm"}}>
@@ -394,15 +574,32 @@ export class CustomersPage extends Component {
             </tbody>
           </table>
 
-          <div class="h-4"></div>
+          <div
+            class="h-4"
+            {{this.observeEnd this.currentPage this.hasMore this.isLoadingMore}}
+          ></div>
 
-          <div role="status"></div>
-
-          <div class="text-center py-4">
-            <p class="text-sm text-muted-foreground">
-              Alle Kund:innen geladen
-            </p>
+          <div role="status">
+            {{#if this.isLoadingMore}}
+              <div class="flex items-center justify-center py-4">
+                <div
+                  aria-hidden="true"
+                  class="h-6 w-6 animate-spin border-4 border-primary border-t-transparent"
+                ></div>
+                <span class="ml-2 text-sm text-muted-foreground">
+                  Lädt mehr...
+                </span>
+              </div>
+            {{/if}}
           </div>
+
+          {{#unless this.hasMore}}
+            <div class="text-center py-4">
+              <p class="text-sm text-muted-foreground">
+                Alle Kund:innen geladen
+              </p>
+            </div>
+          {{/unless}}
         {{else}}
           <EmptyState
             @entity="customers"
@@ -415,6 +612,7 @@ export class CustomersPage extends Component {
         @customer={{this.selectedCustomer}}
         @open={{this.isSheetOpen}}
         @onOpenChange={{this.setSheetOpen}}
+        @onSave={{this.reloadFirstPage}}
       />
     </div>
   </template>

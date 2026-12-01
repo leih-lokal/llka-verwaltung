@@ -36,16 +36,20 @@ export const HIGHLIGHT_COLOR_LABELS: Record<HighlightColor, string> = {
  * What a colour means on a customer. Only these four have an agreed
  * meaning; the others are announced by name only.
  */
-export const CUSTOMER_HIGHLIGHT_MEANINGS: Partial<Record<HighlightColor, string>> = {
+export const CUSTOMER_HIGHLIGHT_MEANINGS: Partial<
+  Record<HighlightColor, string>
+> = {
   [HighlightColor.Red]: 'Aktiver Problemnutzer, keine Ausleihen möglich',
-  [HighlightColor.Yellow]: 'Fehlende Informationen wie Telefonnummer oder Ausweis',
+  [HighlightColor.Yellow]:
+    'Fehlende Informationen wie Telefonnummer oder Ausweis',
   [HighlightColor.Green]: 'Teil des Teams',
   [HighlightColor.Blue]: 'Noch nicht zum Newsletter hinzugefügt',
 };
 
 /** What a colour means on an item */
 export const ITEM_HIGHLIGHT_MEANINGS: Record<HighlightColor, string> = {
-  [HighlightColor.Red]: 'Problematischer Artikel (häufig defekt, Verlustrisiko)',
+  [HighlightColor.Red]:
+    'Problematischer Artikel (häufig defekt, Verlustrisiko)',
   [HighlightColor.Orange]: 'Auslaufender Artikel',
   [HighlightColor.Yellow]: 'Artikel mit besonderen Hinweisen',
   [HighlightColor.Green]: 'Besonders beliebter Artikel, VIP-Artikel',
@@ -58,7 +62,7 @@ export const ITEM_HIGHLIGHT_MEANINGS: Record<HighlightColor, string> = {
 /** "Rot - <meaning>", or just the name if the colour has no meaning */
 export function describeHighlightColor(
   color: HighlightColor,
-  meanings: Partial<Record<HighlightColor, string>>
+  meanings: Partial<Record<HighlightColor, string>>,
 ): string {
   const label = HIGHLIGHT_COLOR_LABELS[color] ?? color;
   const meaning = meanings[color];
@@ -67,7 +71,7 @@ export function describeHighlightColor(
 
 /** Filter options for a highlight colour field, in display order */
 export function getHighlightColorFilterOptions(
-  labels: Partial<Record<HighlightColor, string>> = {}
+  labels: Partial<Record<HighlightColor, string>> = {},
 ): { value: HighlightColor; label: string }[] {
   return HIGHLIGHT_COLORS.map((color) => ({
     value: color,
@@ -92,7 +96,10 @@ export interface HighlightColorClasses {
 }
 
 // Class names are spelled out in full so Tailwind finds them.
-export const HIGHLIGHT_COLOR_CLASSES: Record<HighlightColor, HighlightColorClasses> = {
+export const HIGHLIGHT_COLOR_CLASSES: Record<
+  HighlightColor,
+  HighlightColorClasses
+> = {
   [HighlightColor.Red]: {
     solid: 'bg-red-500',
     rowBorder: 'border-b-red-500',
@@ -107,7 +114,8 @@ export const HIGHLIGHT_COLOR_CLASSES: Record<HighlightColor, HighlightColorClass
     callout: 'bg-orange-50 dark:bg-orange-950/20 border-orange-500',
     swatch: 'bg-orange-100 dark:bg-orange-950/30',
     swatchChecked: 'border-orange-500 ring-2 ring-orange-500/20 scale-105',
-    swatchUnchecked: 'border-orange-300 dark:border-orange-800 hover:border-orange-500',
+    swatchUnchecked:
+      'border-orange-300 dark:border-orange-800 hover:border-orange-500',
   },
   [HighlightColor.Yellow]: {
     solid: 'bg-yellow-500',
@@ -115,7 +123,8 @@ export const HIGHLIGHT_COLOR_CLASSES: Record<HighlightColor, HighlightColorClass
     callout: 'bg-yellow-50 dark:bg-yellow-950/20 border-yellow-500',
     swatch: 'bg-yellow-100 dark:bg-yellow-950/30',
     swatchChecked: 'border-yellow-500 ring-2 ring-yellow-500/20 scale-105',
-    swatchUnchecked: 'border-yellow-300 dark:border-yellow-800 hover:border-yellow-500',
+    swatchUnchecked:
+      'border-yellow-300 dark:border-yellow-800 hover:border-yellow-500',
   },
   [HighlightColor.Green]: {
     solid: 'bg-green-500',
@@ -123,7 +132,8 @@ export const HIGHLIGHT_COLOR_CLASSES: Record<HighlightColor, HighlightColorClass
     callout: 'bg-green-50 dark:bg-green-950/20 border-green-500',
     swatch: 'bg-green-100 dark:bg-green-950/30',
     swatchChecked: 'border-green-500 ring-2 ring-green-500/20 scale-105',
-    swatchUnchecked: 'border-green-300 dark:border-green-800 hover:border-green-500',
+    swatchUnchecked:
+      'border-green-300 dark:border-green-800 hover:border-green-500',
   },
   [HighlightColor.Teal]: {
     solid: 'bg-teal-500',
@@ -131,7 +141,8 @@ export const HIGHLIGHT_COLOR_CLASSES: Record<HighlightColor, HighlightColorClass
     callout: 'bg-teal-50 dark:bg-teal-950/20 border-teal-500',
     swatch: 'bg-teal-100 dark:bg-teal-950/30',
     swatchChecked: 'border-teal-500 ring-2 ring-teal-500/20 scale-105',
-    swatchUnchecked: 'border-teal-300 dark:border-teal-800 hover:border-teal-500',
+    swatchUnchecked:
+      'border-teal-300 dark:border-teal-800 hover:border-teal-500',
   },
   [HighlightColor.Blue]: {
     solid: 'bg-blue-500',
@@ -139,7 +150,8 @@ export const HIGHLIGHT_COLOR_CLASSES: Record<HighlightColor, HighlightColorClass
     callout: 'bg-blue-50 dark:bg-blue-950/20 border-blue-500',
     swatch: 'bg-blue-100 dark:bg-blue-950/30',
     swatchChecked: 'border-blue-500 ring-2 ring-blue-500/20 scale-105',
-    swatchUnchecked: 'border-blue-300 dark:border-blue-800 hover:border-blue-500',
+    swatchUnchecked:
+      'border-blue-300 dark:border-blue-800 hover:border-blue-500',
   },
   [HighlightColor.Purple]: {
     solid: 'bg-purple-500',
@@ -147,7 +159,8 @@ export const HIGHLIGHT_COLOR_CLASSES: Record<HighlightColor, HighlightColorClass
     callout: 'bg-purple-50 dark:bg-purple-950/20 border-purple-500',
     swatch: 'bg-purple-100 dark:bg-purple-950/30',
     swatchChecked: 'border-purple-500 ring-2 ring-purple-500/20 scale-105',
-    swatchUnchecked: 'border-purple-300 dark:border-purple-800 hover:border-purple-500',
+    swatchUnchecked:
+      'border-purple-300 dark:border-purple-800 hover:border-purple-500',
   },
   [HighlightColor.Pink]: {
     solid: 'bg-pink-500',
@@ -155,7 +168,8 @@ export const HIGHLIGHT_COLOR_CLASSES: Record<HighlightColor, HighlightColorClass
     callout: 'bg-pink-50 dark:bg-pink-950/20 border-pink-500',
     swatch: 'bg-pink-100 dark:bg-pink-950/30',
     swatchChecked: 'border-pink-500 ring-2 ring-pink-500/20 scale-105',
-    swatchUnchecked: 'border-pink-300 dark:border-pink-800 hover:border-pink-500',
+    swatchUnchecked:
+      'border-pink-300 dark:border-pink-800 hover:border-pink-500',
   },
 };
 
@@ -164,7 +178,7 @@ export const HIGHLIGHT_COLOR_CLASSES: Record<HighlightColor, HighlightColorClass
  * that isn't a known colour)
  */
 export function getHighlightColorClasses(
-  color: string | null | undefined
+  color: string | null | undefined,
 ): HighlightColorClasses | undefined {
   return color && Object.hasOwn(HIGHLIGHT_COLOR_CLASSES, color)
     ? HIGHLIGHT_COLOR_CLASSES[color as HighlightColor]

@@ -4,11 +4,13 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import type Owner from '@ember/owner';
 import type RouterService from '@ember/routing/router-service';
 import { service } from '@ember/service';
+import { modifier } from 'ember-modifier';
 import { eq } from 'ember-truth-helpers';
 import { ItemDetailSheet } from '@/components/detail-sheets/item-detail-sheet';
 import { FilterPopover } from '@/components/search/filter-popover';
@@ -33,13 +35,16 @@ import {
   ITEM_STATUS_COLORS,
 } from '@/lib/constants/statuses';
 import { itemsFilterConfig } from '@/lib/filters/filter-configs';
-import { enrichItemsWithStats } from '@/lib/items/list-stats';
+import { buildRecordInListFilter } from '@/lib/filters/filter-utils';
+import { buildListFilter } from '@/lib/items/list-filter';
 import { ColumnVisibility, ListSort } from '@/lib/list/column-visibility';
-import { ListFilters, sortRecords } from '@/lib/list/filters';
+import { ListFilters, type ActiveFilter } from '@/lib/list/filters';
 import { watchListQueryParams } from '@/lib/list/query-params';
+import { collections, pb } from '@/lib/pocketbase/client';
+import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import { itemsColumnConfig } from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
-import type DbService from '@/services/db';
+import { enrichItemsWithStats } from '@/lib/utils/item-stats';
 import { ItemStatus, type Item, type ItemWithStats } from '@/types';
 import Coins from '~icons/lucide/coins';
 import Copy from '~icons/lucide/copy';
@@ -73,6 +78,7 @@ const ICON_HEADER_TITLES: Record<string, string> = {
 };
 
 const SEARCH_DEBOUNCE_MS = 500;
+const PER_PAGE = 50;
 
 function openLabel(item: Item) {
   return `Gegenstand ${String(item.iid).padStart(4, '0')} ${item.name} öffnen`;
@@ -107,6 +113,10 @@ function firstImage(item: Item) {
   return item.images?.[0];
 }
 
+function imageUrl(item: Item, thumb: string) {
+  return pb.files.getURL(item, item.images?.[0] ?? '', { thumb });
+}
+
 function statusVariant(item: Item) {
   return ITEM_STATUS_COLORS[item.status];
 }
@@ -124,9 +134,14 @@ function stopPropagation(event: Event) {
 }
 
 export class ItemsPage extends Component {
-  @service declare db: DbService;
   @service declare router: RouterService;
 
+  @tracked items: ItemWithStats[] = [];
+  @tracked isLoading = true;
+  @tracked isLoadingMore = false;
+  @tracked error: string | null = null;
+  @tracked currentPage = 1;
+  @tracked hasMore = true;
   @tracked searchQuery = '';
   @tracked debouncedSearch = '';
   @tracked selectedItem: Item | null = null;
@@ -152,10 +167,9 @@ export class ItemsPage extends Component {
   });
   sort = new ListSort(itemsColumnConfig);
 
-  // The mock db answers at once
-  isLoading = false;
-
   private searchTimer?: ReturnType<typeof setTimeout>;
+  // Bumped by every list request so responses of superseded ones are dropped
+  private requestId = 0;
 
   constructor(owner: Owner, args: object) {
     super(owner, args);
@@ -163,10 +177,50 @@ export class ItemsPage extends Component {
     watchListQueryParams(this, this.router, 'items', {
       onNew: this.newItem,
       onOpen: (id) => {
-        const item = this.db.find<Item>('items', id);
-        if (item) this.openItem(item);
+        collections
+          .items()
+          .getOne<Item>(id)
+          .then((item) => {
+            if (!this.isGone) this.openItem(item);
+          })
+          .catch((err) => console.error('Failed to load item:', err));
       },
     });
+
+    subscribeRealtime<Item>(this, 'item', {
+      onCreated: async (item) => {
+        try {
+          if (!(await this.isListed(item.id))) return;
+          const enriched = await enrichItemsWithStats([item]);
+          if (this.isGone || this.items.some((i) => i.id === item.id)) return;
+          this.items = [enriched[0], ...this.items];
+        } catch (err) {
+          console.error('Error handling created item:', err);
+        }
+      },
+      onUpdated: async (item) => {
+        try {
+          if (!(await this.isListed(item.id))) {
+            if (this.isGone) return;
+            this.items = this.items.filter((i) => i.id !== item.id);
+            return;
+          }
+          const enriched = await enrichItemsWithStats([item]);
+          if (this.isGone) return;
+          this.items = this.items.map((i) =>
+            i.id === item.id ? enriched[0] : i,
+          );
+        } catch (err) {
+          console.error('Error handling updated item:', err);
+        }
+      },
+      onDeleted: (item) => {
+        this.items = this.items.filter((i) => i.id !== item.id);
+      },
+      onResubscribe: () => this.reloadFirstPage(),
+    });
+
+    this.reloadFirstPage();
   }
 
   willDestroy() {
@@ -174,15 +228,125 @@ export class ItemsPage extends Component {
     clearTimeout(this.searchTimer);
   }
 
-  get items(): ItemWithStats[] {
-    const listed = this.db.items.filter((item) =>
-      this.filters.matches(item, this.debouncedSearch),
-    );
-    return enrichItemsWithStats(
-      sortRecords(listed, this.sort.sortField),
-      this.db.rentals,
+  private get isGone() {
+    return isDestroying(this) || isDestroyed(this);
+  }
+
+  private get listFilter() {
+    return buildListFilter(
+      this.filters.activeFilters,
+      this.debouncedSearch,
+      itemsFilterConfig,
     );
   }
+
+  // Whether an item matches the current search and filters
+  private async isListed(id: string) {
+    const result = await collections.items().getList<Item>(1, 1, {
+      filter: buildRecordInListFilter(id, this.listFilter),
+      fields: 'id',
+      skipTotal: true,
+    });
+    return result.items.length > 0;
+  }
+
+  fetchItems = async (page: number) => {
+    const requestId = ++this.requestId;
+    const isStale = () => requestId !== this.requestId || this.isGone;
+
+    try {
+      const isInitialLoad = page === 1;
+      if (isInitialLoad) {
+        this.isLoading = true;
+      } else {
+        this.isLoadingMore = true;
+      }
+
+      const result = await collections.items().getList<Item>(page, PER_PAGE, {
+        sort: this.sort.sortField,
+        filter: this.listFilter,
+        skipTotal: true,
+      });
+      if (isStale()) return;
+
+      const enrichedItems = await enrichItemsWithStats(result.items);
+      if (isStale()) return;
+
+      this.items = isInitialLoad
+        ? enrichedItems
+        : [...this.items, ...enrichedItems];
+      this.hasMore = result.items.length === PER_PAGE;
+      this.currentPage = page + 1;
+      this.error = null;
+    } catch (err) {
+      if (isStale()) return;
+      console.error('Error fetching items:', err);
+      this.error =
+        err instanceof Error
+          ? err.message
+          : 'Fehler beim Laden der Gegenstände';
+    } finally {
+      if (!isStale()) {
+        this.isLoading = false;
+        this.isLoadingMore = false;
+      }
+    }
+  };
+
+  // Start over at page 1. Also how the realtime subscription catches up.
+  reloadFirstPage = () => {
+    this.items = [];
+    this.currentPage = 1;
+    this.hasMore = true;
+    void this.fetchItems(1);
+  };
+
+  // The arguments rebuild the observer after each page, as the React effect
+  // does, so a trigger that is still visible loads the next page.
+  observeScrollEnd = modifier<{
+    Element: HTMLElement;
+    Args: { Positional: [number, boolean, boolean] };
+  }>((element) => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (
+          entries[0]?.isIntersecting &&
+          this.hasMore &&
+          !this.isLoading &&
+          !this.isLoadingMore
+        ) {
+          void this.fetchItems(this.currentPage);
+        }
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
+
+  addFilter = (filter: Omit<ActiveFilter, 'id'>) => {
+    this.reloadIfFiltersChange(() => this.filters.addFilter(filter));
+  };
+
+  removeFilter = (filterId: string) => {
+    this.reloadIfFiltersChange(() => this.filters.removeFilter(filterId));
+  };
+
+  clearAllFilters = () => {
+    this.reloadIfFiltersChange(this.filters.clearAllFilters);
+  };
+
+  private reloadIfFiltersChange(change: () => void) {
+    const before = this.filters.activeFilters;
+    change();
+    if (this.filters.activeFilters !== before) this.reloadFirstPage();
+  }
+
+  toggleSort = (columnId: string) => {
+    const before = this.sort.sortField;
+    this.sort.toggle(columnId);
+    if (this.sort.sortField !== before) this.reloadFirstPage();
+  };
 
   get headerCells() {
     return this.columns.orderedVisibleColumns.map((id) => {
@@ -210,19 +374,18 @@ export class ItemsPage extends Component {
 
   cellClass = (classes: string) => cn(classes, this.columns.dividerClass);
 
-  imageUrl = (item: Item) => this.db.itemImageUrl(item, item.images?.[0] ?? '');
-
   setSearchQuery = (value: string) => {
     this.searchQuery = value;
     clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => {
+      if (this.debouncedSearch === value) return;
       this.debouncedSearch = value;
+      this.reloadFirstPage();
     }, SEARCH_DEBOUNCE_MS);
   };
 
   openItem = (item: Item) => {
-    // The list rows carry stats; the sheet takes the stored record
-    this.selectedItem = this.db.find<Item>('items', item.id) ?? item;
+    this.selectedItem = item;
     this.isSheetOpen = true;
   };
 
@@ -233,6 +396,12 @@ export class ItemsPage extends Component {
 
   setSheetOpen = (open: boolean) => {
     this.isSheetOpen = open;
+  };
+
+  handleItemSave = () => {
+    this.items = [];
+    this.currentPage = 1;
+    void this.fetchItems(1);
   };
 
   <template>
@@ -251,17 +420,18 @@ export class ItemsPage extends Component {
             @categoryFilters={{itemsFilterConfig.categoryFilters}}
             @numericFilters={{itemsFilterConfig.numericFilters}}
             @activeFilters={{this.filters.activeFilters}}
-            @onAddFilter={{this.filters.addFilter}}
-            @onRemoveFilter={{this.filters.removeFilter}}
-            @onClearAll={{this.filters.clearAllFilters}}
+            @onAddFilter={{this.addFilter}}
+            @onRemoveFilter={{this.removeFilter}}
+            @onClearAll={{this.clearAllFilters}}
           >
             <div class="flex-1">
               <SearchBar
                 @value={{this.searchQuery}}
                 @onChange={{this.setSearchQuery}}
                 @placeholder="Gegenstände suchen..."
+                @disabled={{this.isLoading}}
                 @filters={{this.filters.activeFilters}}
-                @onRemoveFilter={{this.filters.removeFilter}}
+                @onRemoveFilter={{this.removeFilter}}
                 @onFilterClick={{this.filters.toggleFilterPopover}}
                 @filterCount={{this.filters.filterCount}}
               />
@@ -291,6 +461,13 @@ export class ItemsPage extends Component {
             ></div>
             <span class="sr-only">Lädt…</span>
           </div>
+        {{else if this.error}}
+          <div class="text-center py-8">
+            <p class="text-destructive font-medium">Fehler: {{this.error}}</p>
+            <p class="text-sm text-muted-foreground mt-2">
+              Bitte überprüfen Sie Ihre PocketBase-Verbindung
+            </p>
+          </div>
         {{else if this.items.length}}
           <table class="w-full">
             <thead>
@@ -313,7 +490,8 @@ export class ItemsPage extends Component {
                         type="button"
                         class="flex items-center gap-1 hover:text-primary transition-colors"
                         title={{cell.iconTitle}}
-                        {{on "click" (fn this.sort.toggle cell.id)}}
+                        disabled={{this.isLoading}}
+                        {{on "click" (fn this.toggleSort cell.id)}}
                       >
                         {{#if (eq cell.id "deposit")}}<Coins
                             class="size-4"
@@ -330,7 +508,8 @@ export class ItemsPage extends Component {
                       <SortableHeader
                         @label={{cell.label}}
                         @sortDirection={{cell.direction}}
-                        @onSort={{fn this.sort.toggle cell.id}}
+                        @onSort={{fn this.toggleSort cell.id}}
+                        @disabled={{this.isLoading}}
                       />
                     </th>
                   {{/if}}
@@ -371,7 +550,7 @@ export class ItemsPage extends Component {
                                 {{trigger.modifiers}}
                               >
                                 <img
-                                  src={{this.imageUrl item}}
+                                  src={{imageUrl item "40x40f"}}
                                   alt={{item.name}}
                                   class="w-full h-full object-cover"
                                   loading="lazy"
@@ -383,7 +562,7 @@ export class ItemsPage extends Component {
                             </HoverCardTrigger>
                             <HoverCardContent @class="w-80 p-2">
                               <img
-                                src={{this.imageUrl item}}
+                                src={{imageUrl item "512x512f"}}
                                 alt={{item.name}}
                                 class="w-full h-auto rounded"
                                 loading="lazy"
@@ -506,15 +685,36 @@ export class ItemsPage extends Component {
             </tbody>
           </table>
 
-          <div class="h-4"></div>
+          <div
+            class="h-4"
+            {{this.observeScrollEnd
+              this.currentPage
+              this.hasMore
+              this.isLoadingMore
+            }}
+          ></div>
 
-          <div role="status"></div>
-
-          <div class="text-center py-4">
-            <p class="text-sm text-muted-foreground">
-              Alle Gegenstände geladen
-            </p>
+          <div role="status">
+            {{#if this.isLoadingMore}}
+              <div class="flex items-center justify-center py-4">
+                <div
+                  aria-hidden="true"
+                  class="h-6 w-6 animate-spin border-4 border-primary border-t-transparent"
+                ></div>
+                <span class="ml-2 text-sm text-muted-foreground">
+                  Lädt mehr...
+                </span>
+              </div>
+            {{/if}}
           </div>
+
+          {{#unless this.hasMore}}
+            <div class="text-center py-4">
+              <p class="text-sm text-muted-foreground">
+                Alle Gegenstände geladen
+              </p>
+            </div>
+          {{/unless}}
         {{else}}
           <EmptyState
             @entity="items"
@@ -527,6 +727,7 @@ export class ItemsPage extends Component {
         @item={{this.selectedItem}}
         @open={{this.isSheetOpen}}
         @onOpenChange={{this.setSheetOpen}}
+        @onSave={{this.handleItemSave}}
       />
     </div>
   </template>

@@ -6,6 +6,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import type { TOC } from '@ember/component/template-only';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { array, concat, fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import type Owner from '@ember/owner';
@@ -44,7 +45,7 @@ import {
 } from '@/lib/constants/colors';
 import { DOCUMENTATION } from '@/lib/constants/documentation';
 import { getRentalStatusLabel } from '@/lib/constants/statuses';
-import { sortRecords } from '@/lib/list/filters';
+import { collections, pb } from '@/lib/pocketbase/client';
 import {
   calculateRentalStatus,
   dateToLocalString,
@@ -54,7 +55,7 @@ import {
   isValidPhoneNumber,
   toBusinessDay,
 } from '@/lib/utils/formatting';
-import type DbService from '@/services/db';
+import { fetchNextIid } from '@/lib/utils/next-iid';
 import type ToastService from '@/services/toast';
 import {
   HighlightColor,
@@ -62,7 +63,7 @@ import {
   type Customer,
   type Item,
   type RentalExpanded,
-  type Reservation,
+  type ReservationExpanded,
 } from '@/types';
 import { FormHelpPanel, HelpCollapsed } from './form-help-panel';
 import {
@@ -268,7 +269,6 @@ type SheetBodySignature = {
 
 /** One opening of the sheet: created when it opens, so every opening starts fresh */
 class CustomerSheetBody extends Component<SheetBodySignature> {
-  @service declare db: DbService;
   @service declare toast: ToastService;
 
   @tracked isEditMode: boolean;
@@ -289,10 +289,14 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
   @tracked registeredOnPickerOpen = false;
   @tracked renewedOnPickerOpen = false;
 
+  @tracked isLoading = false;
+  @tracked rentals: RentalExpanded[] = [];
+  @tracked reservations: ReservationExpanded[] = [];
+  @tracked isLoadingHistory = false;
+
   help = new HelpCollapsed();
-  // The mock db answers at once
-  isLoading = false;
-  isLoadingHistory = false;
+  // Double-submit guard: Enter in a field submits while the button is disabled
+  private isSaving = false;
   helpContent = DOCUMENTATION.customerForm;
 
   constructor(owner: Owner, args: SheetBodySignature['Args']) {
@@ -316,7 +320,8 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
           highlight_color: customer.highlight_color || '',
         }
       : {
-          iid: String(this.db.nextIid('customers')),
+          // empty until the next free iid has loaded
+          iid: '',
           firstname: customer?.firstname || '',
           lastname: customer?.lastname || '',
           email: customer?.email || '',
@@ -330,6 +335,62 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
           remark: '',
           highlight_color: '',
         };
+
+    if (customer?.id) {
+      void this.loadHistory(customer);
+    } else {
+      void this.loadNextIid();
+    }
+  }
+
+  private get isGone() {
+    return isDestroying(this) || isDestroyed(this);
+  }
+
+  private async loadNextIid() {
+    try {
+      const iid = String(await fetchNextIid(collections.customers()));
+      if (this.isGone) return;
+      // An iid typed in the meantime stays
+      if (this.values.iid === '') this.values = { ...this.values, iid };
+      this.initial = { ...this.initial, iid };
+    } catch (err) {
+      if (this.isGone) return;
+      // No fallback iid: on a network/auth error any guess is likely taken
+      console.error('Error fetching next IID:', err);
+      this.toast.error(
+        'Nächste freie ID konnte nicht geladen werden. Bitte ID manuell eintragen.',
+      );
+    }
+  }
+
+  private async loadHistory(customer: Customer) {
+    this.isLoadingHistory = true;
+    try {
+      const rentalsResult = await collections
+        .rentals()
+        .getList<RentalExpanded>(1, 50, {
+          filter: pb.filter('customer={:id}', { id: customer.id }),
+          sort: '-rented_on',
+          expand: 'customer,items',
+        });
+      if (this.isGone) return;
+      this.rentals = rentalsResult.items;
+
+      const reservationsResult = await collections
+        .reservations()
+        .getList<ReservationExpanded>(1, 50, {
+          filter: pb.filter('customer_iid={:iid}', { iid: customer.iid }),
+          sort: '-pickup',
+          expand: 'items',
+        });
+      if (this.isGone) return;
+      this.reservations = reservationsResult.items;
+    } catch (err) {
+      console.error('Error loading history:', err);
+    } finally {
+      if (!this.isGone) this.isLoadingHistory = false;
+    }
   }
 
   get customer() {
@@ -348,24 +409,6 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
 
   get errors(): FormErrors {
     return this.wasSubmitted ? validate(this.values) : {};
-  }
-
-  get rentals(): RentalExpanded[] {
-    const id = this.customer?.id;
-    if (!id) return [];
-    return sortRecords(
-      this.db.rentals.filter((rental) => rental.customer === id),
-      '-rented_on',
-    ).slice(0, 50);
-  }
-
-  get reservations(): Reservation[] {
-    const customer = this.customer;
-    if (!customer?.id) return [];
-    return sortRecords(
-      this.db.reservations.filter((r) => r.customer_iid === customer.iid),
-      '-pickup',
-    ).slice(0, 50);
   }
 
   get shownRentals() {
@@ -392,11 +435,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
       : this.reservations.slice(0, 5);
     return reservations.map((reservation) => ({
       reservation,
-      items:
-        (reservation as { expand?: { items?: Item[] } }).expand?.items ??
-        reservation.items.flatMap(
-          (id) => this.db.find<Item>('items', id) ?? [],
-        ),
+      items: reservation.expand?.items || [],
     }));
   }
 
@@ -491,7 +530,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
     this.wasSubmitted = false;
   }
 
-  save = (event?: Event) => {
+  save = async (event?: Event) => {
     event?.preventDefault();
     this.wasSubmitted = true;
     const firstInvalid = Object.keys(validate(this.values))[0];
@@ -499,46 +538,48 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
       document.getElementById(firstInvalid)?.focus();
       return;
     }
+    if (this.isSaving) return;
+    this.isSaving = true;
+    this.isLoading = true;
 
-    const data = this.values;
-    const iid = Number(data.iid);
-    const customer = this.customer;
-    // The backend rejects a second customer with the same iid
-    if (this.db.customers.some((c) => c.iid === iid && c.id !== customer?.id)) {
+    try {
+      const data = this.values;
+      const customer = this.customer;
+      const formData: Partial<Customer> = {
+        iid: Number(data.iid),
+        firstname: data.firstname,
+        lastname: data.lastname,
+        email: data.email,
+        phone: formatPhoneNumber(data.phone),
+        street: data.street,
+        postal_code: data.postal_code,
+        city: data.city,
+        registered_on: data.registered_on,
+        renewed_on: data.renewed_on,
+        newsletter: data.newsletter === true,
+        remark: data.remark,
+        highlight_color: data.highlight_color as HighlightColor | '',
+      };
+
+      if (customer?.id) {
+        const saved = await collections
+          .customers()
+          .update<Customer>(customer.id, formData);
+        this.toast.success('Nutzer:in erfolgreich aktualisiert');
+        this.args.onSave?.(saved);
+      } else {
+        const saved = await collections.customers().create<Customer>(formData);
+        this.toast.success('Nutzer:in erfolgreich erstellt');
+        this.args.onSave?.(saved);
+      }
+      this.args.onOpenChange(false);
+    } catch (err) {
+      console.error('Error saving customer:', err);
       this.toast.error('Fehler beim Speichern des Nutzers');
-      return;
+    } finally {
+      this.isSaving = false;
+      if (!this.isGone) this.isLoading = false;
     }
-
-    const formData: Partial<Customer> = {
-      iid,
-      firstname: data.firstname,
-      lastname: data.lastname,
-      email: data.email,
-      phone: formatPhoneNumber(data.phone),
-      street: data.street,
-      postal_code: data.postal_code,
-      city: data.city,
-      registered_on: data.registered_on,
-      renewed_on: data.renewed_on,
-      newsletter: data.newsletter === true,
-      remark: data.remark,
-      highlight_color: data.highlight_color as HighlightColor | '',
-    };
-
-    if (customer?.id) {
-      const saved = this.db.update<Customer>(
-        'customers',
-        customer.id,
-        formData,
-      );
-      this.toast.success('Nutzer:in erfolgreich aktualisiert');
-      this.args.onSave?.(saved);
-    } else {
-      const saved = this.db.create<Customer>('customers', formData);
-      this.toast.success('Nutzer:in erfolgreich erstellt');
-      this.args.onSave?.(saved);
-    }
-    this.args.onOpenChange(false);
   };
 
   cancel = () => {
@@ -563,14 +604,23 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
     }
   };
 
-  deleteCustomer = () => {
+  deleteCustomer = async () => {
     const customer = this.customer;
     if (!customer?.id) return;
-    this.db.remove('customers', customer.id);
-    this.toast.success('Nutzer:in erfolgreich gelöscht');
-    this.showDeleteDialog = false;
-    this.args.onSave?.(customer);
-    this.args.onOpenChange(false);
+
+    this.isLoading = true;
+    try {
+      await collections.customers().delete(customer.id);
+      this.toast.success('Nutzer:in erfolgreich gelöscht');
+      if (!this.isGone) this.showDeleteDialog = false;
+      this.args.onSave?.(customer);
+      this.args.onOpenChange(false);
+    } catch (err) {
+      console.error('Error deleting customer:', err);
+      this.toast.error('Fehler beim Löschen des Nutzers');
+    } finally {
+      if (!this.isGone) this.isLoading = false;
+    }
   };
 
   handleSheetOpenChange = (open: boolean) => {
@@ -616,7 +666,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
     this.showAllReservations = !this.showAllReservations;
   };
 
-  // Printing is left out of the mock app
+  // ponytail: no-op, the Ember app has no print components yet
   print = () => {};
 
   <template>

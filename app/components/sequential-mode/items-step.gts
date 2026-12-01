@@ -7,6 +7,7 @@ import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { guidFor } from '@ember/object/internals';
 import { service } from '@ember/service';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { and, eq, gt, not, or } from 'ember-truth-helpers';
@@ -17,17 +18,16 @@ import {
   autofocus,
   scrollIntoViewWhen,
 } from '@/lib/keyboard-shortcuts/dom-modifiers';
-import { getMultipleItemAvailability } from '@/lib/rentals/availability';
+import { collections, pb } from '@/lib/pocketbase/client';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/utils/formatting';
+import { getMultipleItemAvailability } from '@/lib/utils/item-availability';
 
-import type { ItemAvailability } from '@/lib/rentals/availability';
-import type DbService from '@/services/db';
+import type { ItemAvailability } from '@/lib/utils/item-availability';
 import type GlobalSequentialModeService from '@/services/global-sequential-mode';
 import type ToastService from '@/services/toast';
-import { ItemStatus } from '@/types';
-
 import type { Item } from '@/types';
+import type Owner from '@ember/owner';
 
 import ChevronRight from '~icons/lucide/chevron-right';
 import Loader2 from '~icons/lucide/loader-circle';
@@ -35,9 +35,6 @@ import Minus from '~icons/lucide/minus';
 import Package from '~icons/lucide/package';
 import Plus from '~icons/lucide/plus';
 import X from '~icons/lucide/x';
-
-const contains = (value: string | undefined, term: string) =>
-  (value ?? '').toLowerCase().includes(term.toLowerCase());
 
 function padIid(iid: number | undefined) {
   return String(iid).padStart(4, '0');
@@ -54,40 +51,94 @@ interface PreviewRow {
 }
 
 export default class ItemsStep extends Component {
-  @service declare db: DbService;
   @service declare toast: ToastService;
   @service('global-sequential-mode') declare seq: GlobalSequentialModeService;
 
   @tracked searchQuery = '';
+  @tracked results: Item[] = [];
+  @tracked isSearching = false;
   @tracked selectedIndex = 0;
-  // the mock db answers synchronously, so the spinner never shows
-  isSearching = false;
+  // no entry = unknown (loading or failed): the finalize step re-checks
+  @tracked availability = new Map<string, ItemAvailability>();
+
+  searchTimer?: ReturnType<typeof setTimeout>;
+  requestId = 0;
+  availabilityRequestId = 0;
 
   listboxId = `${guidFor(this)}-listbox`;
 
   optionId = (index: number) => `${this.listboxId}-option-${index}`;
 
-  /** Only instock and reserved items can be rented. */
-  get results(): Item[] {
-    const query = this.searchQuery;
-    if (query.length < 2) return [];
-
-    const isNumeric = /^\d+$/.test(query);
-    return this.db.items
-      .filter(
-        (item) =>
-          (item.status === ItemStatus.InStock ||
-            item.status === ItemStatus.Reserved) &&
-          ((isNumeric && item.iid === parseInt(query, 10)) ||
-            contains(item.name, query) ||
-            contains(item.brand, query) ||
-            contains(item.model, query)),
-      )
-      .sort((a, b) =>
-        isNumeric ? b.iid - a.iid : a.name.localeCompare(b.name),
-      )
-      .slice(0, 20);
+  constructor(owner: Owner, args: object) {
+    super(owner, args);
+    void this.loadAvailability();
   }
+
+  willDestroy() {
+    super.willDestroy();
+    clearTimeout(this.searchTimer);
+  }
+
+  isGone = () => isDestroying(this) || isDestroyed(this);
+
+  loadAvailability = async () => {
+    const missing = this.seq.selectedItems.filter(
+      ({ item }) => !this.availability.has(item.id),
+    );
+    if (missing.length === 0) return;
+
+    const requestId = ++this.availabilityRequestId;
+    try {
+      const fetched = await getMultipleItemAvailability(
+        missing.map(({ item }) => item.id),
+      );
+      if (this.isGone() || requestId !== this.availabilityRequestId) return;
+      this.availability = new Map([...this.availability, ...fetched]);
+      for (const { item } of missing) {
+        if ((fetched.get(item.id)?.availableCopies ?? 0) === 0) {
+          this.toast.error(
+            `${item.name} (#${padIid(item.iid)}): Kein Exemplar verfügbar`,
+          );
+        }
+      }
+    } catch {
+      if (this.isGone() || requestId !== this.availabilityRequestId) return;
+      this.toast.warning('Verfügbarkeit konnte nicht geprüft werden');
+    }
+  };
+
+  /** Only instock and reserved items can be rented. */
+  search = async (searchQuery: string, requestId: number) => {
+    this.isSearching = true;
+    try {
+      const filters = [];
+      const isNumeric = /^\d+$/.test(searchQuery);
+
+      if (isNumeric) {
+        filters.push(`iid=${parseInt(searchQuery, 10)}`);
+      }
+
+      filters.push(
+        pb.filter('name ~ {:q} || brand ~ {:q} || model ~ {:q}', {
+          q: searchQuery,
+        }),
+      );
+
+      const result = await collections.items().getList<Item>(1, 20, {
+        filter: `(${filters.join(' || ')}) && (status='instock' || status='reserved')`,
+        sort: isNumeric ? '-iid' : 'name',
+      });
+      if (this.isGone() || requestId !== this.requestId) return;
+
+      this.results = result.items;
+      this.selectedIndex = 0;
+    } catch (err) {
+      console.error('Error searching items:', err);
+      if (this.isGone() || requestId !== this.requestId) return;
+      this.results = [];
+    }
+    this.isSearching = false;
+  };
 
   get showResults() {
     return !this.isSearching && this.results.length > 0;
@@ -106,10 +157,7 @@ export default class ItemsStep extends Component {
   }
 
   get previewRows(): PreviewRow[] {
-    const availabilityMap = getMultipleItemAvailability(
-      this.db,
-      this.seq.selectedItems.map(({ item }) => item.id),
-    );
+    const availabilityMap = this.availability;
     return this.seq.selectedItems.map(({ item, quantity }) => {
       const availability = availabilityMap.get(item.id);
       return {
@@ -125,8 +173,21 @@ export default class ItemsStep extends Component {
   }
 
   handleInput = (event: Event) => {
-    this.searchQuery = (event.target as HTMLInputElement).value;
-    this.selectedIndex = 0;
+    const searchQuery = (event.target as HTMLInputElement).value;
+    this.searchQuery = searchQuery;
+
+    clearTimeout(this.searchTimer);
+    const requestId = ++this.requestId;
+    if (searchQuery.length < 2) {
+      this.results = [];
+      this.selectedIndex = 0;
+      this.isSearching = false;
+      return;
+    }
+    this.searchTimer = setTimeout(
+      () => void this.search(searchQuery, requestId),
+      300,
+    );
   };
 
   handleKeyDown = (event: KeyboardEvent) => {
@@ -160,16 +221,14 @@ export default class ItemsStep extends Component {
     }
 
     this.seq.addItem(item, 1);
+    void this.loadAvailability();
 
-    const availability = getMultipleItemAvailability(this.db, [item.id]);
-    if ((availability.get(item.id)?.availableCopies ?? 0) === 0) {
-      this.toast.error(
-        `${item.name} (#${padIid(item.iid)}): Kein Exemplar verfügbar`,
-      );
-    }
-
+    clearTimeout(this.searchTimer);
+    this.requestId++;
     this.searchQuery = '';
+    this.results = [];
     this.selectedIndex = 0;
+    this.isSearching = false;
     (event.currentTarget as HTMLElement)
       .closest('[data-items-step]')
       ?.querySelector('input')
@@ -178,6 +237,7 @@ export default class ItemsStep extends Component {
 
   decrease = (row: PreviewRow) => {
     this.seq.updateItemQuantity(row.item.id, Math.max(1, row.quantity - 1));
+    void this.loadAvailability();
   };
 
   increase = (row: PreviewRow) => {
@@ -185,6 +245,12 @@ export default class ItemsStep extends Component {
       row.item.id,
       Math.min(row.maxQuantity, row.quantity + 1),
     );
+    void this.loadAvailability();
+  };
+
+  remove = (itemId: string) => {
+    this.seq.removeItem(itemId);
+    void this.loadAvailability();
   };
 
   <template>
@@ -347,7 +413,7 @@ export default class ItemsStep extends Component {
                   @size="sm"
                   @class="h-6 w-6 p-0 shrink-0"
                   aria-label="{{row.item.name}} entfernen"
-                  {{on "click" (fn this.seq.removeItem row.item.id)}}
+                  {{on "click" (fn this.remove row.item.id)}}
                 >
                   <X class="h-4 w-4" aria-hidden="true" />
                 </Button>

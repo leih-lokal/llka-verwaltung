@@ -3,25 +3,25 @@
  * Shows critical alert with breakdown of overdue rentals by severity
  */
 import Component from '@glimmer/component';
-import { service } from '@ember/service';
 import { eq } from 'ember-truth-helpers';
 import { Button } from '@/components/ui/button';
-import { unreturnedRentals } from '@/lib/dashboard/queries';
+import { UnreturnedRentals } from '@/lib/dashboard/unreturned-rentals';
 import { calculateOverdueBreakdown } from '@/lib/utils/dashboard-metrics';
 import { OVERDUE_LEVEL_DAYS } from '@/lib/utils/overdue';
-import type DbService from '@/services/db';
 import AlertCircle from '~icons/lucide/circle-alert';
 import ExternalLink from '~icons/lucide/external-link';
 
 export class OverdueAlertSection extends Component {
-  @service declare db: DbService;
+  unreturned = new UnreturnedRentals(this);
 
   get breakdown() {
-    return calculateOverdueBreakdown(unreturnedRentals(this.db));
+    return calculateOverdueBreakdown(this.unreturned.rentals);
   }
 
   <template>
-    {{#if (eq this.breakdown.total 0)}}
+    {{#if this.unreturned.loading}}
+      <p class="text-sm text-muted-foreground">Lädt...</p>
+    {{else if (eq this.breakdown.total 0)}}
       <div class="flex flex-col items-center justify-center py-8 text-center">
         <div
           class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center mb-3"

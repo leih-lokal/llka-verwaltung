@@ -19,13 +19,14 @@ import {
 export async function login(
   username: string,
   password: string,
-  serverUrl?: string
+  serverUrl?: string,
 ): Promise<{ success: boolean; error?: string }> {
   if (serverUrl !== undefined) {
     if (!isValidPocketBaseUrl(serverUrl)) {
       return {
         success: false,
-        error: 'Bitte geben Sie eine gültige Server-URL ein (http:// oder https://)',
+        error:
+          'Bitte geben Sie eine gültige Server-URL ein (http:// oder https://)',
       };
     }
     setPendingServerUrl(serverUrl);

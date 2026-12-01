@@ -93,8 +93,10 @@ class Popover extends Component<PopoverSignature> {
     };
   }
 
-  <template>{{! template-lint-disable no-yield-only }}
-    {{yield}}</template>
+  <template>
+    {{! template-lint-disable no-yield-only }}
+    {{yield}}
+  </template>
 }
 
 interface PopoverTriggerSignatureAsChild {
@@ -124,8 +126,7 @@ interface PopoverTriggerSignatureAsRoot {
 }
 
 type PopoverTriggerSignature =
-  | PopoverTriggerSignatureAsChild
-  | PopoverTriggerSignatureAsRoot;
+  PopoverTriggerSignatureAsChild | PopoverTriggerSignatureAsRoot;
 
 class PopoverTrigger extends Component<PopoverTriggerSignature> {
   @consume(PopoverContext) context!: ContextRegistry[typeof PopoverContext];
@@ -154,7 +155,8 @@ class PopoverTrigger extends Component<PopoverTriggerSignature> {
     };
   });
 
-  <template>{{#if @asChild}}
+  <template>
+    {{#if @asChild}}
       {{yield (hash modifiers=this.applyTriggerBehavior)}}
     {{else}}
       <button
@@ -167,7 +169,8 @@ class PopoverTrigger extends Component<PopoverTriggerSignature> {
       >
         {{yield}}
       </button>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface PopoverAnchorSignature {
@@ -180,9 +183,11 @@ interface PopoverAnchorSignature {
   };
 }
 
-const PopoverAnchor: TOC<PopoverAnchorSignature> = <template><div class={{cn @class}} data-slot="popover-anchor" ...attributes>
-  {{yield}}
-</div></template>;
+const PopoverAnchor: TOC<PopoverAnchorSignature> = <template>
+  <div class={{cn @class}} data-slot="popover-anchor" ...attributes>
+    {{yield}}
+  </div>
+</template>;
 
 interface PopoverContentSignature {
   Element: HTMLDivElement;
@@ -243,8 +248,7 @@ class PopoverContent extends Component<PopoverContentSignature> {
       'left-end': 'left-end',
     };
 
-    const placement =
-      placementMap[`${side}-${align}`] || ('bottom');
+    const placement = placementMap[`${side}-${align}`] || 'bottom';
 
     const update = () => {
       void computePosition(triggerElement, element, {
@@ -276,11 +280,12 @@ class PopoverContent extends Component<PopoverContentSignature> {
 
   get positionStyle() {
     return htmlSafe(
-      `position: fixed; left: ${this.x}px; top: ${this.y}px; z-index: 50;`
+      `position: fixed; left: ${this.x}px; top: ${this.y}px; z-index: 50;`,
     );
   }
 
-  <template>{{#if this.context.isRendered}}
+  <template>
+    {{#if this.context.isRendered}}
       {{#in-element this.destinationElement insertBefore=null}}
         <div
           class={{cn
@@ -300,7 +305,8 @@ class PopoverContent extends Component<PopoverContentSignature> {
           {{yield}}
         </div>
       {{/in-element}}
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 export { Popover, PopoverTrigger, PopoverContent, PopoverAnchor };

@@ -124,8 +124,10 @@ class DropdownMenu extends Component<DropdownMenuSignature> {
     };
   }
 
-  <template>{{! template-lint-disable no-yield-only }}
-    {{yield}}</template>
+  <template>
+    {{! template-lint-disable no-yield-only }}
+    {{yield}}
+  </template>
 }
 
 interface DropdownMenuTriggerSignatureAsChild {
@@ -155,8 +157,7 @@ interface DropdownMenuTriggerSignatureAsRoot {
 }
 
 type DropdownMenuTriggerSignature =
-  | DropdownMenuTriggerSignatureAsChild
-  | DropdownMenuTriggerSignatureAsRoot;
+  DropdownMenuTriggerSignatureAsChild | DropdownMenuTriggerSignatureAsRoot;
 
 class DropdownMenuTrigger extends Component<DropdownMenuTriggerSignature> {
   @consume(DropdownMenuContext)
@@ -186,7 +187,8 @@ class DropdownMenuTrigger extends Component<DropdownMenuTriggerSignature> {
     };
   });
 
-  <template>{{#if @asChild}}
+  <template>
+    {{#if @asChild}}
       {{yield (hash modifiers=this.applyTriggerBehavior)}}
     {{else}}
       <button
@@ -199,7 +201,8 @@ class DropdownMenuTrigger extends Component<DropdownMenuTriggerSignature> {
       >
         {{yield}}
       </button>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface DropdownMenuGroupSignature {
@@ -222,7 +225,7 @@ class DropdownMenuGroup extends Component<DropdownMenuGroupSignature> {
 
   register = modifier(() => {
     const unregister = this.menuContext.registerGroupCloseCallback?.(
-      this.closeAllSubmenus
+      this.closeAllSubmenus,
     );
 
     return () => {
@@ -256,7 +259,8 @@ class DropdownMenuGroup extends Component<DropdownMenuGroupSignature> {
     };
   }
 
-  <template><div
+  <template>
+    <div
       class={{cn @class}}
       data-slot="dropdown-menu-group"
       role="group"
@@ -264,7 +268,8 @@ class DropdownMenuGroup extends Component<DropdownMenuGroupSignature> {
       ...attributes
     >
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface DropdownMenuPortalSignature {
@@ -273,9 +278,11 @@ interface DropdownMenuPortalSignature {
   };
 }
 
-const DropdownMenuPortal: TOC<DropdownMenuPortalSignature> = <template><div data-slot="dropdown-menu-portal">
-  {{yield}}
-</div></template>;
+const DropdownMenuPortal: TOC<DropdownMenuPortalSignature> = <template>
+  <div data-slot="dropdown-menu-portal">
+    {{yield}}
+  </div>
+</template>;
 
 interface DropdownMenuSubSignature {
   Args: {
@@ -366,9 +373,11 @@ class DropdownMenuSub extends Component<DropdownMenuSubSignature> {
     };
   }
 
-  <template><div data-slot="dropdown-menu-sub" {{this.register}}>
+  <template>
+    <div data-slot="dropdown-menu-sub" {{this.register}}>
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface DropdownMenuRadioGroupSignature {
@@ -395,14 +404,16 @@ class DropdownMenuRadioGroup extends Component<DropdownMenuRadioGroupSignature> 
     this.args.onValueChange?.(value);
   };
 
-  <template><div
+  <template>
+    <div
       class={{cn @class}}
       data-slot="dropdown-menu-radio-group"
       role="radiogroup"
       ...attributes
     >
       {{yield this.value this.setValue}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface DropdownMenuSubTriggerSignature {
@@ -440,7 +451,7 @@ class DropdownMenuSubTrigger extends Component<DropdownMenuSubTriggerSignature> 
     x2: number,
     y2: number,
     x3: number,
-    y3: number
+    y3: number,
   ): boolean {
     const sign = (
       p1x: number,
@@ -448,7 +459,7 @@ class DropdownMenuSubTrigger extends Component<DropdownMenuSubTriggerSignature> 
       p2x: number,
       p2y: number,
       p3x: number,
-      p3y: number
+      p3y: number,
     ) => {
       return (p1x - p3x) * (p2y - p3y) - (p2x - p3x) * (p1y - p3y);
     };
@@ -467,7 +478,7 @@ class DropdownMenuSubTrigger extends Component<DropdownMenuSubTriggerSignature> 
     if (!this.mouseEnterPosition) return false;
 
     const submenuContent = document.querySelector(
-      '[data-slot="dropdown-menu-sub-content"][data-state="open"]'
+      '[data-slot="dropdown-menu-sub-content"][data-state="open"]',
     );
 
     if (!submenuContent) return false;
@@ -490,7 +501,7 @@ class DropdownMenuSubTrigger extends Component<DropdownMenuSubTriggerSignature> 
       submenuLeft,
       submenuTop,
       submenuLeft,
-      submenuBottom
+      submenuBottom,
     );
   }
 
@@ -513,7 +524,8 @@ class DropdownMenuSubTrigger extends Component<DropdownMenuSubTriggerSignature> 
     };
   });
 
-  <template><div
+  <template>
+    <div
       class={{cn
         "focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[state=open]:text-accent-foreground [&_svg:not([class*='text-'])]:text-muted-foreground flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-inset:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
         @class
@@ -528,7 +540,8 @@ class DropdownMenuSubTrigger extends Component<DropdownMenuSubTriggerSignature> 
     >
       {{yield}}
       <ChevronRight class="ml-auto size-4" />
-    </div></template>
+    </div>
+  </template>
 }
 
 interface DropdownMenuSubContentSignature {
@@ -579,7 +592,7 @@ class DropdownMenuSubContent extends Component<DropdownMenuSubContentSignature> 
   positionSubmenu = modifier(
     (
       element: HTMLElement,
-      [triggerElement]: [HTMLElement | null | undefined]
+      [triggerElement]: [HTMLElement | null | undefined],
     ) => {
       if (!triggerElement) return;
 
@@ -603,7 +616,7 @@ class DropdownMenuSubContent extends Component<DropdownMenuSubContentSignature> 
       return () => {
         this.cleanup?.();
       };
-    }
+    },
   );
 
   get positionStyle() {
@@ -621,7 +634,8 @@ class DropdownMenuSubContent extends Component<DropdownMenuSubContentSignature> 
     }
   };
 
-  <template>{{#if this.subContext.isRendered}}
+  <template>
+    {{#if this.subContext.isRendered}}
       {{#in-element this.destinationElement insertBefore=null}}
         <div
           class={{cn
@@ -642,7 +656,8 @@ class DropdownMenuSubContent extends Component<DropdownMenuSubContentSignature> 
           {{yield}}
         </div>
       {{/in-element}}
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface DropdownMenuContentSignature {
@@ -730,7 +745,7 @@ class DropdownMenuContent extends Component<DropdownMenuContentSignature> {
   positionContent = modifier(
     (
       element: HTMLElement,
-      [triggerElement]: [HTMLElement | null | undefined]
+      [triggerElement]: [HTMLElement | null | undefined],
     ) => {
       if (!triggerElement) return;
 
@@ -771,14 +786,15 @@ class DropdownMenuContent extends Component<DropdownMenuContentSignature> {
       return () => {
         this.cleanup?.();
       };
-    }
+    },
   );
 
   get positionStyle() {
     return htmlSafe(`position: fixed; left: ${this.x}px; top: ${this.y}px;`);
   }
 
-  <template>{{#if this.context.isRendered}}
+  <template>
+    {{#if this.context.isRendered}}
       {{#in-element this.destinationElement insertBefore=null}}
         <div
           class={{cn
@@ -799,7 +815,8 @@ class DropdownMenuContent extends Component<DropdownMenuContentSignature> {
           {{yield}}
         </div>
       {{/in-element}}
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface DropdownMenuItemSignature {
@@ -836,7 +853,8 @@ class DropdownMenuItem extends Component<DropdownMenuItemSignature> {
     }
   };
 
-  <template>{{#if @asChild}}
+  <template>
+    {{#if @asChild}}
       {{yield
         (hash
           classes=(cn
@@ -862,7 +880,8 @@ class DropdownMenuItem extends Component<DropdownMenuItemSignature> {
       >
         {{yield}}
       </div>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface DropdownMenuCheckboxItemSignature {
@@ -894,7 +913,8 @@ class DropdownMenuCheckboxItem extends Component<DropdownMenuCheckboxItemSignatu
     this.menuContext.setOpen(false);
   };
 
-  <template>{{! template-lint-disable require-presentational-children }}
+  <template>
+    {{! template-lint-disable require-presentational-children }}
     <div
       aria-checked={{if @checked "true" "false"}}
       class={{cn
@@ -915,7 +935,8 @@ class DropdownMenuCheckboxItem extends Component<DropdownMenuCheckboxItemSignatu
         {{/if}}
       </span>
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface DropdownMenuRadioItemSignature {
@@ -952,7 +973,8 @@ class DropdownMenuRadioItem extends Component<DropdownMenuRadioItemSignature> {
     this.menuContext.setOpen(false);
   };
 
-  <template>{{! template-lint-disable require-presentational-children }}
+  <template>
+    {{! template-lint-disable require-presentational-children }}
     <div
       aria-checked={{if this.checked "true" "false"}}
       class={{cn
@@ -977,7 +999,8 @@ class DropdownMenuRadioItem extends Component<DropdownMenuRadioItemSignature> {
         {{/if}}
       </span>
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface DropdownMenuLabelSignature {
@@ -999,7 +1022,8 @@ class DropdownMenuLabel extends Component<DropdownMenuLabelSignature> {
     this.menuContext?.closeAllSubmenus?.();
   };
 
-  <template><div
+  <template>
+    <div
       class={{cn "px-2 py-1.5 text-sm font-medium data-inset:pl-8" @class}}
       data-inset={{@inset}}
       data-slot="dropdown-menu-label"
@@ -1007,7 +1031,8 @@ class DropdownMenuLabel extends Component<DropdownMenuLabelSignature> {
       ...attributes
     >
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface DropdownMenuSeparatorSignature {
@@ -1020,12 +1045,14 @@ interface DropdownMenuSeparatorSignature {
   };
 }
 
-const DropdownMenuSeparator: TOC<DropdownMenuSeparatorSignature> = <template><div
-  class={{cn "bg-border -mx-1 my-1 h-px" @class}}
-  data-slot="dropdown-menu-separator"
-  role="separator"
-  ...attributes
-></div></template>;
+const DropdownMenuSeparator: TOC<DropdownMenuSeparatorSignature> = <template>
+  <div
+    class={{cn "bg-border -mx-1 my-1 h-px" @class}}
+    data-slot="dropdown-menu-separator"
+    role="separator"
+    ...attributes
+  ></div>
+</template>;
 
 interface DropdownMenuShortcutSignature {
   Element: HTMLSpanElement;
@@ -1037,13 +1064,15 @@ interface DropdownMenuShortcutSignature {
   };
 }
 
-const DropdownMenuShortcut: TOC<DropdownMenuShortcutSignature> = <template><span
-  class={{cn "text-muted-foreground ml-auto text-xs tracking-widest" @class}}
-  data-slot="dropdown-menu-shortcut"
-  ...attributes
->
-  {{yield}}
-</span></template>;
+const DropdownMenuShortcut: TOC<DropdownMenuShortcutSignature> = <template>
+  <span
+    class={{cn "text-muted-foreground ml-auto text-xs tracking-widest" @class}}
+    data-slot="dropdown-menu-shortcut"
+    ...attributes
+  >
+    {{yield}}
+  </span>
+</template>;
 
 export {
   DropdownMenu,

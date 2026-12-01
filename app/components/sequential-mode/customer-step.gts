@@ -7,6 +7,7 @@ import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { guidFor } from '@ember/object/internals';
 import { service } from '@ember/service';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { and, eq } from 'ember-truth-helpers';
@@ -16,84 +17,77 @@ import {
   autofocus,
   scrollIntoViewWhen,
 } from '@/lib/keyboard-shortcuts/dom-modifiers';
+import { buildCustomerSearchFilter } from '@/lib/filters/filter-utils';
+import { collections, pb } from '@/lib/pocketbase/client';
 import { cn } from '@/lib/utils';
 
-import type DbService from '@/services/db';
 import type GlobalSequentialModeService from '@/services/global-sequential-mode';
 import type { Customer } from '@/types';
 
 import Loader2 from '~icons/lucide/loader-circle';
 import User from '~icons/lucide/user';
 
-const contains = (value: string | undefined, term: string) =>
-  (value ?? '').toLowerCase().includes(term.toLowerCase());
-
-/** In-memory version of the PocketBase filter the React step builds. */
-function matchesCustomer(customer: Customer, query: string): boolean {
-  if (/^\d+$/.test(query)) {
-    return (
-      customer.iid === parseInt(query, 10) ||
-      contains(customer.firstname, query) ||
-      contains(customer.lastname, query) ||
-      contains(customer.email, query)
-    );
-  }
-
-  const trimmed = query.trim();
-  if (trimmed.includes(' ')) {
-    const parts = trimmed.split(/\s+/);
-    const first = parts[0] ?? '';
-    const last = parts.slice(1).join(' ');
-    if (
-      (contains(customer.firstname, first) &&
-        contains(customer.lastname, last)) ||
-      (contains(customer.firstname, last) && contains(customer.lastname, first))
-    ) {
-      return true;
-    }
-  }
-  return (
-    contains(customer.firstname, trimmed) ||
-    contains(customer.lastname, trimmed) ||
-    contains(customer.email, trimmed)
-  );
-}
-
 function padIid(iid: number | undefined) {
   return String(iid).padStart(4, '0');
 }
 
 export default class CustomerStep extends Component {
-  @service declare db: DbService;
   @service('global-sequential-mode') declare seq: GlobalSequentialModeService;
 
   @tracked searchQuery = '';
+  @tracked results: Customer[] = [];
+  @tracked isSearching = false;
   @tracked selectedIndex = 0;
-  // the mock db answers synchronously, so the spinner never shows
-  isSearching = false;
+
+  searchTimer?: ReturnType<typeof setTimeout>;
+  requestId = 0;
 
   listboxId = `${guidFor(this)}-listbox`;
 
   optionId = (index: number) => `${this.listboxId}-option-${index}`;
 
-  get results(): Customer[] {
-    const query = this.searchQuery;
-    if (query.length < 2) return [];
-
-    const isNumeric = /^\d+$/.test(query);
-    return this.db.customers
-      .filter((customer) => matchesCustomer(customer, query))
-      .sort((a, b) =>
-        isNumeric
-          ? b.iid - a.iid
-          : a.lastname.localeCompare(b.lastname) ||
-            a.firstname.localeCompare(b.firstname),
-      )
-      .slice(0, 20);
+  willDestroy() {
+    super.willDestroy();
+    clearTimeout(this.searchTimer);
   }
 
+  search = async (searchQuery: string, requestId: number) => {
+    this.isSearching = true;
+    try {
+      const isNumeric = /^\d+$/.test(searchQuery);
+
+      const filters = [buildCustomerSearchFilter(searchQuery)];
+      if (isNumeric) {
+        filters.push(
+          pb.filter('firstname ~ {:q} || lastname ~ {:q} || email ~ {:q}', {
+            q: searchQuery,
+          }),
+        );
+      } else {
+        filters.push(pb.filter('email ~ {:q}', { q: searchQuery.trim() }));
+      }
+
+      const result = await collections.customers().getList<Customer>(1, 20, {
+        filter: filters.join(' || '),
+        sort: isNumeric ? '-iid' : 'lastname,firstname',
+      });
+      if (this.isStale(requestId)) return;
+
+      this.results = result.items;
+      this.selectedIndex = 0;
+    } catch (err) {
+      console.error('Error searching customers:', err);
+      if (this.isStale(requestId)) return;
+      this.results = [];
+    }
+    this.isSearching = false;
+  };
+
+  isStale = (requestId: number) =>
+    isDestroying(this) || isDestroyed(this) || requestId !== this.requestId;
+
   get showResults() {
-    return this.results.length > 0;
+    return !this.isSearching && this.results.length > 0;
   }
 
   get activeDescendant() {
@@ -105,8 +99,21 @@ export default class CustomerStep extends Component {
   }
 
   handleInput = (event: Event) => {
-    this.searchQuery = (event.target as HTMLInputElement).value;
-    this.selectedIndex = 0;
+    const searchQuery = (event.target as HTMLInputElement).value;
+    this.searchQuery = searchQuery;
+
+    clearTimeout(this.searchTimer);
+    const requestId = ++this.requestId;
+    if (searchQuery.length < 2) {
+      this.results = [];
+      this.selectedIndex = 0;
+      this.isSearching = false;
+      return;
+    }
+    this.searchTimer = setTimeout(
+      () => void this.search(searchQuery, requestId),
+      300,
+    );
   };
 
   handleKeyDown = (event: KeyboardEvent) => {

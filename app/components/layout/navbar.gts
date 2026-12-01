@@ -16,6 +16,7 @@ import {
 import { cn } from '@/lib/utils';
 import type SettingsService from '@/services/settings';
 import type UiService from '@/services/ui';
+import type AuthService from '@/services/auth';
 import AlertCircle from '~icons/lucide/circle-alert';
 import ArrowRight from '~icons/lucide/arrow-right';
 import BarChart3 from '~icons/lucide/chart-column';
@@ -121,6 +122,7 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
   @service declare router: RouterService;
   @service declare settings: SettingsService;
   @service declare ui: UiService;
+  @service declare auth: AuthService;
 
   @tracked menuOpen = false;
   @tracked today = new Date();
@@ -332,6 +334,7 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
                       @icon={{LogOut}}
                       @label="Trennen"
                       @description="Trenne LLKA-V2 vom Server."
+                      @onClick={{this.auth.logout}}
                     />
                   </ul>
                 </section>

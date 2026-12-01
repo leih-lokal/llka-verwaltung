@@ -18,7 +18,7 @@ const FILTER_CHUNK_SIZE = 100;
  * @returns Array of customers with stats added
  */
 export async function enrichCustomersWithStats(
-  customers: Customer[]
+  customers: Customer[],
 ): Promise<CustomerWithStats[]> {
   if (customers.length === 0) {
     return [];
@@ -41,7 +41,7 @@ export async function enrichCustomersWithStats(
           filter,
           fields: 'id,num_rentals,num_active_rentals',
         });
-      })
+      }),
     );
 
     // Flatten results and build map for quick lookup
@@ -53,7 +53,7 @@ export async function enrichCustomersWithStats(
     }
 
     // Enrich customers with their stats
-    return customers.map(customer => {
+    return customers.map((customer) => {
       const stats = statsMap.get(customer.id);
       return {
         ...customer,
@@ -64,7 +64,7 @@ export async function enrichCustomersWithStats(
   } catch (err) {
     console.error('Error fetching customer stats:', err);
     // On error, return customers with zero stats
-    return customers.map(customer => ({
+    return customers.map((customer) => ({
       ...customer,
       active_rentals: 0,
       total_rentals: 0,

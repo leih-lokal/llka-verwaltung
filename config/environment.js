@@ -2,7 +2,7 @@
 
 module.exports = function (environment) {
   const ENV = {
-    modulePrefix: 'llka-ember',
+    modulePrefix: 'llka-verwaltung',
     environment,
     rootURL: '/',
     locationType: 'history',

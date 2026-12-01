@@ -1,0 +1,14 @@
+login:
+  backend-docs: Backend-Dokumentation
+  backend-note: Diese Anwendung benötigt einen PocketBase-Server als Backend.
+  connecting: Verbinde...
+  default-tagline: Verwaltungszugang
+  error:
+    failed: Anmeldung fehlgeschlagen
+    invalid-url: Bitte geben Sie eine gültige Server-URL ein (http:// oder https://)
+    missing-fields: Bitte füllen Sie alle Felder aus
+  password: Passwort
+  server: Server Umgebung
+  submit: Anmelden
+  success: Erfolgreich angemeldet
+  username: Benutzername

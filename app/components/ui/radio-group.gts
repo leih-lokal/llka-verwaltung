@@ -54,14 +54,16 @@ class RadioGroup extends Component<RadioGroupSignature> {
     };
   }
 
-  <template><div
+  <template>
+    <div
       class={{cn "grid gap-3" @class}}
       data-slot="radio-group"
       role="radiogroup"
       ...attributes
     >
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface RadioGroupItemSignature {
@@ -94,7 +96,8 @@ class RadioGroupItem extends Component<RadioGroupItemSignature> {
     }
   };
 
-  <template>{{! template-lint-disable require-presentational-children }}
+  <template>
+    {{! template-lint-disable require-presentational-children }}
     <button
       aria-checked={{if this.checked "true" "false"}}
       class={{cn
@@ -120,7 +123,8 @@ class RadioGroupItem extends Component<RadioGroupItemSignature> {
           />
         </span>
       {{/if}}
-    </button></template>
+    </button>
+  </template>
 }
 
 export { RadioGroup, RadioGroupItem };

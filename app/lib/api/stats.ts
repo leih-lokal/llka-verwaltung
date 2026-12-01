@@ -67,7 +67,7 @@ function getCachedStats(cacheKey: string): StatsResponse | null {
     const cached = localStorage.getItem(cacheKey);
     if (!cached) return null;
 
-    const { data, timestamp }: CachedStats = JSON.parse(cached);
+    const { data, timestamp } = JSON.parse(cached) as CachedStats;
     const age = Date.now() - timestamp;
 
     // Return cached data if less than 1 hour old

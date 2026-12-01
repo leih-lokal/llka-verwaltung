@@ -101,7 +101,7 @@ class Command extends Component<CommandRootSignature> {
     if (key === 'Enter') {
       const currentTarget = event.currentTarget as HTMLElement;
       const selectedItem = currentTarget.querySelector<HTMLElement>(
-        '[data-slot="command-item"][data-selected="true"]'
+        '[data-slot="command-item"][data-selected="true"]',
       );
       selectedItem?.click();
       return;
@@ -110,14 +110,14 @@ class Command extends Component<CommandRootSignature> {
     const currentTarget = event.currentTarget as HTMLElement;
     const items = Array.from(
       currentTarget.querySelectorAll<HTMLElement>(
-        '[data-slot="command-item"]:not([hidden]):not([data-disabled="true"])'
-      )
+        '[data-slot="command-item"]:not([hidden]):not([data-disabled="true"])',
+      ),
     );
 
     if (items.length === 0) return;
 
     const currentIndex = items.findIndex(
-      (item) => item.getAttribute('data-selected') === 'true'
+      (item) => item.getAttribute('data-selected') === 'true',
     );
 
     const newIndex =
@@ -149,7 +149,8 @@ class Command extends Component<CommandRootSignature> {
     };
   }
 
-  <template><div
+  <template>
+    <div
       aria-controls="command-list"
       aria-expanded="true"
       class={{cn
@@ -164,7 +165,8 @@ class Command extends Component<CommandRootSignature> {
       ...attributes
     >
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface CommandDialogSignature {
@@ -194,7 +196,8 @@ class CommandDialog extends Component<CommandDialogSignature> {
     return this.args.showCloseButton ?? true;
   }
 
-  <template><Dialog @onOpenChange={{@onOpenChange}} @open={{@open}}>
+  <template>
+    <Dialog @onOpenChange={{@onOpenChange}} @open={{@open}}>
       <DialogHeader class="sr-only">
         <DialogTitle>{{this.title}}</DialogTitle>
         <DialogDescription>{{this.description}}</DialogDescription>
@@ -209,7 +212,8 @@ class CommandDialog extends Component<CommandDialogSignature> {
           {{yield}}
         </Command>
       </DialogContent>
-    </Dialog></template>
+    </Dialog>
+  </template>
 }
 
 interface CommandInputSignature {
@@ -249,7 +253,8 @@ class CommandInput extends Component<CommandInputSignature> {
     }
   });
 
-  <template>{{! template-lint-disable no-invalid-interactive no-pointer-down-event-binding }}
+  <template>
+    {{! template-lint-disable no-invalid-interactive no-pointer-down-event-binding }}
     <div
       class={{cn "flex h-9 items-center gap-2 border-b px-3" @class}}
       data-slot="command-input-wrapper"
@@ -271,7 +276,8 @@ class CommandInput extends Component<CommandInputSignature> {
         {{this.focusInput}}
         ...attributes
       />
-    </div></template>
+    </div>
+  </template>
 }
 
 interface CommandListSignature {
@@ -284,18 +290,20 @@ interface CommandListSignature {
   };
 }
 
-const CommandList: TOC<CommandListSignature> = <template><div
-  class={{cn
-    "max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto"
-    @class
-  }}
-  data-slot="command-list"
-  id="command-list"
-  role="listbox"
-  ...attributes
->
-  {{yield}}
-</div></template>;
+const CommandList: TOC<CommandListSignature> = <template>
+  <div
+    class={{cn
+      "max-h-[300px] scroll-py-1 overflow-x-hidden overflow-y-auto"
+      @class
+    }}
+    data-slot="command-list"
+    id="command-list"
+    role="listbox"
+    ...attributes
+  >
+    {{yield}}
+  </div>
+</template>;
 
 interface CommandEmptySignature {
   Element: HTMLDivElement;
@@ -312,11 +320,12 @@ class CommandEmpty extends Component<CommandEmptySignature> {
 
   get hasVisibleItems(): boolean {
     return this.context.allGroups.some((group) =>
-      group.items.some((item) => item.isVisible())
+      group.items.some((item) => item.isVisible()),
     );
   }
 
-  <template>{{#unless this.hasVisibleItems}}
+  <template>
+    {{#unless this.hasVisibleItems}}
       <div
         class={{cn "py-6 text-center text-sm" @class}}
         data-slot="command-empty"
@@ -324,7 +333,8 @@ class CommandEmpty extends Component<CommandEmptySignature> {
       >
         {{yield}}
       </div>
-    {{/unless}}</template>
+    {{/unless}}
+  </template>
 }
 
 interface CommandGroupSignature {
@@ -365,7 +375,8 @@ class CommandGroup extends Component<CommandGroupSignature> {
     });
   });
 
-  <template><div
+  <template>
+    <div
       class={{cn
         "text-foreground [&_[data-cmdk-group-heading]]:text-muted-foreground overflow-hidden p-1 [&_[data-cmdk-group-heading]]:px-2 [&_[data-cmdk-group-heading]]:py-1.5 [&_[data-cmdk-group-heading]]:text-xs [&_[data-cmdk-group-heading]]:font-medium"
         @class
@@ -379,7 +390,8 @@ class CommandGroup extends Component<CommandGroupSignature> {
         <div data-cmdk-group-heading>{{@heading}}</div>
       {{/if}}
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface CommandSeparatorSignature {
@@ -397,17 +409,19 @@ class CommandSeparator extends Component<CommandSeparatorSignature> {
 
   get hasVisibleItems(): boolean {
     return this.context.allGroups.some((group) =>
-      group.items.some((item) => item.isVisible())
+      group.items.some((item) => item.isVisible()),
     );
   }
 
-  <template>{{#if this.hasVisibleItems}}
+  <template>
+    {{#if this.hasVisibleItems}}
       <div
         class={{cn "bg-border -mx-1 h-px" @class}}
         data-slot="command-separator"
         ...attributes
       ></div>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface CommandItemComponentSignature {
@@ -480,7 +494,8 @@ class CommandItem extends Component<CommandItemComponentSignature> {
     }
   };
 
-  <template>{{#if this.isVisible}}
+  <template>
+    {{#if this.isVisible}}
       <div
         aria-selected={{if this.isSelected "true" "false"}}
         class={{cn
@@ -500,7 +515,8 @@ class CommandItem extends Component<CommandItemComponentSignature> {
       >
         {{yield}}
       </div>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface CommandShortcutSignature {
@@ -513,13 +529,15 @@ interface CommandShortcutSignature {
   };
 }
 
-const CommandShortcut: TOC<CommandShortcutSignature> = <template><span
-  class={{cn "text-muted-foreground ml-auto text-xs tracking-widest" @class}}
-  data-slot="command-shortcut"
-  ...attributes
->
-  {{yield}}
-</span></template>;
+const CommandShortcut: TOC<CommandShortcutSignature> = <template>
+  <span
+    class={{cn "text-muted-foreground ml-auto text-xs tracking-widest" @class}}
+    data-slot="command-shortcut"
+    ...attributes
+  >
+    {{yield}}
+  </span>
+</template>;
 
 export {
   Command,

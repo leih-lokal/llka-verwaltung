@@ -6,11 +6,17 @@
 import { addDays } from 'date-fns';
 import { collections, pb } from '@/lib/pocketbase/client';
 import { localStringToDate, toBusinessDay } from '@/lib/utils/formatting';
-import { bookingCapacityError, getBookingCapacity } from '@/lib/utils/booking-capacity';
+import {
+  bookingCapacityError,
+  getBookingCapacity,
+} from '@/lib/utils/booking-capacity';
 import type { Booking } from '@/types';
 
 /** Fields sent when creating a booking record */
-export type NewBooking = Omit<Booking, 'id' | 'created' | 'updated' | 'associated_rental'>;
+export type NewBooking = Omit<
+  Booking,
+  'id' | 'created' | 'updated' | 'associated_rental'
+>;
 
 /**
  * The requested copies aren't free. The message is user-facing.
@@ -35,7 +41,7 @@ export async function assertBookingCapacity(
   start: string,
   end: string,
   requested: number,
-  excludeBookingId?: string
+  excludeBookingId?: string,
 ): Promise<void> {
   // Widen the query by a day on each side so records stored as local
   // midnight in UTC are included; getBookingCapacity compares calendar days.
@@ -43,11 +49,14 @@ export async function assertBookingCapacity(
   const to = addDays(localStringToDate(toBusinessDay(end)), 2);
 
   const existing = await collections.bookings().getFullList<Booking>({
-    filter: pb.filter('item = {:item} && start_date < {:to} && end_date >= {:from}', {
-      item: itemId,
-      from,
-      to,
-    }),
+    filter: pb.filter(
+      'item = {:item} && start_date < {:to} && end_date >= {:from}',
+      {
+        item: itemId,
+        from,
+        to,
+      },
+    ),
     fields: 'id,start_date,end_date,status',
   });
 
@@ -55,7 +64,7 @@ export async function assertBookingCapacity(
     copies,
     existing.filter((b) => b.id !== excludeBookingId),
     start,
-    end
+    end,
   );
   const message = bookingCapacityError(capacity, requested);
   if (message) throw new BookingConflictError(message);
@@ -74,9 +83,15 @@ export async function assertBookingCapacity(
 export async function createBookings(
   data: NewBooking,
   count: number,
-  copies: number | undefined
+  copies: number | undefined,
 ): Promise<Booking[]> {
-  await assertBookingCapacity(data.item, copies, data.start_date, data.end_date, count);
+  await assertBookingCapacity(
+    data.item,
+    copies,
+    data.start_date,
+    data.end_date,
+    count,
+  );
 
   const created: Booking[] = [];
   try {
@@ -85,14 +100,14 @@ export async function createBookings(
     }
   } catch (err) {
     const results = await Promise.allSettled(
-      created.map((b) => collections.bookings().delete(b.id))
+      created.map((b) => collections.bookings().delete(b.id)),
     );
     const leftOver = results.filter((r) => r.status === 'rejected').length;
     if (leftOver > 0) {
       console.error(`Rollback failed for ${leftOver} booking(s):`, results);
       throw new Error(
         `Fehler beim Erstellen der Buchung. ${leftOver} bereits angelegte Buchung(en) konnten nicht entfernt werden – bitte im Raster prüfen.`,
-        { cause: err }
+        { cause: err },
       );
     }
     throw err;

@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
-import { cached, tracked } from '@glimmer/tracking';
+import { tracked } from '@glimmer/tracking';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
@@ -34,7 +35,7 @@ import {
   getItemStatusLabel,
   getRentalStatusLabel,
 } from '@/lib/constants/statuses';
-import { getMultipleItemAvailability } from '@/lib/rentals/sheet-availability';
+import { collections } from '@/lib/pocketbase/client';
 import {
   calculateRentalStatus,
   dateToLocalString,
@@ -50,6 +51,10 @@ import {
   setCopyCount,
   type InstanceData,
 } from '@/lib/utils/instance-data';
+import {
+  getMultipleItemAvailability,
+  type ItemAvailability,
+} from '@/lib/utils/item-availability';
 import { buildPartialReturnUpdate } from '@/lib/utils/partial-return-update';
 import {
   getReturnedCopyCount,
@@ -59,14 +64,11 @@ import {
   BookingStatus,
   ItemStatus,
   RentalStatus,
-  type Booking,
   type Customer,
   type Item,
   type Rental,
   type RentalExpanded,
-  type Reservation,
 } from '@/types';
-import type DbService from '@/services/db';
 import type ToastService from '@/services/toast';
 import type UiService from '@/services/ui';
 import { CustomerPicker, padIid } from './rental/customer-picker';
@@ -133,6 +135,16 @@ const inAWeek = () =>
 const toNumber = (text: string) => (text === '' ? NaN : Number(text));
 const itemTag = (item: Item) => `${item.name} (#${padIid(item.iid)})`;
 
+// one retry, so a short network failure does not leave the source record open
+async function retry<T>(request: () => Promise<T>): Promise<T> {
+  try {
+    return await request();
+  } catch {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    return request();
+  }
+}
+
 const depositOf = (items: Item[], copies: InstanceData) =>
   items.reduce(
     (sum, item) => sum + (item.deposit || 0) * getCopyCount(copies, item.id),
@@ -152,7 +164,6 @@ const dirtyKey = (form: FormValues, customer: Customer | null, items: Item[]) =>
 
 /** Creates, edits, extends and returns (fully or partially) a rental. */
 class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
-  @service declare db: DbService;
   @service declare ui: UiService;
   @service declare toast: ToastService;
 
@@ -173,7 +184,16 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
   @tracked submitted = false;
   @tracked itemsValidated = false;
 
+  @tracked itemAvailability = new Map<string, ItemAvailability>();
+
   preloadedItemsApplied = false;
+  // Enter in a field submits the form even while the save button is disabled
+  private isSaving = false;
+  private availabilityRequest = 0;
+
+  get isGone() {
+    return isDestroying(this) || isDestroyed(this);
+  }
 
   emptyForm(): FormValues {
     return {
@@ -223,13 +243,22 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
     return this.rentalStatus ? getRentalStatusLabel(this.rentalStatus) : '';
   }
 
-  @cached
-  get itemAvailability() {
-    return getMultipleItemAvailability(
-      this.db,
-      this.selectedItems.map((item) => item.id),
-      this.args.rental?.id,
-    );
+  // takes its inputs as arguments: the load modifier must not depend on them
+  async refreshAvailability(items: Item[], excludeRentalId?: string) {
+    const request = ++this.availabilityRequest;
+    let availability = new Map<string, ItemAvailability>();
+    if (items.length > 0) {
+      try {
+        availability = await getMultipleItemAvailability(
+          items.map((item) => item.id),
+          excludeRentalId,
+        );
+      } catch {
+        // unknown availability: the cards show total copies, handleSave checks again
+      }
+    }
+    if (request !== this.availabilityRequest || this.isGone) return;
+    this.itemAvailability = availability;
   }
 
   get errors(): Partial<Record<ErrorField, string>> {
@@ -355,6 +384,7 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
       this.initialKey = dirtyKey(form, customer, items);
       this.submitted = false;
       this.itemsValidated = false;
+      void this.refreshAvailability(items, rental?.id);
     },
   );
 
@@ -391,40 +421,50 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
     this.setDate('expected_on', dateToLocalString(date));
   };
 
-  showCustomerNotifications(customer: Customer) {
-    const itemNames = this.db.rentals
-      .filter(
-        (rental) => rental.customer === customer.id && !rental.returned_on,
-      )
-      .slice(0, 10)
-      .flatMap((rental) => rental.expand?.items?.map((item) => item.name) || [])
-      .filter(Boolean);
+  async showCustomerNotifications(customer: Customer) {
+    try {
+      const activeRentals = await collections
+        .rentals()
+        .getList<RentalExpanded>(1, 10, {
+          filter: `customer='${customer.id}' && returned_on=''`,
+          expand: 'items',
+        });
+      if (this.isGone) return;
 
-    if (itemNames.length > 0 && itemNames.length < 3) {
-      this.toast.warning(
-        `Nutzer:in hat schon diese Gegenstände ausgeliehen: ${itemNames.join(', ')}`,
-        { timeout: 6000 },
-      );
-    } else if (itemNames.length >= 3) {
-      this.toast.error(
-        `Nutzer:in hat schon mehr als 2 Gegenstände ausgeliehen: ${itemNames.join(', ')}`,
-        { timeout: 6000 },
-      );
-    }
+      const itemNames = activeRentals.items
+        .flatMap(
+          (rental) => rental.expand?.items?.map((item) => item.name) || [],
+        )
+        .filter(Boolean);
 
-    if (customer.remark && customer.remark.trim() !== '') {
-      this.toast.error(customer.remark, { sticky: true });
-    }
+      if (itemNames.length > 0 && itemNames.length < 3) {
+        this.toast.warning(
+          `Nutzer:in hat schon diese Gegenstände ausgeliehen: ${itemNames.join(', ')}`,
+          { timeout: 6000 },
+        );
+      } else if (itemNames.length >= 3) {
+        this.toast.error(
+          `Nutzer:in hat schon mehr als 2 Gegenstände ausgeliehen: ${itemNames.join(', ')}`,
+          { timeout: 6000 },
+        );
+      }
 
-    if (customer.highlight_color) {
-      const description = describeHighlightColor(
-        customer.highlight_color,
-        CUSTOMER_HIGHLIGHT_MEANINGS,
-      );
-      this.toast.info(
-        `Diese/r Nutzer:in wurde farblich markiert: ${description}`,
-        { sticky: true },
-      );
+      if (customer.remark && customer.remark.trim() !== '') {
+        this.toast.error(customer.remark, { sticky: true });
+      }
+
+      if (customer.highlight_color) {
+        const description = describeHighlightColor(
+          customer.highlight_color,
+          CUSTOMER_HIGHLIGHT_MEANINGS,
+        );
+        this.toast.info(
+          `Diese/r Nutzer:in wurde farblich markiert: ${description}`,
+          { sticky: true },
+        );
+      }
+    } catch (err) {
+      console.error('Error checking customer:', err);
     }
   }
 
@@ -453,7 +493,7 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 
   handleCustomerSelect = (customer: Customer) => {
     this.selectedCustomer = customer;
-    this.showCustomerNotifications(customer);
+    void this.showCustomerNotifications(customer);
   };
 
   setItems(items: Item[], instanceData: InstanceData) {
@@ -464,6 +504,7 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
       ...this.form,
       deposit: String(depositOf(items, instanceData)),
     };
+    void this.refreshAvailability(items, this.args.rental?.id);
   }
 
   handleItemSelect = (item: Item) => {
@@ -502,10 +543,10 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 
   submit = (event: Event) => {
     event.preventDefault();
-    this.handleSave();
+    void this.handleSave();
   };
 
-  handleSave = () => {
+  handleSave = async () => {
     this.submitted = true;
     const { errors } = this;
     if (Object.keys(errors).length > 0) {
@@ -516,132 +557,192 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
       return;
     }
 
-    const { rental } = this.args;
-    const data = this.form;
-    const customer = this.db.customers.find(
-      (each) => each.iid === this.selectedCustomer?.iid,
-    );
-    const items = this.selectedItems
-      .map((selected) =>
-        this.db.items.find((each) => each.iid === selected.iid),
-      )
-      .filter((item) => item !== undefined);
-    if (!customer || items.length !== this.selectedItems.length) {
-      this.toast.error('Fehler beim Speichern des Leihvorgangs');
-      return;
-    }
+    if (this.isSaving) return;
+    this.isSaving = true;
+    this.isLoading = true;
+    try {
+      const { rental } = this.args;
+      const { isNewRental, instanceData } = this;
+      const data = this.form;
+      const { sourceReservationId, sourceBookingId } = this.args;
 
-    // A new rental puts out every item, an edit only what it adds on top of
-    // the stored rental; skipped when returning.
-    if (!data.returned_on) {
-      const heldItemIds =
-        this.isNewRental || rental?.returned_on ? [] : (rental?.items ?? []);
-      const heldCopies = (itemId: string) =>
-        heldItemIds.includes(itemId)
-          ? getCopyCount(rental?.requested_copies, itemId)
-          : 0;
-
-      const unavailableItems = items.filter(
-        (item) =>
-          !heldItemIds.includes(item.id) &&
-          item.status !== ItemStatus.InStock &&
-          item.status !== ItemStatus.Reserved,
+      const customer = await collections
+        .customers()
+        .getFirstListItem<Customer>(`iid=${this.selectedCustomer?.iid ?? 0}`);
+      const items = await Promise.all(
+        this.selectedItems.map((selected) =>
+          collections.items().getFirstListItem<Item>(`iid=${selected.iid}`),
+        ),
       );
-      if (unavailableItems.length > 0) {
-        this.toast.error(
-          `Folgende Gegenstände sind nicht verfügbar: ${unavailableItems.map(itemTag).join(', ')}`,
+
+      // A new rental puts out every item, an edit only what it adds on top of
+      // the stored rental; skipped when returning.
+      if (!data.returned_on) {
+        const heldItemIds =
+          isNewRental || rental?.returned_on ? [] : (rental?.items ?? []);
+        const heldCopies = (itemId: string) =>
+          heldItemIds.includes(itemId)
+            ? getCopyCount(rental?.requested_copies, itemId)
+            : 0;
+
+        const unavailableItems = items.filter(
+          (item) =>
+            !heldItemIds.includes(item.id) &&
+            item.status !== ItemStatus.InStock &&
+            item.status !== ItemStatus.Reserved,
         );
-        return;
-      }
-
-      const increasedItems = items.filter(
-        (item) => this.copies(item) > heldCopies(item.id),
-      );
-      const freshAvailability = getMultipleItemAvailability(
-        this.db,
-        increasedItems.map((item) => item.id),
-        rental?.id,
-      );
-      for (const item of increasedItems) {
-        const availability = freshAvailability.get(item.id);
-        if (!availability || this.copies(item) > availability.availableCopies) {
+        if (unavailableItems.length > 0) {
           this.toast.error(
-            `${itemTag(item)}: Nur ${availability?.availableCopies ?? 0} von ${availability?.totalCopies ?? 0} Exemplaren verfügbar`,
+            `Folgende Gegenstände sind nicht verfügbar: ${unavailableItems.map(itemTag).join(', ')}`,
           );
           return;
         }
-      }
-    }
 
-    const formData: Partial<RentalExpanded> = {
-      customer: customer.id,
-      items: items.map((item) => item.id),
-      requested_copies: this.instanceData,
-      deposit: toNumber(data.deposit),
-      deposit_back: toNumber(data.deposit_back),
-      rented_on: data.rented_on,
-      returned_on: data.returned_on,
-      expected_on: data.expected_on,
-      extended_on: data.extended_on,
-      remark: data.remark,
-      employee: data.employee,
-      employee_back: data.employee_back,
-      expand: { customer, items },
-    };
-
-    let savedRental: Rental;
-    if (this.isNewRental) {
-      savedRental = this.db.create<RentalExpanded>('rentals', formData);
-      this.toast.success('Leihvorgang erfolgreich erstellt');
-
-      if (this.args.sourceReservationId) {
-        this.db.update<Reservation>(
-          'reservations',
-          this.args.sourceReservationId,
-          { done: true },
+        const increasedItems = items.filter(
+          (item) => getCopyCount(instanceData, item.id) > heldCopies(item.id),
         );
-      }
-      if (this.args.sourceBookingId) {
-        this.db.update<Booking>('bookings', this.args.sourceBookingId, {
-          status: BookingStatus.Active,
-          associated_rental: savedRental.id,
-        });
-      }
-    } else if (rental) {
-      savedRental = this.db.update<RentalExpanded>(
-        'rentals',
-        rental.id,
-        formData,
-      );
-      this.toast.success('Leihvorgang erfolgreich aktualisiert');
+        if (increasedItems.length > 0) {
+          let freshAvailability: Map<string, ItemAvailability>;
+          try {
+            freshAvailability = await getMultipleItemAvailability(
+              increasedItems.map((item) => item.id),
+              rental?.id,
+            );
+          } catch {
+            // fail closed
+            this.toast.error(
+              'Verfügbarkeit konnte nicht geprüft werden — bitte erneut versuchen',
+            );
+            return;
+          }
 
-      if (formData.returned_on) {
-        for (const booking of this.db.bookings) {
-          if (booking.associated_rental === rental.id)
-            this.db.update<Booking>('bookings', booking.id, {
-              status: BookingStatus.Returned,
-            });
+          for (const item of increasedItems) {
+            const availability = freshAvailability.get(item.id);
+            if (
+              !availability ||
+              getCopyCount(instanceData, item.id) > availability.availableCopies
+            ) {
+              this.toast.error(
+                `${itemTag(item)}: Nur ${availability?.availableCopies ?? 0} von ${availability?.totalCopies ?? 0} Exemplaren verfügbar`,
+              );
+              return;
+            }
+          }
         }
       }
-    } else {
-      return;
-    }
 
-    this.args.onSave?.(savedRental);
-    this.args.onOpenChange(false);
+      // cleared optional fields are sent as '': PATCH only updates fields in the body
+      const formData: Partial<Rental> = {
+        customer: customer.id,
+        items: items.map((item) => item.id),
+        requested_copies: instanceData,
+        deposit: toNumber(data.deposit),
+        deposit_back: toNumber(data.deposit_back),
+        rented_on: data.rented_on,
+        returned_on: data.returned_on,
+        expected_on: data.expected_on,
+        extended_on: data.extended_on,
+        remark: data.remark,
+        employee: data.employee,
+        employee_back: data.employee_back,
+      };
+
+      let savedRental: Rental;
+      if (isNewRental) {
+        savedRental = await collections.rentals().create<Rental>(formData);
+        this.toast.success('Leihvorgang erfolgreich erstellt');
+
+        if (sourceReservationId) {
+          try {
+            await retry(() =>
+              collections
+                .reservations()
+                .update(sourceReservationId, { done: true }),
+            );
+          } catch (err) {
+            console.error('Error marking reservation as complete:', err);
+            this.toast.warning(
+              'Leihvorgang erstellt, aber Reservierung konnte nicht aktualisiert werden — bitte manuell schließen',
+            );
+          }
+        }
+
+        if (sourceBookingId) {
+          try {
+            await retry(() =>
+              collections.bookings().update(sourceBookingId, {
+                status: BookingStatus.Active,
+                associated_rental: savedRental.id,
+              }),
+            );
+          } catch (err) {
+            console.error('Error marking booking as active:', err);
+            this.toast.warning(
+              'Leihvorgang erstellt, aber Buchung konnte nicht aktualisiert werden — bitte manuell schließen',
+            );
+          }
+        }
+      } else if (rental) {
+        savedRental = await collections
+          .rentals()
+          .update<Rental>(rental.id, formData);
+        this.toast.success('Leihvorgang erfolgreich aktualisiert');
+
+        if (formData.returned_on) {
+          try {
+            const linked = await collections
+              .bookings()
+              .getFullList<{ id: string }>({
+                filter: `associated_rental="${rental.id}"`,
+              });
+            await Promise.all(
+              linked.map((booking) =>
+                collections
+                  .bookings()
+                  .update(booking.id, { status: BookingStatus.Returned }),
+              ),
+            );
+          } catch {
+            // a rental without a booking is the usual case
+          }
+        }
+      } else {
+        return;
+      }
+
+      if (this.isGone) return;
+      this.args.onSave?.(savedRental);
+      this.args.onOpenChange(false);
+    } catch (err) {
+      console.error('Error saving rental:', err);
+      this.toast.error('Fehler beim Speichern des Leihvorgangs');
+    } finally {
+      this.isSaving = false;
+      if (!this.isGone) this.isLoading = false;
+    }
   };
 
-  handleDelete = () => {
+  handleDelete = async () => {
     const { rental } = this.args;
     if (!rental?.id) return;
-    this.db.remove('rentals', rental.id);
-    this.toast.success('Leihvorgang erfolgreich gelöscht');
-    this.showDeleteDialog = false;
-    this.args.onSave?.(rental);
-    this.args.onOpenChange(false);
+
+    this.isLoading = true;
+    try {
+      await collections.rentals().delete(rental.id);
+      this.toast.success('Leihvorgang erfolgreich gelöscht');
+      if (this.isGone) return;
+      this.showDeleteDialog = false;
+      this.args.onSave?.(rental);
+      this.args.onOpenChange(false);
+    } catch (err) {
+      console.error('Error deleting rental:', err);
+      this.toast.error('Fehler beim Löschen des Leihvorgangs');
+    } finally {
+      if (!this.isGone) this.isLoading = false;
+    }
   };
 
-  handleReturn = () => {
+  handleReturn = async () => {
     const { rental } = this.args;
     if (this.isNewRental || !rental) return;
 
@@ -661,94 +762,114 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
     // after partial returns: mark every remaining copy as returned
     const returnedItems = this.currentRental?.returned_items;
     if (returnedItems && Object.keys(returnedItems).length > 0) {
-      const completeReturnedItems: ReturnedItemsData = {};
-      for (const itemId of rental.items) {
-        completeReturnedItems[itemId] = getCopyCount(
-          rental.requested_copies,
-          itemId,
-        );
+      this.isLoading = true;
+      try {
+        const completeReturnedItems: ReturnedItemsData = {};
+        for (const itemId of rental.items) {
+          completeReturnedItems[itemId] = getCopyCount(
+            rental.requested_copies,
+            itemId,
+          );
+        }
+
+        const updatedRental = await collections
+          .rentals()
+          .update<Rental>(rental.id, {
+            returned_items: completeReturnedItems,
+            returned_on: today(),
+            deposit_back: toNumber(data.deposit),
+            employee_back: identity || data.employee_back,
+          });
+
+        this.toast.success('Alle Gegenstände zurückgegeben');
+        if (this.isGone) return;
+        this.args.onSave?.(updatedRental);
+        this.args.onOpenChange(false);
+      } catch (err) {
+        console.error('Error completing return:', err);
+        this.toast.error('Fehler beim Zurückgeben');
+      } finally {
+        if (!this.isGone) this.isLoading = false;
       }
-
-      const updatedRental = this.db.update<Rental>('rentals', rental.id, {
-        returned_items: completeReturnedItems,
-        returned_on: today(),
-        deposit_back: toNumber(data.deposit),
-        employee_back: identity || data.employee_back,
-      });
-
-      this.toast.success('Alle Gegenstände zurückgegeben');
-      this.args.onSave?.(updatedRental);
-      this.args.onOpenChange(false);
       return;
     }
 
-    this.handleSave();
+    await this.handleSave();
   };
 
-  handlePartialReturn = (
+  handlePartialReturn = async (
     itemsToReturn: ReturnedItemsData,
     depositBack: number,
   ) => {
     const { rental } = this.args;
     if (!rental || this.isNewRental) return false;
 
-    // merge into the stored rental, not the `rental` argument from when the sheet opened
-    const latest = this.db.find<Rental>('rentals', rental.id);
-    if (!latest) {
+    this.isLoading = true;
+    try {
+      // merge into the stored rental, not the `rental` argument from when the sheet opened
+      const latest = await collections.rentals().getOne<Rental>(rental.id);
+      if (this.isGone) return false;
+      if (latest.returned_on) {
+        this.toast.error(
+          'Dieser Leihvorgang wurde inzwischen vollständig zurückgegeben',
+        );
+        this.showPartialReturnDialog = false;
+        this.args.onSave?.(latest);
+        this.args.onOpenChange(false);
+        return false;
+      }
+
+      const update = buildPartialReturnUpdate(
+        latest,
+        itemsToReturn,
+        depositBack,
+      );
+      const updateData: Partial<Rental> = {
+        returned_items: update.returned_items,
+        deposit_back: update.deposit_back,
+        employee_back: this.ui.currentIdentity || latest.employee_back,
+      };
+      if (update.isFullyReturned) updateData.returned_on = today();
+
+      const updatedRental = await collections
+        .rentals()
+        .update<Rental>(rental.id, updateData);
+
+      this.toast.success(
+        update.isFullyReturned
+          ? 'Alle Gegenstände zurückgegeben'
+          : 'Teilrückgabe erfolgreich',
+      );
+      if (this.isGone) return true;
+      this.showPartialReturnDialog = false;
+      this.args.onSave?.(updatedRental);
+
+      if (update.isFullyReturned) {
+        this.args.onOpenChange(false);
+      } else {
+        // the sheet stays open: the next partial return and a later save build on the stored state
+        const wasDirty = this.isDirty;
+        this.latestRental = updatedRental;
+        this.form = {
+          ...this.form,
+          deposit_back: String(updatedRental.deposit_back ?? 0),
+          employee_back: updatedRental.employee_back || '',
+        };
+        if (!wasDirty)
+          this.initialKey = dirtyKey(
+            this.form,
+            this.selectedCustomer,
+            this.selectedItems,
+          );
+      }
+      return true;
+    } catch (err) {
+      console.error('Error processing partial return:', err);
       this.toast.error('Fehler bei der Teilrückgabe');
       return false;
+    } finally {
+      if (!this.isGone) this.isLoading = false;
     }
-    if (latest.returned_on) {
-      this.toast.error(
-        'Dieser Leihvorgang wurde inzwischen vollständig zurückgegeben',
-      );
-      this.showPartialReturnDialog = false;
-      this.args.onSave?.(latest);
-      this.args.onOpenChange(false);
-      return false;
-    }
-
-    const update = buildPartialReturnUpdate(latest, itemsToReturn, depositBack);
-    const updateData: Partial<Rental> = {
-      returned_items: update.returned_items,
-      deposit_back: update.deposit_back,
-      employee_back: this.ui.currentIdentity || latest.employee_back,
-    };
-    if (update.isFullyReturned) updateData.returned_on = today();
-
-    const updatedRental = this.db.update<Rental>(
-      'rentals',
-      rental.id,
-      updateData,
-    );
-
-    this.toast.success(
-      update.isFullyReturned
-        ? 'Alle Gegenstände zurückgegeben'
-        : 'Teilrückgabe erfolgreich',
-    );
-    this.showPartialReturnDialog = false;
-    this.args.onSave?.(updatedRental);
-
-    if (update.isFullyReturned) {
-      this.args.onOpenChange(false);
-    } else {
-      // the sheet stays open: the next partial return and a later save build on the stored state
-      const wasDirty = this.isDirty;
-      this.latestRental = updatedRental;
-      this.form = {
-        ...this.form,
-        deposit_back: String(updatedRental.deposit_back ?? 0),
-        employee_back: updatedRental.employee_back || '',
-      };
-      if (!wasDirty)
-        this.initialKey = dirtyKey(
-          this.form,
-          this.selectedCustomer,
-          this.selectedItems,
-        );
-    }
-    return true;
   };
 
   handleSheetOpenChange = (open: boolean) => {

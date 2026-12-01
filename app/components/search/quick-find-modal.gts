@@ -5,6 +5,7 @@
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { and, eq, gt, lt, not } from 'ember-truth-helpers';
@@ -22,14 +23,17 @@ import {
   scrollIntoViewWhen,
   trapFocus,
 } from '@/lib/keyboard-shortcuts/dom-modifiers';
+import { collections, pb } from '@/lib/pocketbase/client';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/utils/formatting';
 
-import { ItemStatus } from '@/types';
-
-import type DbService from '@/services/db';
 import type UiService from '@/services/ui';
-import type { Customer, Item } from '@/types';
+import type {
+  Customer,
+  Item,
+  RentalExpanded,
+  ReservationExpanded,
+} from '@/types';
 import type { ComponentLike } from '@glint/template';
 import type RouterService from '@ember/routing/router-service';
 
@@ -60,70 +64,96 @@ function formatItemCount(count: number): string {
   return `${count} ${count === 1 ? 'Gegenstand' : 'Gegenstände'}`;
 }
 
-const newestFirst = (a: { created: string }, b: { created: string }) =>
-  b.created.localeCompare(a.created);
+interface SearchResults {
+  customers: Customer[];
+  items: Item[];
+  rentals: RentalExpanded[];
+  reservations: ReservationExpanded[];
+}
+
+const NO_RESULTS: SearchResults = {
+  customers: [],
+  items: [],
+  rentals: [],
+  reservations: [],
+};
 
 function charAt(value: string, index: number) {
   return value[index] ?? '';
 }
 
 class QuickFindBody extends Component<{ Args: { onClose: () => void } }> {
-  @service declare db: DbService;
   @service declare router: RouterService;
 
   @tracked value = '';
+  @tracked results = NO_RESULTS;
+  @tracked isSearching = false;
   @tracked selectedIndex = 0;
   @tracked isFocused = false;
-  // the mock db answers synchronously, so the loading row never shows
-  isSearching = false;
 
-  /** In-memory version of the four PocketBase searches of the React modal. */
+  requestId = 0;
+
+  search = async (iid: number, requestId: number) => {
+    this.isSearching = true;
+
+    const logged = (error: unknown) => {
+      console.error('Quick find error:', error);
+      return [];
+    };
+
+    const [customers, items, rentals, reservations] = await Promise.all([
+      collections
+        .customers()
+        .getList<Customer>(1, 10, {
+          filter: pb.filter('iid = {:iid}', { iid }),
+        })
+        .then((res) => res.items)
+        .catch(logged),
+      collections
+        .items()
+        .getList<Item>(1, 10, {
+          filter: pb.filter('iid = {:iid} && status != "deleted"', { iid }),
+        })
+        .then((res) => res.items)
+        .catch(logged),
+      collections
+        .rentals()
+        .getList<RentalExpanded>(1, 20, {
+          expand: 'customer,items',
+          filter: pb.filter('customer.iid = {:iid} || items.iid ?= {:iid}', {
+            iid,
+          }),
+          sort: '-created',
+        })
+        .then((res) => res.items)
+        .catch(logged),
+      collections
+        .reservations()
+        .getList<ReservationExpanded>(1, 20, {
+          expand: 'items',
+          filter: pb.filter('customer_iid = {:iid} || items.iid ?= {:iid}', {
+            iid,
+          }),
+          sort: '-created',
+        })
+        .then((res) => res.items)
+        .catch(logged),
+    ]);
+    if (
+      isDestroying(this) ||
+      isDestroyed(this) ||
+      requestId !== this.requestId
+    ) {
+      return;
+    }
+
+    this.results = { customers, items, rentals, reservations };
+    this.selectedIndex = 0;
+    this.isSearching = false;
+  };
+
   get groups(): ResultGroup[] {
-    if (this.value.length !== 4) return [];
-    const iid = parseInt(this.value, 10);
-    if (isNaN(iid)) return [];
-
-    const itemsOf = (ids: string[] | undefined) =>
-      (ids ?? [])
-        .map((id) => this.db.find<Item>('items', id))
-        .filter((item) => !!item);
-
-    const customers = this.db.customers
-      .filter((customer) => customer.iid === iid)
-      .slice(0, 10);
-
-    const items = this.db.items
-      .filter((item) => item.iid === iid && item.status !== ItemStatus.Deleted)
-      .slice(0, 10);
-
-    const rentals = this.db.rentals
-      .map((rental) => ({
-        rental,
-        customer:
-          rental.expand?.customer ??
-          this.db.find<Customer>('customers', rental.customer),
-        items: rental.expand?.items ?? itemsOf(rental.items),
-      }))
-      .filter(
-        (each) =>
-          each.customer?.iid === iid ||
-          each.items.some((item) => item.iid === iid),
-      )
-      .sort((a, b) => newestFirst(a.rental, b.rental))
-      .slice(0, 20);
-
-    const reservations = this.db.reservations
-      .map((reservation) => ({
-        reservation,
-        items: itemsOf(reservation.items),
-      }))
-      .filter(
-        (each) =>
-          each.reservation.customer_iid === iid ||
-          each.items.some((item) => item.iid === iid),
-      )
-      .sort((a, b) => newestFirst(a.reservation, b.reservation))
-      .slice(0, 20);
+    const { customers, items, rentals, reservations } = this.results;
 
     let index = 0;
     const groups: ResultGroup[] = [
@@ -153,22 +183,22 @@ class QuickFindBody extends Component<{ Args: { onClose: () => void } }> {
         route: 'rentals',
         heading: `LEIHVORGÄNGE (${rentals.length})`,
         icon: RepeatIcon,
-        rows: rentals.map(({ rental, customer, items: rentalItems }) => ({
+        rows: rentals.map((rental) => ({
           id: rental.id,
           index: index++,
-          primaryText: `${customer?.firstname ?? ''} ${customer?.lastname ?? ''}`,
-          secondaryText: `${formatItemCount(rentalItems.length)} • ${formatDate(rental.rented_on)}`,
+          primaryText: `${rental.expand?.customer?.firstname ?? ''} ${rental.expand?.customer?.lastname ?? ''}`,
+          secondaryText: `${formatItemCount(rental.expand?.items?.length || 0)} • ${formatDate(rental.rented_on)}`,
         })),
       },
       {
         route: 'reservations',
         heading: `RESERVIERUNGEN (${reservations.length})`,
         icon: CalendarIcon,
-        rows: reservations.map(({ reservation, items: reservedItems }) => ({
+        rows: reservations.map((reservation) => ({
           id: reservation.id,
           index: index++,
           primaryText: reservation.customer_name,
-          secondaryText: `${formatItemCount(reservedItems.length)} • ${formatDate(reservation.pickup)}`,
+          secondaryText: `${formatItemCount(reservation.expand?.items?.length || 0)} • ${formatDate(reservation.pickup)}`,
         })),
       },
     ];
@@ -196,8 +226,19 @@ class QuickFindBody extends Component<{ Args: { onClose: () => void } }> {
   }
 
   handleInput = (event: Event) => {
-    this.value = (event.target as HTMLInputElement).value;
-    this.selectedIndex = 0;
+    const value = (event.target as HTMLInputElement).value;
+    this.value = value;
+
+    const requestId = ++this.requestId;
+    if (value.length !== 4) {
+      this.results = NO_RESULTS;
+      this.isSearching = false;
+      return;
+    }
+
+    const iid = parseInt(value, 10);
+    if (isNaN(iid)) return;
+    void this.search(iid, requestId);
   };
 
   setFocused = (focused: boolean) => {

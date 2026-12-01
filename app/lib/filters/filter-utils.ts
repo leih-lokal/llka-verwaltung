@@ -42,7 +42,10 @@ export const DATE_PRESET_LABELS: Record<DatePreset, string> = {
 };
 
 export function isDatePreset(value: unknown): value is DatePreset {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(DATE_PRESET_LABELS, value);
+  return (
+    typeof value === 'string' &&
+    Object.prototype.hasOwnProperty.call(DATE_PRESET_LABELS, value)
+  );
 }
 
 /**
@@ -51,7 +54,7 @@ export function isDatePreset(value: unknown): value is DatePreset {
  */
 export function getDatePresetRange(
   preset: DatePreset,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): { start: string; end: string } {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   // Days since Monday (getDay() is 0 for Sunday)
@@ -66,17 +69,25 @@ export function getDatePresetRange(
     }
     case 'this_week': {
       const monday = addDays(today, -sinceMonday);
-      return { start: dateToLocalString(monday), end: dateToLocalString(addDays(monday, 6)) };
+      return {
+        start: dateToLocalString(monday),
+        end: dateToLocalString(addDays(monday, 6)),
+      };
     }
     case 'last_week': {
       const monday = addDays(today, -sinceMonday - 7);
-      return { start: dateToLocalString(monday), end: dateToLocalString(addDays(monday, 6)) };
+      return {
+        start: dateToLocalString(monday),
+        end: dateToLocalString(addDays(monday, 6)),
+      };
     }
   }
 }
 
 /** [start, end] days of a date filter: its fixed range or its resolved preset */
-function resolveDateRange(value: ActiveFilter['value']): [string, string] | null {
+function resolveDateRange(
+  value: ActiveFilter['value'],
+): [string, string] | null {
   if (Array.isArray(value)) {
     return [String(value[0]), String(value[1])];
   }
@@ -107,7 +118,7 @@ function toBoolean(value: ActiveFilter['value']): boolean {
 export function buildPocketBaseFilter(
   filters: ActiveFilter[],
   searchQuery?: string,
-  { multiValueFields = [] }: BuildFilterOptions = {}
+  { multiValueFields = [] }: BuildFilterOptions = {},
 ): string {
   const filterParts: string[] = [];
   // On multi-valued fields plain operators must hold for ALL values; `?=` means ANY
@@ -121,8 +132,8 @@ export function buildPocketBaseFilter(
   }
 
   // Separate included and excluded filters
-  const includedFilters = filters.filter(f => !f.exclude);
-  const excludedFilters = filters.filter(f => f.exclude);
+  const includedFilters = filters.filter((f) => !f.exclude);
+  const excludedFilters = filters.filter((f) => f.exclude);
 
   // ==================== Process INCLUDED filters ====================
   // Group included filters by field for OR logic on same field
@@ -147,23 +158,35 @@ export function buildPocketBaseFilter(
 
             switch (filter.value) {
               case 'active':
-                fieldParts.push(`(returned_on = '' && expected_on >= '${tomorrow}')`);
+                fieldParts.push(
+                  `(returned_on = '' && expected_on >= '${tomorrow}')`,
+                );
                 break;
               case 'overdue':
-                fieldParts.push(`(returned_on = '' && expected_on < '${today}')`);
+                fieldParts.push(
+                  `(returned_on = '' && expected_on < '${today}')`,
+                );
                 break;
               case 'due_today':
-                fieldParts.push(`(returned_on = '' && expected_on >= '${today}' && expected_on < '${tomorrow}')`);
+                fieldParts.push(
+                  `(returned_on = '' && expected_on >= '${today}' && expected_on < '${tomorrow}')`,
+                );
                 break;
               case 'returned':
-                fieldParts.push(`(returned_on != '' && (returned_on < '${today}' || returned_on >= '${tomorrow}'))`);
+                fieldParts.push(
+                  `(returned_on != '' && (returned_on < '${today}' || returned_on >= '${tomorrow}'))`,
+                );
                 break;
               case 'returned_today':
-                fieldParts.push(`(returned_on >= '${today}' && returned_on < '${tomorrow}')`);
+                fieldParts.push(
+                  `(returned_on >= '${today}' && returned_on < '${tomorrow}')`,
+                );
                 break;
             }
           } else {
-            fieldParts.push(pb.filter(`${filter.field} = {:v}`, { v: filter.value }));
+            fieldParts.push(
+              pb.filter(`${filter.field} = {:v}`, { v: filter.value }),
+            );
           }
           break;
 
@@ -174,17 +197,23 @@ export function buildPocketBaseFilter(
                 ? `${filter.field}:length = 0`
                 : // A bare multi-select resolves to its raw JSON text; `:each`
                   // compares element-wise and `?=` matches if any element does
-                  pb.filter(`${filter.field}:each ?= {:v}`, { v: filter.value })
+                  pb.filter(`${filter.field}:each ?= {:v}`, {
+                    v: filter.value,
+                  }),
             );
           } else if (filter.value === '__none__') {
             fieldParts.push(`(${filter.field} = '' || ${filter.field} = null)`);
           } else {
-            fieldParts.push(pb.filter(`${filter.field} = {:v}`, { v: filter.value }));
+            fieldParts.push(
+              pb.filter(`${filter.field} = {:v}`, { v: filter.value }),
+            );
           }
           break;
 
         case 'boolean':
-          fieldParts.push(pb.filter(`${filter.field} = {:v}`, { v: toBoolean(filter.value) }));
+          fieldParts.push(
+            pb.filter(`${filter.field} = {:v}`, { v: toBoolean(filter.value) }),
+          );
           break;
 
         case 'date': {
@@ -193,7 +222,7 @@ export function buildPocketBaseFilter(
             const [start, end] = range;
             fieldParts.push(
               `${compare(filter.field, '>=', `${start} 00:00:00`)} && ` +
-                compare(filter.field, '<=', `${end} 23:59:59`)
+                compare(filter.field, '<=', `${end} 23:59:59`),
             );
           }
           break;
@@ -202,15 +231,23 @@ export function buildPocketBaseFilter(
         case 'numeric':
           if (Array.isArray(filter.value)) {
             const [min, max] = filter.value;
-            fieldParts.push(`${compare(filter.field, '>=', min)} && ${compare(filter.field, '<=', max)}`);
+            fieldParts.push(
+              `${compare(filter.field, '>=', min)} && ${compare(filter.field, '<=', max)}`,
+            );
           } else if (filter.operator) {
             // operator is restricted to a small set (see excluded-inversion below); safe to inline.
-            fieldParts.push(pb.filter(`${filter.field} ${filter.operator} {:v}`, { v: filter.value }));
+            fieldParts.push(
+              pb.filter(`${filter.field} ${filter.operator} {:v}`, {
+                v: filter.value,
+              }),
+            );
           }
           break;
 
         case 'text':
-          fieldParts.push(pb.filter(`${filter.field} ~ {:v}`, { v: filter.value }));
+          fieldParts.push(
+            pb.filter(`${filter.field} ~ {:v}`, { v: filter.value }),
+          );
           break;
       }
     });
@@ -239,27 +276,39 @@ export function buildPocketBaseFilter(
           switch (filter.value) {
             case 'active':
               // NOT active = returned OR (not returned AND expected is today or past)
-              filterParts.push(`(returned_on != '' || expected_on < '${tomorrow}')`);
+              filterParts.push(
+                `(returned_on != '' || expected_on < '${tomorrow}')`,
+              );
               break;
             case 'overdue':
               // NOT overdue = returned OR expected is today or future
-              filterParts.push(`(returned_on != '' || expected_on >= '${today}')`);
+              filterParts.push(
+                `(returned_on != '' || expected_on >= '${today}')`,
+              );
               break;
             case 'due_today':
               // NOT due today = returned OR expected is not today
-              filterParts.push(`(returned_on != '' || expected_on < '${today}' || expected_on >= '${tomorrow}')`);
+              filterParts.push(
+                `(returned_on != '' || expected_on < '${today}' || expected_on >= '${tomorrow}')`,
+              );
               break;
             case 'returned':
               // NOT returned (but not today) = not returned OR returned today
-              filterParts.push(`(returned_on = '' || (returned_on >= '${today}' && returned_on < '${tomorrow}'))`);
+              filterParts.push(
+                `(returned_on = '' || (returned_on >= '${today}' && returned_on < '${tomorrow}'))`,
+              );
               break;
             case 'returned_today':
               // NOT returned today = not returned OR returned not today
-              filterParts.push(`(returned_on = '' || returned_on < '${today}' || returned_on >= '${tomorrow}')`);
+              filterParts.push(
+                `(returned_on = '' || returned_on < '${today}' || returned_on >= '${tomorrow}')`,
+              );
               break;
           }
         } else {
-          filterParts.push(pb.filter(`${filter.field} != {:v}`, { v: filter.value }));
+          filterParts.push(
+            pb.filter(`${filter.field} != {:v}`, { v: filter.value }),
+          );
         }
         break;
 
@@ -269,18 +318,24 @@ export function buildPocketBaseFilter(
           filterParts.push(
             isMultiValue(filter.field)
               ? `${filter.field}:length > 0`
-              : `(${filter.field} != '' && ${filter.field} != null)`
+              : `(${filter.field} != '' && ${filter.field} != null)`,
           );
         } else if (isMultiValue(filter.field)) {
           // `:each !=` must hold for every element, i.e. none equals the value
-          filterParts.push(pb.filter(`${filter.field}:each != {:v}`, { v: filter.value }));
+          filterParts.push(
+            pb.filter(`${filter.field}:each != {:v}`, { v: filter.value }),
+          );
         } else {
-          filterParts.push(pb.filter(`${filter.field} != {:v}`, { v: filter.value }));
+          filterParts.push(
+            pb.filter(`${filter.field} != {:v}`, { v: filter.value }),
+          );
         }
         break;
 
       case 'boolean':
-        filterParts.push(pb.filter(`${filter.field} != {:v}`, { v: toBoolean(filter.value) }));
+        filterParts.push(
+          pb.filter(`${filter.field} != {:v}`, { v: toBoolean(filter.value) }),
+        );
         break;
 
       case 'date': {
@@ -290,7 +345,7 @@ export function buildPocketBaseFilter(
           // Parenthesised: parts are joined with && which binds tighter than ||
           filterParts.push(
             `(${compare(filter.field, '<', `${start} 00:00:00`)} || ` +
-              `${compare(filter.field, '>', `${end} 23:59:59`)})`
+              `${compare(filter.field, '>', `${end} 23:59:59`)})`,
           );
         }
         break;
@@ -299,21 +354,36 @@ export function buildPocketBaseFilter(
       case 'numeric':
         if (Array.isArray(filter.value)) {
           const [min, max] = filter.value;
-          filterParts.push(`(${compare(filter.field, '<', min)} || ${compare(filter.field, '>', max)})`);
+          filterParts.push(
+            `(${compare(filter.field, '<', min)} || ${compare(filter.field, '>', max)})`,
+          );
         } else if (filter.operator) {
-          const invertedOp = filter.operator === '=' ? '!=' :
-                           filter.operator === '!=' ? '=' :
-                           filter.operator === '>' ? '<=' :
-                           filter.operator === '<' ? '>=' :
-                           filter.operator === '>=' ? '<' :
-                           filter.operator === '<=' ? '>' :
-                           filter.operator;
-          filterParts.push(pb.filter(`${filter.field} ${invertedOp} {:v}`, { v: filter.value }));
+          const invertedOp =
+            filter.operator === '='
+              ? '!='
+              : filter.operator === '!='
+                ? '='
+                : filter.operator === '>'
+                  ? '<='
+                  : filter.operator === '<'
+                    ? '>='
+                    : filter.operator === '>='
+                      ? '<'
+                      : filter.operator === '<='
+                        ? '>'
+                        : filter.operator;
+          filterParts.push(
+            pb.filter(`${filter.field} ${invertedOp} {:v}`, {
+              v: filter.value,
+            }),
+          );
         }
         break;
 
       case 'text':
-        filterParts.push(pb.filter(`${filter.field} !~ {:v}`, { v: filter.value }));
+        filterParts.push(
+          pb.filter(`${filter.field} !~ {:v}`, { v: filter.value }),
+        );
         break;
     }
   });
@@ -346,9 +416,13 @@ export function buildCustomerSearchFilter(term: string): string {
     const parts = trimmed.split(/\s+/);
     const firstName = parts[0];
     const lastName = parts.slice(1).join(' ');
-    filters.push(`(${contains('firstname', firstName)} && ${contains('lastname', lastName)})`);
+    filters.push(
+      `(${contains('firstname', firstName)} && ${contains('lastname', lastName)})`,
+    );
     // Also try reversed (lastname firstname)
-    filters.push(`(${contains('firstname', lastName)} && ${contains('lastname', firstName)})`);
+    filters.push(
+      `(${contains('firstname', lastName)} && ${contains('lastname', firstName)})`,
+    );
   }
 
   filters.push(contains('firstname', trimmed));
@@ -363,7 +437,7 @@ export function buildCustomerSearchFilter(term: string): string {
  * parameterised separately and a crafted customer_name can't widen the match.
  */
 export function buildBookingSiblingFilter(
-  booking: Pick<Booking, 'item' | 'customer_name' | 'start_date' | 'end_date'>
+  booking: Pick<Booking, 'item' | 'customer_name' | 'start_date' | 'end_date'>,
 ): string {
   return [
     pb.filter('item = {:v}', { v: booking.item }),
@@ -378,7 +452,10 @@ export function buildBookingSiblingFilter(
  * handlers use it to check whether a created or updated record belongs in
  * the list, instead of inserting or keeping records the list excludes.
  */
-export function buildRecordInListFilter(id: string, listFilter: string): string {
+export function buildRecordInListFilter(
+  id: string,
+  listFilter: string,
+): string {
   const idFilter = pb.filter('id = {:id}', { id });
   return listFilter ? `${idFilter} && (${listFilter})` : idFilter;
 }
@@ -386,7 +463,9 @@ export function buildRecordInListFilter(id: string, listFilter: string): string 
 /**
  * Generate unique filter ID
  */
-export function generateFilterId(filter: Omit<ActiveFilter, 'id' | 'label'>): string {
+export function generateFilterId(
+  filter: Omit<ActiveFilter, 'id' | 'label'>,
+): string {
   const excludePrefix = filter.exclude ? 'exclude-' : '';
   return `${excludePrefix}${filter.type}-${filter.field}-${String(filter.value)}`;
 }

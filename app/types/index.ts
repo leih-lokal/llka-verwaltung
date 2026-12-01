@@ -661,7 +661,9 @@ export interface RealtimeCallbacks<T = BaseRecord> {
 /**
  * Real-time subscription options
  */
-export interface RealtimeSubscriptionOptions<T = BaseRecord> extends RealtimeCallbacks<T> {
+export interface RealtimeSubscriptionOptions<
+  T = BaseRecord,
+> extends RealtimeCallbacks<T> {
   /** PocketBase filter string (optional) */
   filter?: string;
   /** Enable/disable subscription conditionally */

@@ -1,65 +1,41 @@
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { cached, tracked } from '@glimmer/tracking';
 
+import { collections, pb } from '@/lib/pocketbase/client';
 import {
   buildBookingGrid,
   generateMonthDates,
   OVERFLOW_DAYS,
 } from '@/lib/utils/booking-grid';
 
-import { ItemStatus } from '@/types';
-
-import type DbService from '@/services/db';
-import type { BookingExpanded, Customer, Item } from '@/types';
+import type { BookingExpanded, Item } from '@/types';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
- * Booking grid data (hooks/use-booking-grid.ts in the React app): protected
- * items and the bookings of the shown month, placed in lanes, plus month
- * navigation. Everything derives from the mock db, so there is no refetch.
+ * Booking grid data (hooks/use-booking-grid.ts in the React app): fetches
+ * protected items and the bookings of the shown month, places them in lanes,
+ * and exposes month navigation. `owner` is the component that uses it.
  */
 export class BookingGridState {
   @tracked year = new Date().getFullYear();
   /** 0-indexed */
   @tracked month = new Date().getMonth();
-  isLoading = false;
-  unsupported = false;
+  @tracked items: Item[] = [];
+  @tracked bookings: BookingExpanded[] = [];
+  @tracked isLoading = true;
+  /** The booking collection is missing on the server */
+  @tracked unsupported = false;
 
-  constructor(private db: DbService) {}
+  // Fast month navigation can let an older response arrive last; only the
+  // latest request may update state.
+  private latestRequest = 0;
+
+  constructor(private owner: object) {}
 
   @cached
   get dates() {
     return generateMonthDates(this.year, this.month, OVERFLOW_DAYS);
-  }
-
-  @cached
-  get items(): Item[] {
-    return this.db.items
-      .filter((item) => item.is_protected && item.status !== ItemStatus.Deleted)
-      .sort((a, b) => a.iid - b.iid);
-  }
-
-  @cached
-  get bookings(): BookingExpanded[] {
-    const rangeStart = new Date(this.year, this.month, 1 - OVERFLOW_DAYS);
-    const rangeEnd = new Date(this.year, this.month + 1, OVERFLOW_DAYS);
-    const day = (d: Date) =>
-      `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-    const first = `${day(rangeStart)} 00:00:00.000Z`;
-    const last = `${day(rangeEnd)} 23:59:59.999Z`;
-
-    return this.db.bookings
-      .filter((b) => b.start_date <= last && b.end_date >= first)
-      .sort((a, b) => a.start_date.localeCompare(b.start_date))
-      .map((b) => ({
-        ...b,
-        expand: {
-          item: this.db.find<Item>('items', b.item)!,
-          customer: b.customer
-            ? this.db.find<Customer>('customers', b.customer)
-            : undefined,
-        },
-      }));
   }
 
   @cached
@@ -75,6 +51,57 @@ export class BookingGridState {
     return this.grid.bookingSlots;
   }
 
+  refetch = async () => {
+    const requestId = ++this.latestRequest;
+    const isStale = () =>
+      requestId !== this.latestRequest ||
+      isDestroying(this.owner) ||
+      isDestroyed(this.owner);
+    const { year, month } = this;
+
+    this.isLoading = true;
+    try {
+      const rangeStart = new Date(year, month, 1 - OVERFLOW_DAYS);
+      const rangeEnd = new Date(year, month + 1, OVERFLOW_DAYS);
+
+      const firstDayStr = `${rangeStart.getFullYear()}-${pad(rangeStart.getMonth() + 1)}-${pad(rangeStart.getDate())} 00:00:00.000Z`;
+      const lastDayStr = `${rangeEnd.getFullYear()}-${pad(rangeEnd.getMonth() + 1)}-${pad(rangeEnd.getDate())} 23:59:59.999Z`;
+
+      const [itemsResult, bookingsResult] = await Promise.all([
+        collections.items().getFullList<Item>({
+          filter: "is_protected=true && status!='deleted'",
+          sort: 'iid',
+        }),
+        collections.bookings().getFullList<BookingExpanded>({
+          filter: pb.filter('start_date <= {:last} && end_date >= {:first}', {
+            last: lastDayStr,
+            first: firstDayStr,
+          }),
+          sort: 'start_date',
+          expand: 'item,customer',
+        }),
+      ]);
+
+      if (isStale()) return;
+      this.items = itemsResult;
+      this.bookings = bookingsResult;
+    } catch (err) {
+      if (isStale()) return;
+      if (
+        err &&
+        typeof err === 'object' &&
+        'status' in err &&
+        (err as { status: number }).status === 404
+      ) {
+        this.unsupported = true;
+      } else {
+        console.error('Error fetching booking grid data:', err);
+      }
+    } finally {
+      if (!isStale()) this.isLoading = false;
+    }
+  };
+
   prevMonth = () => {
     if (this.month === 0) {
       this.year -= 1;
@@ -82,6 +109,7 @@ export class BookingGridState {
     } else {
       this.month -= 1;
     }
+    void this.refetch();
   };
 
   nextMonth = () => {
@@ -91,11 +119,13 @@ export class BookingGridState {
     } else {
       this.month += 1;
     }
+    void this.refetch();
   };
 
   goToToday = () => {
     const now = new Date();
     this.year = now.getFullYear();
     this.month = now.getMonth();
+    void this.refetch();
   };
 }

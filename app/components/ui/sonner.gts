@@ -47,7 +47,7 @@ interface ToasterSignature {
 function toastStyle(
   heightMap: Record<string, number>,
   toasts: Toast[],
-  index: number
+  index: number,
 ): ReturnType<typeof htmlSafe> {
   let heightBefore = 0;
 
@@ -58,7 +58,7 @@ function toastStyle(
   const currentId = guidFor(toasts[index]);
 
   return htmlSafe(
-    `--index: ${index}; --toasts-before: ${index}; --z-index: ${toasts.length - index}; --offset: ${index * GAP + heightBefore}px; --initial-height: ${heightMap[currentId] ?? 0}px`
+    `--index: ${index}; --toasts-before: ${index}; --z-index: ${toasts.length - index}; --offset: ${index * GAP + heightBefore}px; --initial-height: ${heightMap[currentId] ?? 0}px`,
   );
 }
 
@@ -132,7 +132,7 @@ class Toaster extends Component<ToasterSignature> {
 
   get toasterStyle() {
     return htmlSafe(
-      `--front-toast-height: ${this.frontToastHeight}px; --width: ${TOAST_WIDTH}px; --gap: ${GAP}px; --normal-bg: var(--popover); --normal-text: var(--popover-foreground); --normal-border: var(--border); --border-radius: var(--radius); --offset-top: 24px; --offset-right: 24px; --offset-bottom: 24px; --offset-left: 24px; --mobile-offset-top: 16px; --mobile-offset-right: 16px; --mobile-offset-bottom: 16px; --mobile-offset-left: 16px`
+      `--front-toast-height: ${this.frontToastHeight}px; --width: ${TOAST_WIDTH}px; --gap: ${GAP}px; --normal-bg: var(--popover); --normal-text: var(--popover-foreground); --normal-border: var(--border); --border-radius: var(--radius); --offset-top: 24px; --offset-right: 24px; --offset-bottom: 24px; --offset-left: 24px; --mobile-offset-top: 16px; --mobile-offset-right: 16px; --mobile-offset-bottom: 16px; --mobile-offset-left: 16px`,
     );
   }
 
@@ -209,7 +209,8 @@ class Toaster extends Component<ToasterSignature> {
     flash.destroyMessage();
   };
 
-  <template><section
+  <template>
+    <section
       aria-atomic="false"
       aria-label="Notifications alt+T"
       aria-live="polite"
@@ -1086,7 +1087,8 @@ class Toaster extends Component<ToasterSignature> {
         opacity: 0;
         transform: scale(0.8) translate(-50%, -50%);
       }
-    </style></template>
+    </style>
+  </template>
 }
 
 export { Toaster };

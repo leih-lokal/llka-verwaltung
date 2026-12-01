@@ -70,7 +70,7 @@ export interface AggregateAnalytics {
  * @returns Array of items with stats added
  */
 export async function enrichItemsWithStats(
-  items: Item[]
+  items: Item[],
 ): Promise<ItemWithStats[]> {
   if (items.length === 0) {
     return [];
@@ -89,22 +89,27 @@ export async function enrichItemsWithStats(
     const rentalsByChunk = await Promise.all(
       chunks.map((chunk) => {
         const filter = chunk
-          .map((item, i) => pb.filter(`items ~ {:id${i}}`, { [`id${i}`]: item.id }))
+          .map((item, i) =>
+            pb.filter(`items ~ {:id${i}}`, { [`id${i}`]: item.id }),
+          )
           .join(' || ');
         return collections.rentals().getFullList<Rental>({
           filter,
           fields: 'id,items,rented_on,returned_on',
         });
-      })
+      }),
     );
     const rentals = rentalsByChunk.flat();
 
     // Create a map to aggregate stats per item
-    const statsMap = new Map<string, {
-      total: number;
-      active: number;
-      lastRented: string | null;
-    }>();
+    const statsMap = new Map<
+      string,
+      {
+        total: number;
+        active: number;
+        lastRented: string | null;
+      }
+    >();
 
     // Aggregate rental data
     for (const rental of rentals) {
@@ -133,7 +138,7 @@ export async function enrichItemsWithStats(
     }
 
     // Enrich items with their stats
-    return items.map(item => {
+    return items.map((item) => {
       const stats = statsMap.get(item.id);
       const lastRented = stats?.lastRented;
 
@@ -152,7 +157,7 @@ export async function enrichItemsWithStats(
   } catch (err) {
     console.error('Error fetching item stats:', err);
     // On error, return items with zero stats
-    return items.map(item => ({
+    return items.map((item) => ({
       ...item,
       total_rentals: 0,
       active_rentals: 0,
@@ -170,26 +175,28 @@ export async function enrichItemsWithStats(
  */
 export function calculateItemAnalytics(
   items: Item[],
-  rentals: Rental[]
+  rentals: Rental[],
 ): ItemAnalytics[] {
   const today = new Date();
 
-  return items.map(item => {
+  return items.map((item) => {
     // Find all rentals for this item
-    const itemRentals = rentals.filter(r => r.items.includes(item.id));
+    const itemRentals = rentals.filter((r) => r.items.includes(item.id));
     const totalRentals = itemRentals.length;
-    const activeRentals = itemRentals.filter(r => !r.returned_on).length;
-    const returnedRentals = itemRentals.filter(r => r.returned_on);
+    const activeRentals = itemRentals.filter((r) => !r.returned_on).length;
+    const returnedRentals = itemRentals.filter((r) => r.returned_on);
 
     // Calculate days in inventory
     const daysInInventory = differenceInDays(today, parseISO(item.added_on));
 
     // Find last rental date
-    const lastRented = itemRentals.length > 0
-      ? itemRentals.sort((a, b) =>
-          parseISO(b.rented_on).getTime() - parseISO(a.rented_on).getTime()
-        )[0].rented_on
-      : null;
+    const lastRented =
+      itemRentals.length > 0
+        ? itemRentals.sort(
+            (a, b) =>
+              parseISO(b.rented_on).getTime() - parseISO(a.rented_on).getTime(),
+          )[0].rented_on
+        : null;
 
     const daysSinceLastRental = lastRented
       ? differenceInDays(today, parseISO(lastRented))
@@ -199,30 +206,28 @@ export function calculateItemAnalytics(
     const totalRentalDays = returnedRentals.reduce((sum, rental) => {
       const duration = differenceInDays(
         parseISO(rental.returned_on!),
-        parseISO(rental.rented_on)
+        parseISO(rental.rented_on),
       );
       return sum + Math.max(0, duration);
     }, 0);
 
     // Calculate average rental duration
-    const averageRentalDuration = returnedRentals.length > 0
-      ? totalRentalDays / returnedRentals.length
-      : 0;
+    const averageRentalDuration =
+      returnedRentals.length > 0 ? totalRentalDays / returnedRentals.length : 0;
 
     // Calculate utilization rate (capped at 100%)
-    const utilizationRate = daysInInventory > 0
-      ? Math.min(100, (totalRentalDays / daysInInventory) * 100)
-      : 0;
+    const utilizationRate =
+      daysInInventory > 0
+        ? Math.min(100, (totalRentalDays / daysInInventory) * 100)
+        : 0;
 
     // Calculate rental frequency (rentals per year)
-    const rentalFrequency = daysInInventory > 0
-      ? (totalRentals / daysInInventory) * 365
-      : 0;
+    const rentalFrequency =
+      daysInInventory > 0 ? (totalRentals / daysInInventory) * 365 : 0;
 
     // Calculate return rate
-    const returnRate = totalRentals > 0
-      ? (returnedRentals.length / totalRentals) * 100
-      : 0;
+    const returnRate =
+      totalRentals > 0 ? (returnedRentals.length / totalRentals) * 100 : 0;
 
     // Determine performance category
     let performanceCategory: PerformanceCategory;
@@ -259,16 +264,23 @@ export function calculateItemAnalytics(
  * @returns Aggregate analytics
  */
 export function calculateAggregateAnalytics(
-  itemsAnalytics: ItemAnalytics[]
+  itemsAnalytics: ItemAnalytics[],
 ): AggregateAnalytics {
   const totalItems = itemsAnalytics.length;
-  const itemsInStock = itemsAnalytics.filter(i => i.status === 'instock').length;
-  const totalRentals = itemsAnalytics.reduce((sum, i) => sum + i.total_rentals, 0);
+  const itemsInStock = itemsAnalytics.filter(
+    (i) => (i.status as string) === 'instock',
+  ).length;
+  const totalRentals = itemsAnalytics.reduce(
+    (sum, i) => sum + i.total_rentals,
+    0,
+  );
 
   // Calculate average utilization
-  const averageUtilization = totalItems > 0
-    ? itemsAnalytics.reduce((sum, i) => sum + i.utilization_rate, 0) / totalItems
-    : 0;
+  const averageUtilization =
+    totalItems > 0
+      ? itemsAnalytics.reduce((sum, i) => sum + i.utilization_rate, 0) /
+        totalItems
+      : 0;
 
   // Calculate category statistics
   const categoryRentals: Record<string, number> = {};
@@ -277,7 +289,8 @@ export function calculateAggregateAnalytics(
   for (const item of itemsAnalytics) {
     // Items can have multiple categories, count for each
     for (const category of item.category) {
-      categoryRentals[category] = (categoryRentals[category] || 0) + item.total_rentals;
+      categoryRentals[category] =
+        (categoryRentals[category] || 0) + item.total_rentals;
       categoryItems[category] = (categoryItems[category] || 0) + 1;
     }
   }

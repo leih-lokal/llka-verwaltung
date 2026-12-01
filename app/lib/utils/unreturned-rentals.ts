@@ -18,7 +18,10 @@ function byExpectedOn(a: ListedRental, b: ListedRental): number {
  * Apply a created or updated rental: insert it or replace the old copy, or
  * drop it once it is returned. Keeps the list ordered by expected_on.
  */
-export function upsertUnreturnedRental<T extends ListedRental>(list: T[], rental: T): T[] {
+export function upsertUnreturnedRental<T extends ListedRental>(
+  list: T[],
+  rental: T,
+): T[] {
   if (rental.returned_on) return removeRental(list, rental.id);
   return [...list.filter((r) => r.id !== rental.id), rental].sort(byExpectedOn);
 }
@@ -27,7 +30,10 @@ export function upsertUnreturnedRental<T extends ListedRental>(list: T[], rental
  * Drop a rental from the list (deleted or returned). Returns the same array
  * if it wasn't listed.
  */
-export function removeRental<T extends Pick<Rental, 'id'>>(list: T[], id: string): T[] {
+export function removeRental<T extends Pick<Rental, 'id'>>(
+  list: T[],
+  id: string,
+): T[] {
   const rest = list.filter((r) => r.id !== id);
   return rest.length === list.length ? list : rest;
 }

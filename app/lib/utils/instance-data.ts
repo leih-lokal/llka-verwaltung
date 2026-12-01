@@ -16,7 +16,7 @@ export type InstanceData = Record<string, number>;
  */
 export function getCopyCount(
   requestedCopies: InstanceData | undefined,
-  itemId: string
+  itemId: string,
 ): number {
   return requestedCopies?.[itemId] || 1;
 }
@@ -31,7 +31,7 @@ export function getCopyCount(
 export function setCopyCount(
   requestedCopies: InstanceData | undefined,
   itemId: string,
-  count: number
+  count: number,
 ): InstanceData {
   return {
     ...(requestedCopies || {}),
@@ -47,7 +47,7 @@ export function setCopyCount(
  */
 export function removeCopyCount(
   requestedCopies: InstanceData | undefined,
-  itemId: string
+  itemId: string,
 ): InstanceData {
   const newData = { ...(requestedCopies || {}) };
   delete newData[itemId];

@@ -69,7 +69,7 @@ export function parseRestRequestMessage(message: string): ParsedRestRequest {
  */
 export function extractStatusCode(
   data: LogEntry['data'],
-  message: string
+  message: string,
 ): { statusCode?: number; statusText?: string } {
   // Check data object first
   if (data && typeof data === 'object') {
@@ -135,7 +135,10 @@ export function getStatusCodeColor(code: number): string {
  * Format query parameters for display
  * Truncates long values and shows count if many params
  */
-export function formatQueryParams(params: Record<string, string>, maxLength = 50): string {
+export function formatQueryParams(
+  params: Record<string, string>,
+  maxLength = 50,
+): string {
   const entries = Object.entries(params);
 
   if (entries.length === 0) {
@@ -143,9 +146,8 @@ export function formatQueryParams(params: Record<string, string>, maxLength = 50
   }
 
   const formatted = entries.map(([key, value]) => {
-    const truncated = value.length > maxLength
-      ? value.substring(0, maxLength) + '...'
-      : value;
+    const truncated =
+      value.length > maxLength ? value.substring(0, maxLength) + '...' : value;
     return `${key}=${truncated}`;
   });
 
@@ -158,16 +160,21 @@ export function formatQueryParams(params: Record<string, string>, maxLength = 50
 export function generateRequestTitle(
   method: string,
   endpoint: string,
-  statusCode?: number
+  statusCode?: number,
 ): string {
   const isSuccess = statusCode && statusCode >= 200 && statusCode < 300;
   const isError = statusCode && statusCode >= 400;
 
   // Auth endpoints
   if (endpoint.includes('/auth-refresh') || endpoint.includes('auth-refresh')) {
-    return isSuccess ? 'PocketBase-Autorisierung Aktualisiert' : 'Autorisierung Aktualisierung Fehlgeschlagen';
+    return isSuccess
+      ? 'PocketBase-Autorisierung Aktualisiert'
+      : 'Autorisierung Aktualisierung Fehlgeschlagen';
   }
-  if (endpoint.includes('/auth-with-password') || endpoint.includes('auth-with-password')) {
+  if (
+    endpoint.includes('/auth-with-password') ||
+    endpoint.includes('auth-with-password')
+  ) {
     return isSuccess ? 'Benutzer Angemeldet' : 'Anmeldung Fehlgeschlagen';
   }
   if (endpoint.includes('/request-verification')) {
@@ -195,9 +202,13 @@ export function generateRequestTitle(
             return `${collectionName} Abgerufen`;
           case 'PATCH':
           case 'PUT':
-            return isSuccess ? `${collectionName} Aktualisiert` : `${collectionName} Aktualisierung Fehlgeschlagen`;
+            return isSuccess
+              ? `${collectionName} Aktualisiert`
+              : `${collectionName} Aktualisierung Fehlgeschlagen`;
           case 'DELETE':
-            return isSuccess ? `${collectionName} Gelöscht` : `${collectionName} Löschung Fehlgeschlagen`;
+            return isSuccess
+              ? `${collectionName} Gelöscht`
+              : `${collectionName} Löschung Fehlgeschlagen`;
           default:
             return `${collectionName} ${method}`;
         }
@@ -207,7 +218,9 @@ export function generateRequestTitle(
           case 'GET':
             return `${collectionName}-Liste Abgerufen`;
           case 'POST':
-            return isSuccess ? `${collectionName} Erstellt` : `${collectionName} Erstellung Fehlgeschlagen`;
+            return isSuccess
+              ? `${collectionName} Erstellt`
+              : `${collectionName} Erstellung Fehlgeschlagen`;
           default:
             return `${collectionName} ${method}`;
         }
@@ -254,20 +267,20 @@ export function generateRequestTitle(
  */
 function getCollectionDisplayName(collection: string): string {
   const displayNames: Record<string, string> = {
-    'customer': 'Nutzer',
-    'customers': 'Nutzer',
-    'item': 'Gegenstand',
-    'items': 'Gegenstände',
-    'rental': 'Ausleihe',
-    'rentals': 'Ausleihen',
-    'reservation': 'Reservierung',
-    'reservations': 'Reservierungen',
-    'note': 'Notiz',
-    'notes': 'Notiz',
-    'log': 'Protokoll',
-    'logs': 'Protokoll',
-    'users': 'Benutzer',
-    'user': 'Benutzer',
+    customer: 'Nutzer',
+    customers: 'Nutzer',
+    item: 'Gegenstand',
+    items: 'Gegenstände',
+    rental: 'Ausleihe',
+    rentals: 'Ausleihen',
+    reservation: 'Reservierung',
+    reservations: 'Reservierungen',
+    note: 'Notiz',
+    notes: 'Notiz',
+    log: 'Protokoll',
+    logs: 'Protokoll',
+    users: 'Benutzer',
+    user: 'Benutzer',
   };
 
   return displayNames[collection.toLowerCase()] || collection;

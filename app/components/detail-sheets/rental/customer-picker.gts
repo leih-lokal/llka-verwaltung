@@ -2,7 +2,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { array, fn } from '@ember/helper';
 import { on } from '@ember/modifier';
-import { service } from '@ember/service';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { Button } from '@/components/ui/button';
 import {
   Command,
@@ -18,46 +18,15 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import type DbService from '@/services/db';
+import { buildCustomerSearchFilter } from '@/lib/filters/filter-utils';
+import { collections } from '@/lib/pocketbase/client';
 import type { Customer } from '@/types';
 import CheckIcon from '~icons/lucide/check';
 import ChevronsUpDownIcon from '~icons/lucide/chevrons-up-down';
 
 export const padIid = (iid: number) => String(iid).padStart(4, '0');
 
-const contains = (value: string | undefined, term: string) =>
-  (value ?? '').toLowerCase().includes(term.toLowerCase());
-
-/** In-memory version of buildCustomerSearchFilter (lib/filters/filter-utils.ts). */
-export function searchCustomers(customers: Customer[], term: string) {
-  if (/^\d+$/.test(term)) {
-    const iid = parseInt(term, 10);
-    return customers
-      .filter((customer) => customer.iid === iid)
-      .sort((a, b) => a.iid - b.iid);
-  }
-
-  const trimmed = term.trim();
-  const [first = '', ...rest] = trimmed.split(/\s+/);
-  const last = rest.join(' ');
-
-  return customers
-    .filter(
-      (customer) =>
-        (trimmed.includes(' ') &&
-          ((contains(customer.firstname, first) &&
-            contains(customer.lastname, last)) ||
-            (contains(customer.firstname, last) &&
-              contains(customer.lastname, first)))) ||
-        contains(customer.firstname, trimmed) ||
-        contains(customer.lastname, trimmed),
-    )
-    .sort(
-      (a, b) =>
-        a.lastname.localeCompare(b.lastname) ||
-        a.firstname.localeCompare(b.firstname),
-    );
-}
+const SEARCH_DEBOUNCE_MS = 300;
 
 interface CustomerPickerSignature {
   Args: {
@@ -69,15 +38,50 @@ interface CustomerPickerSignature {
 }
 
 class CustomerPicker extends Component<CustomerPickerSignature> {
-  @service declare db: DbService;
-
   @tracked open = false;
   @tracked search = '';
-  isSearching = false;
+  @tracked results: Customer[] = [];
+  @tracked isSearching = false;
 
-  get results() {
-    if (this.search.length < 2) return [];
-    return searchCustomers(this.db.customers, this.search).slice(0, 20);
+  private searchTimer?: ReturnType<typeof setTimeout>;
+  private requestId = 0;
+
+  willDestroy() {
+    super.willDestroy();
+    clearTimeout(this.searchTimer);
+  }
+
+  private async runSearch(term: string) {
+    const requestId = ++this.requestId;
+    const isStale = () =>
+      requestId !== this.requestId || isDestroying(this) || isDestroyed(this);
+    this.isSearching = true;
+    try {
+      const result = await collections.customers().getList<Customer>(1, 20, {
+        filter: buildCustomerSearchFilter(term),
+        sort: /^\d+$/.test(term) ? 'iid' : 'lastname,firstname',
+      });
+      if (!isStale()) this.results = result.items;
+    } catch (err) {
+      console.error('Error searching customers:', err);
+    } finally {
+      if (!isStale()) this.isSearching = false;
+    }
+  }
+
+  private setSearchTerm(term: string) {
+    this.search = term;
+    clearTimeout(this.searchTimer);
+    if (term.length < 2) {
+      this.requestId++;
+      this.results = [];
+      this.isSearching = false;
+      return;
+    }
+    this.searchTimer = setTimeout(
+      () => void this.runSearch(term),
+      SEARCH_DEBOUNCE_MS,
+    );
   }
 
   get searched() {
@@ -89,12 +93,12 @@ class CustomerPicker extends Component<CustomerPickerSignature> {
   };
 
   setSearch = (event: Event) => {
-    this.search = (event.target as HTMLInputElement).value;
+    this.setSearchTerm((event.target as HTMLInputElement).value);
   };
 
   select = (customer: Customer) => {
     this.open = false;
-    this.search = '';
+    this.setSearchTerm('');
     this.args.onSelect(customer);
   };
 

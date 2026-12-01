@@ -1,6 +1,8 @@
 import { format, parse } from 'date-fns';
+import { buildCustomerSearchFilter } from '@/lib/filters/filter-utils';
+import { collections, pb } from '@/lib/pocketbase/client';
 import { isValidPhoneNumber } from '@/lib/utils/formatting';
-import { ItemStatus, type Customer, type Item } from '@/types';
+import type { Customer, Item } from '@/types';
 
 const LOCAL_INPUT_FORMAT = "yyyy-MM-dd'T'HH:mm";
 
@@ -45,59 +47,28 @@ export function validateReservation(
   return errors;
 }
 
-const contains = (value: string | undefined, term: string) =>
-  (value ?? '').toLowerCase().includes(term.toLowerCase());
-
-const byText = (a: string, b: string) => a.localeCompare(b, 'de');
-
-/** In-memory version of buildCustomerSearchFilter plus the sheet's sort and limit. */
-export function searchCustomers(customers: Customer[], term: string) {
-  if (!term || term.length < 2) return [];
-
-  if (/^\d+$/.test(term)) {
-    const iid = parseInt(term, 10);
-    return customers.filter((customer) => customer.iid === iid).slice(0, 20);
-  }
-
-  const trimmed = term.trim();
-  const parts = trimmed.split(/\s+/);
-  const first = parts[0] ?? '';
-  const last = parts.slice(1).join(' ');
-
-  return customers
-    .filter(
-      (customer) =>
-        (trimmed.includes(' ') &&
-          ((contains(customer.firstname, first) &&
-            contains(customer.lastname, last)) ||
-            (contains(customer.firstname, last) &&
-              contains(customer.lastname, first)))) ||
-        contains(customer.firstname, trimmed) ||
-        contains(customer.lastname, trimmed),
-    )
-    .sort(
-      (a, b) =>
-        byText(a.lastname, b.lastname) || byText(a.firstname, b.firstname),
-    )
-    .slice(0, 20);
+/** Customers by iid (numeric term) or name, as the React sheet's picker asks for them. */
+export async function searchCustomers(term: string): Promise<Customer[]> {
+  const result = await collections.customers().getList<Customer>(1, 20, {
+    filter: buildCustomerSearchFilter(term),
+    sort: /^\d+$/.test(term) ? 'iid' : 'lastname,firstname',
+  });
+  return result.items;
 }
 
 /** Items that can be reserved: in stock, not protected, matching iid, name, brand or model. */
-export function searchItems(items: Item[], term: string) {
-  if (!term || term.length < 2) return [];
+export async function searchItems(term: string): Promise<Item[]> {
+  const filters = [];
+  if (/^\d+$/.test(term)) {
+    filters.push(`iid=${parseInt(term, 10)}`);
+  }
+  filters.push(
+    pb.filter('name ~ {:q} || brand ~ {:q} || model ~ {:q}', { q: term }),
+  );
 
-  const iid = /^\d+$/.test(term) ? parseInt(term, 10) : null;
-
-  return items
-    .filter(
-      (item) =>
-        item.status === ItemStatus.InStock &&
-        !item.is_protected &&
-        (item.iid === iid ||
-          contains(item.name, term) ||
-          contains(item.brand, term) ||
-          contains(item.model, term)),
-    )
-    .sort((a, b) => byText(a.name, b.name))
-    .slice(0, 20);
+  const result = await collections.items().getList<Item>(1, 20, {
+    filter: `(${filters.join(' || ')}) && status='instock' && is_protected=false`,
+    sort: 'name',
+  });
+  return result.items;
 }

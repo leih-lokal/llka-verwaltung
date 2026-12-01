@@ -1,5 +1,5 @@
-@import '@fontsource-variable/geist';
-@import '@fontsource-variable/geist-mono';
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -8,8 +8,8 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, monospace;
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -153,71 +153,71 @@
 
   /* Univers LT Std font family for labels */
   @font-face {
-    font-family: 'Univers LT Std';
-    src: url('/type/UniversLTStd.woff2') format('woff2');
+    font-family: "Univers LT Std";
+    src: url("/type/UniversLTStd.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
   }
 
   @font-face {
-    font-family: 'Univers LT Std';
-    src: url('/type/UniversLTStd-Obl.woff2') format('woff2');
+    font-family: "Univers LT Std";
+    src: url("/type/UniversLTStd-Obl.woff2") format("woff2");
     font-weight: 400;
     font-style: italic;
   }
 
   @font-face {
-    font-family: 'Univers LT Std';
-    src: url('/type/UniversLTStd-Bold.woff2') format('woff2');
+    font-family: "Univers LT Std";
+    src: url("/type/UniversLTStd-Bold.woff2") format("woff2");
     font-weight: 700;
     font-style: normal;
   }
 
   @font-face {
-    font-family: 'Univers LT Std';
-    src: url('/type/UniversLTStd-BoldObl.woff2') format('woff2');
+    font-family: "Univers LT Std";
+    src: url("/type/UniversLTStd-BoldObl.woff2") format("woff2");
     font-weight: 700;
     font-style: italic;
   }
 
   @font-face {
-    font-family: 'Univers LT Std';
-    src: url('/type/UniversLTStd-Black.woff2') format('woff2');
+    font-family: "Univers LT Std";
+    src: url("/type/UniversLTStd-Black.woff2") format("woff2");
     font-weight: 900;
     font-style: normal;
   }
 
   @font-face {
-    font-family: 'Univers LT Std';
-    src: url('/type/UniversLTStd-BlackObl.woff2') format('woff2');
+    font-family: "Univers LT Std";
+    src: url("/type/UniversLTStd-BlackObl.woff2") format("woff2");
     font-weight: 900;
     font-style: italic;
   }
 
   @font-face {
-    font-family: 'Univers LT Std Condensed';
-    src: url('/type/UniversLTStd-Cn.woff2') format('woff2');
+    font-family: "Univers LT Std Condensed";
+    src: url("/type/UniversLTStd-Cn.woff2") format("woff2");
     font-weight: 400;
     font-style: normal;
   }
 
   @font-face {
-    font-family: 'Univers LT Std Condensed';
-    src: url('/type/UniversLTStd-CnObl.woff2') format('woff2');
+    font-family: "Univers LT Std Condensed";
+    src: url("/type/UniversLTStd-CnObl.woff2") format("woff2");
     font-weight: 400;
     font-style: italic;
   }
 
   @font-face {
-    font-family: 'Univers LT Std Condensed';
-    src: url('/type/UniversLTStd-BoldCn.woff2') format('woff2');
+    font-family: "Univers LT Std Condensed";
+    src: url("/type/UniversLTStd-BoldCn.woff2") format("woff2");
     font-weight: 700;
     font-style: normal;
   }
 
   @font-face {
-    font-family: 'Univers LT Std Condensed';
-    src: url('/type/UniversLTStd-BoldCnObl.woff2') format('woff2');
+    font-family: "Univers LT Std Condensed";
+    src: url("/type/UniversLTStd-BoldCnObl.woff2") format("woff2");
     font-weight: 700;
     font-style: italic;
   }
@@ -246,17 +246,17 @@
    it has nothing focusable, and a ring around the whole panel only adds
    noise. */
 :focus-visible:not(
-    :where(
-        [role="menuitem"],
-        [role="menuitemcheckbox"],
-        [role="menuitemradio"],
-        [role="option"],
-        [role="dialog"],
-        [role="alertdialog"],
-        [role="menu"],
-        [role="listbox"]
-      )
-  ) {
+  :where(
+    [role="menuitem"],
+    [role="menuitemcheckbox"],
+    [role="menuitemradio"],
+    [role="option"],
+    [role="dialog"],
+    [role="alertdialog"],
+    [role="menu"],
+    [role="listbox"]
+  )
+) {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
@@ -290,12 +290,24 @@
 
 /* CRT Animations */
 @keyframes crt-flicker {
-  0% { opacity: 0.98; }
-  5% { opacity: 1; }
-  10% { opacity: 0.99; }
-  15% { opacity: 1; }
-  20% { opacity: 0.98; }
-  100% { opacity: 0.99; }
+  0% {
+    opacity: 0.98;
+  }
+  5% {
+    opacity: 1;
+  }
+  10% {
+    opacity: 0.99;
+  }
+  15% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0.98;
+  }
+  100% {
+    opacity: 0.99;
+  }
 }
 
 @keyframes crt-refresh {
@@ -314,7 +326,8 @@
 }
 
 @keyframes crt-pulse {
-  0%, 100% {
+  0%,
+  100% {
     box-shadow:
       0 0 10px rgba(251, 146, 60, 0.4),
       0 0 20px rgba(251, 146, 60, 0.3),
@@ -343,7 +356,7 @@
 }
 
 .crt-scanlines::before {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
@@ -405,8 +418,14 @@
 
 /* Terminal Cursor Blink Animation */
 @keyframes cursor-blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
+  0%,
+  50% {
+    opacity: 1;
+  }
+  51%,
+  100% {
+    opacity: 0;
+  }
 }
 
 .cursor-blink {
@@ -606,13 +625,4 @@
 .markdown-prose th {
   background-color: hsl(var(--muted));
   font-weight: 600;
-}
-
-/* mock: the brand colour the settings apply at runtime (hooks/use-settings.tsx) */
-:root {
-  --primary: oklch(0.55 0.2 250);
-  --accent: oklch(0.55 0.2 250);
-  --ring: oklch(0.55 0.2 250);
-  --border: oklch(0.55 0.2 250);
-  --chart-1: oklch(0.55 0.2 250);
 }

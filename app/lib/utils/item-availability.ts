@@ -31,7 +31,7 @@ export interface ItemAvailability {
  */
 export async function getMultipleItemAvailability(
   itemIds: string[],
-  excludeRentalId?: string
+  excludeRentalId?: string,
 ): Promise<Map<string, ItemAvailability>> {
   const availabilityMap = new Map<string, ItemAvailability>();
 
@@ -54,12 +54,14 @@ export async function getMultipleItemAvailability(
     }
 
     // Fetch all rentals that include any of these items (including partially returned)
-    const activeRentals = await collections.rentals().getFullList<RentalExpanded>({
-      filter: `(${itemIds
-        .map((id, i) => pb.filter(`items ~ {:id${i}}`, { [`id${i}`]: id }))
-        .join(' || ')})`,
-      expand: 'items',
-    });
+    const activeRentals = await collections
+      .rentals()
+      .getFullList<RentalExpanded>({
+        filter: `(${itemIds
+          .map((id, i) => pb.filter(`items ~ {:id${i}}`, { [`id${i}`]: id }))
+          .join(' || ')})`,
+        expand: 'items',
+      });
 
     // Initialize rented copies count for each item
     const rentedCopiesMap = new Map<string, number>();
@@ -78,8 +80,14 @@ export async function getMultipleItemAvailability(
       if (!rental.returned_on) {
         for (const itemId of itemIds) {
           if (rental.items.includes(itemId)) {
-            const requestedCopies = getCopyCount(rental.requested_copies, itemId);
-            const returnedCopies = getReturnedCopyCount(rental.returned_items, itemId);
+            const requestedCopies = getCopyCount(
+              rental.requested_copies,
+              itemId,
+            );
+            const returnedCopies = getReturnedCopyCount(
+              rental.returned_items,
+              itemId,
+            );
             const stillOut = requestedCopies - returnedCopies;
 
             const currentCount = rentedCopiesMap.get(itemId) || 0;

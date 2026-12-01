@@ -3,13 +3,15 @@
  */
 
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import type { TOC } from '@ember/component/template-only';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import type Owner from '@ember/owner';
 import type RouterService from '@ember/routing/router-service';
 import { service } from '@ember/service';
+import { modifier } from 'ember-modifier';
 import { eq, gt } from 'ember-truth-helpers';
 import { RentalDetailSheet } from '@/components/detail-sheets/rental-detail-sheet';
 import { FilterPopover } from '@/components/search/filter-popover';
@@ -23,15 +25,19 @@ import { Button } from '@/components/ui/button';
 import { FormattedId } from '@/components/ui/formatted-id';
 import { rentalsFilterConfig } from '@/lib/filters/filter-configs';
 import { ColumnVisibility, ListSort } from '@/lib/list/column-visibility';
-import { ListFilters, sortRecords } from '@/lib/list/filters';
+import { buildRecordInListFilter } from '@/lib/filters/filter-utils';
+import { ListFilters } from '@/lib/list/filters';
 import { watchListQueryParams } from '@/lib/list/query-params';
 import { buildRentalRow, type RentalRow } from '@/lib/rentals/list-rows';
-import { createRentalTemplate } from '@/lib/rentals/sheet-template';
+import { collections } from '@/lib/pocketbase/client';
+import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
+import { buildRentalsListFilter } from '@/lib/rentals/list-filter';
 import { rentalsColumnConfig } from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/utils/formatting';
-import type DbService from '@/services/db';
-import type { RentalExpanded } from '@/types';
+import { createRentalTemplate } from '@/lib/utils/rental-template';
+import type ToastService from '@/services/toast';
+import type { Rental, RentalExpanded } from '@/types';
 import BadgeCheck from '~icons/lucide/badge-check';
 import Check from '~icons/lucide/check';
 import ChevronLeft from '~icons/lucide/chevron-left';
@@ -55,6 +61,7 @@ const HEADER_LABELS: Record<string, string> = {
 };
 
 const SEARCH_DEBOUNCE_MS = 500;
+const PER_PAGE = 50;
 
 function dateOrDash(value?: string) {
   return value ? formatDate(value) : '—';
@@ -80,9 +87,15 @@ const Openable: TOC<OpenableSignature> = <template>
 </template>;
 
 export class RentalsPage extends Component {
-  @service declare db: DbService;
   @service declare router: RouterService;
+  @service declare toast: ToastService;
 
+  @tracked rentals: RentalExpanded[] = [];
+  @tracked isLoading = true;
+  @tracked isLoadingMore = false;
+  @tracked error: string | null = null;
+  @tracked currentPage = 1;
+  @tracked hasMore = true;
   @tracked searchQuery = '';
   @tracked debouncedSearch = '';
   @tracked selectedRental: RentalExpanded | null = null;
@@ -99,20 +112,44 @@ export class RentalsPage extends Component {
   });
   sort = new ListSort(rentalsColumnConfig);
 
-  // The mock db answers at once
-  isLoading = false;
-
   private searchTimer?: ReturnType<typeof setTimeout>;
+  // bumped by every list request; responses of superseded requests are dropped
+  private requestId = 0;
 
   constructor(owner: Owner, args: object) {
     super(owner, args);
 
-    watchListQueryParams(this, this.router, 'rentals', {
-      onNew: this.newRentalFromQuery,
-      onOpen: (id) => {
-        const rental = this.db.find<RentalExpanded>('rentals', id);
-        if (rental) this.openRental(rental);
+    subscribeRealtime<Rental>(this, 'rental', {
+      onCreated: async (rental) => {
+        try {
+          const expandedRental = await this.fetchIfListed(rental.id);
+          if (!expandedRental || this.isGone) return;
+          if (this.rentals.some((r) => r.id === rental.id)) return;
+          this.rentals = [expandedRental, ...this.rentals];
+        } catch (err) {
+          console.error('Error fetching expanded rental:', err);
+        }
       },
+      onUpdated: async (rental) => {
+        try {
+          const expandedRental = await this.fetchIfListed(rental.id);
+          if (this.isGone) return;
+          this.rentals = expandedRental
+            ? this.rentals.map((r) => (r.id === rental.id ? expandedRental : r))
+            : this.rentals.filter((r) => r.id !== rental.id);
+        } catch (err) {
+          console.error('Error fetching expanded rental:', err);
+        }
+      },
+      onDeleted: (rental) => {
+        this.rentals = this.rentals.filter((r) => r.id !== rental.id);
+      },
+      onResubscribe: () => this.reloadFirstPage(),
+    });
+
+    watchListQueryParams(this, this.router, 'rentals', {
+      onNew: () => void this.newRentalFromQuery(),
+      onOpen: (id) => void this.openRentalById(id),
     });
   }
 
@@ -121,11 +158,111 @@ export class RentalsPage extends Component {
     clearTimeout(this.searchTimer);
   }
 
-  get rows(): RentalRow[] {
-    const listed = this.db.rentals.filter((rental) =>
-      this.filters.matches(rental, this.debouncedSearch),
+  get isGone() {
+    return isDestroying(this) || isDestroyed(this);
+  }
+
+  get listFilter() {
+    return buildRentalsListFilter(
+      this.filters.activeFilters,
+      this.debouncedSearch,
+      rentalsFilterConfig,
     );
-    return sortRecords(listed, this.sort.sortField).map(buildRentalRow);
+  }
+
+  // null when the rental does not match the current search and filters
+  async fetchIfListed(id: string) {
+    const result = await collections.rentals().getList<RentalExpanded>(1, 1, {
+      filter: buildRecordInListFilter(id, this.listFilter),
+      expand: 'customer,items',
+      skipTotal: true,
+    });
+    return result.items[0] ?? null;
+  }
+
+  fetchRentals = async (page: number) => {
+    const requestId = ++this.requestId;
+    const isStale = () => requestId !== this.requestId || this.isGone;
+
+    try {
+      if (page === 1) this.isLoading = true;
+      else this.isLoadingMore = true;
+
+      const result = await collections
+        .rentals()
+        .getList<RentalExpanded>(page, PER_PAGE, {
+          sort: this.sort.sortField,
+          expand: 'customer,items',
+          filter: this.listFilter,
+          skipTotal: true,
+        });
+      if (isStale()) return;
+
+      this.rentals =
+        page === 1 ? result.items : [...this.rentals, ...result.items];
+      this.hasMore = result.items.length === PER_PAGE;
+      this.currentPage = page + 1;
+      this.error = null;
+    } catch (err) {
+      if (isStale()) return;
+      console.error('Error fetching rentals:', err);
+      this.error = 'Fehler beim Laden der Leihvorgänge';
+    } finally {
+      if (!isStale()) {
+        this.isLoading = false;
+        this.isLoadingMore = false;
+      }
+    }
+  };
+
+  reloadFirstPage = () => {
+    this.rentals = [];
+    this.currentPage = 1;
+    this.hasMore = true;
+    return this.fetchRentals(1);
+  };
+
+  // runs on insert and whenever search, filters or sort change
+  reloadOn = modifier((_element: Element, inputs: unknown[]) => {
+    // reading the arguments makes the modifier depend on them
+    void [...inputs];
+    // deferred: the request must not make the modifier depend on what it reads
+    void Promise.resolve().then(this.reloadFirstPage);
+  });
+
+  // re-created when the paging state changes, so a trigger that is still
+  // in view after a page arrived loads the next one
+  loadMoreWhenVisible = modifier(
+    (
+      element: Element,
+      [page, hasMore, isLoading, isLoadingMore]: [
+        number,
+        boolean,
+        boolean,
+        boolean,
+      ],
+    ) => {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (
+            entries[0]?.isIntersecting &&
+            hasMore &&
+            !isLoading &&
+            !isLoadingMore
+          ) {
+            void this.fetchRentals(page);
+          }
+        },
+        { threshold: 0.1 },
+      );
+      observer.observe(element);
+      return () => observer.disconnect();
+    },
+  );
+
+  @cached
+  get rows(): RentalRow[] {
+    return this.rentals.map(buildRentalRow);
   }
 
   get headerCells() {
@@ -151,6 +288,10 @@ export class RentalsPage extends Component {
     return cn('px-4 py-2 text-left', this.columns.dividerClass);
   }
 
+  get allLoaded() {
+    return !this.hasMore && this.rentals.length > 0;
+  }
+
   cellClass = (classes: string) => cn(classes, this.columns.dividerClass);
 
   setSearchQuery = (value: string) => {
@@ -173,8 +314,19 @@ export class RentalsPage extends Component {
     this.isSheetOpen = true;
   };
 
+  async openRentalById(id: string) {
+    try {
+      const rental = await collections
+        .rentals()
+        .getOne<RentalExpanded>(id, { expand: 'customer,items' });
+      if (!this.isGone) this.openRental(rental);
+    } catch (err) {
+      console.error('Failed to load rental:', err);
+    }
+  }
+
   // ?action=new, with optional pre-fill parameters of a reservation conversion
-  newRentalFromQuery = () => {
+  async newRentalFromQuery() {
     const params = (this.router.currentRoute?.queryParams ?? {}) as Record<
       string,
       string | undefined
@@ -186,14 +338,25 @@ export class RentalsPage extends Component {
       return;
     }
 
-    this.selectedRental = createRentalTemplate(this.db, {
+    const fromReservationId = params['from_reservation'] || undefined;
+    const template = await createRentalTemplate({
       customerIid: customerIid ? parseInt(customerIid, 10) : undefined,
       itemIids: itemIds?.split(',').map((id) => parseInt(id, 10)),
+      reservationId: fromReservationId,
       pickup: params['pickup'] || undefined,
     });
-    this.sourceReservationId = params['from_reservation'] || undefined;
+    if (this.isGone) return;
+
+    if (template) {
+      this.selectedRental = template;
+      this.sourceReservationId = fromReservationId;
+    } else {
+      this.selectedRental = null;
+      this.sourceReservationId = undefined;
+      this.toast.warning('Daten konnten nicht vorausgefüllt werden');
+    }
     this.isSheetOpen = true;
-  };
+  }
 
   // A closed sheet forgets the reservation being converted, so a later,
   // unrelated rental can't mark it done
@@ -203,11 +366,19 @@ export class RentalsPage extends Component {
   };
 
   handleRentalSave = () => {
+    void this.reloadFirstPage();
     this.sourceReservationId = undefined;
   };
 
   <template>
-    <div class="h-full flex flex-col">
+    <div
+      class="h-full flex flex-col"
+      {{this.reloadOn
+        this.debouncedSearch
+        this.filters.activeFilters
+        this.sort.sortField
+      }}
+    >
       <div class="border-b-2 border-primary bg-background p-4">
         <div class="flex gap-2">
           <Button @size="sm" @class="h-10" {{on "click" this.newRental}}>
@@ -262,6 +433,13 @@ export class RentalsPage extends Component {
               class="h-8 w-8 animate-spin border-4 border-primary border-t-transparent"
             ></div>
             <span class="sr-only">Lädt…</span>
+          </div>
+        {{else if this.error}}
+          <div class="text-center py-8">
+            <p class="text-destructive font-medium">Fehler: {{this.error}}</p>
+            <p class="text-sm text-muted-foreground mt-2">
+              Bitte überprüfen Sie Ihre PocketBase-Verbindung
+            </p>
           </div>
         {{else if this.rows.length}}
           <table class="w-full">
@@ -502,15 +680,37 @@ export class RentalsPage extends Component {
             </tbody>
           </table>
 
-          <div class="h-4"></div>
+          <div
+            class="h-4"
+            {{this.loadMoreWhenVisible
+              this.currentPage
+              this.hasMore
+              this.isLoading
+              this.isLoadingMore
+            }}
+          ></div>
 
-          <div role="status"></div>
-
-          <div class="text-center py-4">
-            <p class="text-sm text-muted-foreground">
-              Alle Leihvorgänge geladen
-            </p>
+          <div role="status">
+            {{#if this.isLoadingMore}}
+              <div class="flex items-center justify-center py-4">
+                <div
+                  aria-hidden="true"
+                  class="h-6 w-6 animate-spin border-4 border-primary border-t-transparent"
+                ></div>
+                <span class="ml-2 text-sm text-muted-foreground">
+                  Lädt mehr...
+                </span>
+              </div>
+            {{/if}}
           </div>
+
+          {{#if this.allLoaded}}
+            <div class="text-center py-4">
+              <p class="text-sm text-muted-foreground">
+                Alle Leihvorgänge geladen
+              </p>
+            </div>
+          {{/if}}
         {{else}}
           <EmptyState
             @entity="rentals"

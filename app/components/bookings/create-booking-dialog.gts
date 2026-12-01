@@ -5,6 +5,7 @@
 
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
@@ -34,19 +35,15 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  BookingConflictError,
-  createBookings,
-} from '@/lib/bookings/create-bookings';
+import { BookingConflictError, createBookings } from '@/lib/api/bookings';
 import {
   COMMAND_GROUP_CLASS,
-  searchCustomers,
+  CustomerSearch,
   selectFirstItem,
 } from '@/lib/bookings/customer-search';
 import { BookingStatus } from '@/types';
 
 import type { TOC } from '@ember/component/template-only';
-import type DbService from '@/services/db';
 import type ToastService from '@/services/toast';
 import type { Customer, Item } from '@/types';
 
@@ -73,7 +70,6 @@ const paddedIid = (record: { iid: number }) =>
 
 // Rendered only while the dialog is open, so its state starts empty on each open
 class CreateBookingForm extends Component<FormSignature> {
-  @service declare db: DbService;
   @service declare toast: ToastService;
 
   @tracked selectedItemId = '';
@@ -82,8 +78,7 @@ class CreateBookingForm extends Component<FormSignature> {
   @tracked notes = '';
   @tracked quantity = 1;
 
-  @tracked search = '';
-  isSearching = false;
+  customers = new CustomerSearch(this);
   @tracked customerId = '';
   @tracked customerName = '';
   @tracked customerPhone = '';
@@ -101,10 +96,16 @@ class CreateBookingForm extends Component<FormSignature> {
     return !!this.selectedItem && this.selectedItem.copies > 1;
   }
 
+  get search() {
+    return this.customers.term;
+  }
+
   get results() {
-    return this.search.length < 2
-      ? []
-      : searchCustomers(this.db.customers, this.search);
+    return this.customers.results;
+  }
+
+  get isSearching() {
+    return this.customers.isSearching;
   }
 
   get notFound() {
@@ -141,7 +142,7 @@ class CreateBookingForm extends Component<FormSignature> {
   };
 
   setSearch = (e: Event) => {
-    this.search = (e.target as HTMLInputElement).value;
+    this.customers.setTerm((e.target as HTMLInputElement).value);
   };
 
   setManualName = (e: Event) => {
@@ -167,7 +168,7 @@ class CreateBookingForm extends Component<FormSignature> {
     this.customerPhone = customer.phone || '';
     this.customerEmail = customer.email || '';
     this.manualName = '';
-    this.search = '';
+    this.customers.setTerm('');
     this.clearError('customer_name');
   };
 
@@ -209,7 +210,7 @@ class CreateBookingForm extends Component<FormSignature> {
     return errors;
   }
 
-  handleSubmit = (e: Event) => {
+  handleSubmit = async (e: Event) => {
     e.preventDefault();
 
     const errors = this.validate();
@@ -222,8 +223,7 @@ class CreateBookingForm extends Component<FormSignature> {
     try {
       const count = this.isMultiCopy ? this.quantity : 1;
 
-      createBookings(
-        this.db,
+      await createBookings(
         {
           item: this.selectedItemId,
           customer: this.customerId || '',
@@ -238,6 +238,7 @@ class CreateBookingForm extends Component<FormSignature> {
         count,
         this.selectedItem?.copies,
       );
+      if (isDestroying(this) || isDestroyed(this)) return;
 
       this.toast.success(
         count > 1 ? `${count} Buchungen erstellt` : 'Buchung erstellt',
@@ -253,7 +254,7 @@ class CreateBookingForm extends Component<FormSignature> {
         'Fehler beim Erstellen der Buchung';
       this.toast.error(message);
     } finally {
-      this.isCreating = false;
+      if (!isDestroying(this) && !isDestroyed(this)) this.isCreating = false;
     }
   };
 

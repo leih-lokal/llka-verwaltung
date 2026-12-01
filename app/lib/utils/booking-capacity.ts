@@ -31,7 +31,7 @@ export function occupiesItem(booking: Pick<Booking, 'status'>): boolean {
 export function peakBookedCopies(
   bookings: BookingRange[],
   start: string,
-  end: string
+  end: string,
 ): number {
   const from = toBusinessDay(start);
   const to = toBusinessDay(end);
@@ -39,13 +39,19 @@ export function peakBookedCopies(
 
   const ranges = bookings
     .filter(occupiesItem)
-    .map((b) => ({ start: toBusinessDay(b.start_date), end: toBusinessDay(b.end_date) }))
+    .map((b) => ({
+      start: toBusinessDay(b.start_date),
+      end: toBusinessDay(b.end_date),
+    }))
     .filter((r) => r.start && r.end && r.start <= to && r.end >= from);
 
   // The count only goes up on a day some booking starts, so the peak is on
   // `from` or on one of the start days inside the range. YYYY-MM-DD strings
   // compare chronologically.
-  const checkpoints = [from, ...ranges.map((r) => r.start).filter((d) => d > from)];
+  const checkpoints = [
+    from,
+    ...ranges.map((r) => r.start).filter((d) => d > from),
+  ];
   let peak = 0;
   for (const day of checkpoints) {
     const count = ranges.filter((r) => r.start <= day && r.end >= day).length;
@@ -73,7 +79,7 @@ export function getBookingCapacity(
   copies: number | undefined,
   existing: BookingRange[],
   start: string,
-  end: string
+  end: string,
 ): BookingCapacity {
   const total = Math.max(1, copies || 1);
   const booked = peakBookedCopies(existing, start, end);
@@ -86,7 +92,7 @@ export function getBookingCapacity(
  */
 export function bookingCapacityError(
   capacity: BookingCapacity,
-  requested: number
+  requested: number,
 ): string | null {
   if (requested <= capacity.available) return null;
   if (capacity.copies === 1) {

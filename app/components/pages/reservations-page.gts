@@ -4,12 +4,14 @@
 
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import type Owner from '@ember/owner';
 import type RouterService from '@ember/routing/router-service';
 import { service } from '@ember/service';
 import type { TOC } from '@ember/component/template-only';
+import { modifier } from 'ember-modifier';
 import { eq } from 'ember-truth-helpers';
 import { RentalDetailSheet } from '@/components/detail-sheets/rental-detail-sheet';
 import { ReservationDetailSheet } from '@/components/detail-sheets/reservation-detail-sheet';
@@ -22,16 +24,27 @@ import { SortableHeader, ariaSort } from '@/components/table/sortable-header';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FormattedId } from '@/components/ui/formatted-id';
-import { rentalTemplateFromReservation } from '@/lib/dashboard/rental-template';
 import { reservationsFilterConfig } from '@/lib/filters/filter-configs';
+import {
+  buildRecordInListFilter,
+  type ActiveFilter,
+} from '@/lib/filters/filter-utils';
 import { ColumnVisibility, ListSort } from '@/lib/list/column-visibility';
-import { ListFilters, sortRecords } from '@/lib/list/filters';
+import { ListFilters } from '@/lib/list/filters';
 import { watchListQueryParams } from '@/lib/list/query-params';
+import { collections } from '@/lib/pocketbase/client';
+import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
+import { buildListFilter } from '@/lib/reservations/list-filter';
 import { reservationsColumnConfig } from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
 import { formatDateTime } from '@/lib/utils/formatting';
-import type DbService from '@/services/db';
-import type { RentalExpanded, ReservationExpanded } from '@/types';
+import { buildRentalTemplate } from '@/lib/utils/rental-template';
+import type {
+  Customer,
+  RentalExpanded,
+  Reservation,
+  ReservationExpanded,
+} from '@/types';
 import ArrowsUpFromLine from '~icons/lucide/arrows-up-from-line';
 import Check from '~icons/lucide/check';
 import CheckCircle2Icon from '~icons/lucide/circle-check';
@@ -54,6 +67,7 @@ const HEADER_LABELS: Record<string, string> = {
 };
 
 const SEARCH_DEBOUNCE_MS = 500;
+const PER_PAGE = 50;
 
 function paddedCustomerIid(reservation: ReservationExpanded) {
   return String(reservation.customer_iid).padStart(4, '0');
@@ -97,9 +111,14 @@ const Openable: TOC<{
 </template>;
 
 export class ReservationsPage extends Component {
-  @service declare db: DbService;
   @service declare router: RouterService;
 
+  @tracked reservations: ReservationExpanded[] = [];
+  @tracked isLoading = true;
+  @tracked isLoadingMore = false;
+  @tracked error: string | null = null;
+  @tracked currentPage = 1;
+  @tracked hasMore = true;
   @tracked searchQuery = '';
   @tracked debouncedSearch = '';
   @tracked selectedReservation: ReservationExpanded | null = null;
@@ -120,9 +139,8 @@ export class ReservationsPage extends Component {
   });
   sort = new ListSort(reservationsColumnConfig);
 
-  // The mock db answers at once
-  isLoading = false;
-
+  // Bumped by every list request so responses of superseded ones are dropped
+  private requestId = 0;
   private searchTimer?: ReturnType<typeof setTimeout>;
 
   constructor(owner: Owner, args: object) {
@@ -130,14 +148,44 @@ export class ReservationsPage extends Component {
 
     watchListQueryParams(this, this.router, 'reservations', {
       onNew: this.newReservation,
-      onOpen: (id) => {
-        const reservation = this.db.find<ReservationExpanded>(
-          'reservations',
-          id,
-        );
-        if (reservation) this.openReservation(reservation);
-      },
+      onOpen: (id) => void this.openReservationById(id),
     });
+
+    subscribeRealtime<Reservation>(this, 'reservation', {
+      onCreated: async (reservation) => {
+        try {
+          const expanded = await this.fetchIfListed(reservation.id);
+          if (!expanded || this.isGone) return;
+          if (this.reservations.some((r) => r.id === reservation.id)) return;
+          this.reservations = [expanded, ...this.reservations];
+        } catch (err) {
+          console.error('Error fetching expanded reservation:', err);
+        }
+      },
+      onUpdated: async (reservation) => {
+        try {
+          const expanded = await this.fetchIfListed(reservation.id);
+          if (this.isGone) return;
+          // Drop it if it no longer matches the filters
+          this.reservations = expanded
+            ? this.reservations.map((r) =>
+                r.id === reservation.id ? expanded : r,
+              )
+            : this.reservations.filter((r) => r.id !== reservation.id);
+        } catch (err) {
+          console.error('Error fetching expanded reservation:', err);
+        }
+      },
+      onDeleted: (reservation) => {
+        this.reservations = this.reservations.filter(
+          (r) => r.id !== reservation.id,
+        );
+      },
+      // Changes missed while paused or disconnected
+      onResubscribe: () => this.reloadFirstPage(),
+    });
+
+    this.reloadFirstPage();
   }
 
   willDestroy() {
@@ -145,14 +193,134 @@ export class ReservationsPage extends Component {
     clearTimeout(this.searchTimer);
   }
 
-  get reservations(): ReservationExpanded[] {
-    return sortRecords(
-      (this.db.reservations as ReservationExpanded[]).filter((reservation) =>
-        this.filters.matches(reservation, this.debouncedSearch),
-      ),
-      this.sort.sortField,
+  get isGone() {
+    return isDestroying(this) || isDestroyed(this);
+  }
+
+  buildFilter() {
+    return buildListFilter(
+      this.filters.activeFilters,
+      this.debouncedSearch,
+      reservationsFilterConfig,
     );
   }
+
+  // The reservation (expanded) if it matches the current search and filters
+  async fetchIfListed(id: string) {
+    const result = await collections
+      .reservations()
+      .getList<ReservationExpanded>(1, 1, {
+        filter: buildRecordInListFilter(id, this.buildFilter()),
+        expand: 'items',
+        skipTotal: true,
+      });
+    return result.items[0] ?? null;
+  }
+
+  async openReservationById(id: string) {
+    try {
+      const reservation = await collections
+        .reservations()
+        .getOne<ReservationExpanded>(id, { expand: 'customer,items' });
+      if (this.isGone) return;
+      this.openReservation(reservation);
+    } catch (err) {
+      console.error('Failed to load reservation:', err);
+    }
+  }
+
+  fetchReservations = async (page: number) => {
+    const requestId = ++this.requestId;
+    const isStale = () => requestId !== this.requestId || this.isGone;
+
+    try {
+      const isInitialLoad = page === 1;
+      if (isInitialLoad) {
+        this.isLoading = true;
+      } else {
+        this.isLoadingMore = true;
+      }
+
+      const result = await collections
+        .reservations()
+        .getList<ReservationExpanded>(page, PER_PAGE, {
+          sort: this.sort.sortField,
+          expand: 'items',
+          filter: this.buildFilter(),
+          skipTotal: true,
+        });
+      if (isStale()) return;
+
+      this.reservations = isInitialLoad
+        ? result.items
+        : [...this.reservations, ...result.items];
+      this.hasMore = result.items.length === PER_PAGE;
+      this.currentPage = page + 1;
+      this.error = null;
+    } catch (err) {
+      if (isStale()) return;
+      console.error('Error fetching reservations:', err);
+      this.error =
+        err instanceof Error
+          ? err.message
+          : 'Fehler beim Laden der Reservierungen';
+    } finally {
+      if (!isStale()) {
+        this.isLoading = false;
+        this.isLoadingMore = false;
+      }
+    }
+  };
+
+  // Start over at page 1. Also how the realtime subscription catches up.
+  reloadFirstPage = () => {
+    this.reservations = [];
+    this.currentPage = 1;
+    this.hasMore = true;
+    void this.fetchReservations(1);
+  };
+
+  // The arguments are only read so that the observer is rebuilt after each
+  // page: a sentinel still in view then reports again and loads the next one.
+  observeEnd = modifier((element: HTMLElement, state: unknown[]) => {
+    void state;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (
+          entries[0]?.isIntersecting &&
+          this.hasMore &&
+          !this.isLoading &&
+          !this.isLoadingMore
+        ) {
+          void this.fetchReservations(this.currentPage);
+        }
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  });
+
+  addFilter = (filter: Omit<ActiveFilter, 'id'>) => {
+    this.filters.addFilter(filter);
+    this.reloadFirstPage();
+  };
+
+  removeFilter = (filterId: string) => {
+    this.filters.removeFilter(filterId);
+    this.reloadFirstPage();
+  };
+
+  clearAllFilters = () => {
+    this.filters.clearAllFilters();
+    this.reloadFirstPage();
+  };
+
+  toggleSort = (columnId: string) => {
+    const before = this.sort.sortField;
+    this.sort.toggle(columnId);
+    if (this.sort.sortField !== before) this.reloadFirstPage();
+  };
 
   get headerCells() {
     return this.columns.orderedVisibleColumns.map((id) => {
@@ -183,7 +351,9 @@ export class ReservationsPage extends Component {
     this.searchQuery = value;
     clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => {
+      if (this.debouncedSearch === value) return;
       this.debouncedSearch = value;
+      this.reloadFirstPage();
     }, SEARCH_DEBOUNCE_MS);
   };
 
@@ -201,12 +371,32 @@ export class ReservationsPage extends Component {
     this.isSheetOpen = open;
   };
 
-  convertToRental = (reservation: ReservationExpanded) => {
+  handleReservationSave = () => {
+    this.reloadFirstPage();
+  };
+
+  convertToRental = async (reservation: ReservationExpanded) => {
     this.isSheetOpen = false;
-    this.rentalFromReservation = {
-      ...rentalTemplateFromReservation(this.db, reservation),
-      remark: reservation.comments || '',
-    };
+
+    let customer: Customer | undefined;
+    if (reservation.customer_iid) {
+      try {
+        customer = await collections
+          .customers()
+          .getFirstListItem<Customer>(`iid=${reservation.customer_iid}`);
+      } catch (err) {
+        console.error('Error fetching customer:', err);
+      }
+      if (this.isGone) return;
+    }
+
+    // The loan period starts at the pickup day if that is still in the future
+    this.rentalFromReservation = buildRentalTemplate({
+      customer,
+      items: reservation.expand?.items || [],
+      pickup: reservation.pickup,
+      remark: reservation.comments,
+    });
     this.convertSourceReservationId = reservation.id;
     this.isRentalSheetOpen = true;
   };
@@ -221,6 +411,7 @@ export class ReservationsPage extends Component {
     this.isRentalSheetOpen = false;
     this.rentalFromReservation = null;
     this.convertSourceReservationId = undefined;
+    this.reloadFirstPage();
   };
 
   <template>
@@ -238,9 +429,9 @@ export class ReservationsPage extends Component {
             @dateFilters={{reservationsFilterConfig.dateFilters}}
             @categoryFilters={{reservationsFilterConfig.categoryFilters}}
             @activeFilters={{this.filters.activeFilters}}
-            @onAddFilter={{this.filters.addFilter}}
-            @onRemoveFilter={{this.filters.removeFilter}}
-            @onClearAll={{this.filters.clearAllFilters}}
+            @onAddFilter={{this.addFilter}}
+            @onRemoveFilter={{this.removeFilter}}
+            @onClearAll={{this.clearAllFilters}}
           >
             <div class="flex-1">
               <SearchBar
@@ -249,7 +440,7 @@ export class ReservationsPage extends Component {
                 @placeholder="Reservierungen suchen..."
                 @disabled={{this.isLoading}}
                 @filters={{this.filters.activeFilters}}
-                @onRemoveFilter={{this.filters.removeFilter}}
+                @onRemoveFilter={{this.removeFilter}}
                 @onFilterClick={{this.filters.toggleFilterPopover}}
                 @filterCount={{this.filters.filterCount}}
               />
@@ -279,6 +470,13 @@ export class ReservationsPage extends Component {
             ></div>
             <span class="sr-only">Lädt…</span>
           </div>
+        {{else if this.error}}
+          <div class="text-center py-8">
+            <p class="text-destructive font-medium">Fehler: {{this.error}}</p>
+            <p class="text-sm text-muted-foreground mt-2">
+              Bitte überprüfen Sie Ihre PocketBase-Verbindung
+            </p>
+          </div>
         {{else if this.reservations.length}}
           <table class="w-full">
             <thead>
@@ -293,7 +491,7 @@ export class ReservationsPage extends Component {
                         type="button"
                         class="flex items-center gap-1 hover:text-primary transition-colors"
                         title="Status"
-                        {{on "click" (fn this.sort.toggle cell.id)}}
+                        {{on "click" (fn this.toggleSort cell.id)}}
                       >
                         <CheckCircle2Icon class="size-4" />
                       </button>
@@ -306,7 +504,7 @@ export class ReservationsPage extends Component {
                       <SortableHeader
                         @ariaLabel="Neunutzer"
                         @sortDirection={{cell.direction}}
-                        @onSort={{fn this.sort.toggle cell.id}}
+                        @onSort={{fn this.toggleSort cell.id}}
                       >
                         <UserPlus class="size-4" />
                       </SortableHeader>
@@ -327,7 +525,7 @@ export class ReservationsPage extends Component {
                       <SortableHeader
                         @label={{cell.label}}
                         @sortDirection={{cell.direction}}
-                        @onSort={{fn this.sort.toggle cell.id}}
+                        @onSort={{fn this.toggleSort cell.id}}
                       />
                     </th>
                   {{/if}}
@@ -528,15 +726,32 @@ export class ReservationsPage extends Component {
             </tbody>
           </table>
 
-          <div class="h-4"></div>
+          <div
+            class="h-4"
+            {{this.observeEnd this.currentPage this.hasMore this.isLoadingMore}}
+          ></div>
 
-          <div role="status"></div>
-
-          <div class="text-center py-4">
-            <p class="text-sm text-muted-foreground">
-              Alle Reservierungen geladen
-            </p>
+          <div role="status">
+            {{#if this.isLoadingMore}}
+              <div class="flex items-center justify-center py-4">
+                <div
+                  aria-hidden="true"
+                  class="h-6 w-6 animate-spin border-4 border-primary border-t-transparent"
+                ></div>
+                <span class="ml-2 text-sm text-muted-foreground">
+                  Lädt mehr...
+                </span>
+              </div>
+            {{/if}}
           </div>
+
+          {{#unless this.hasMore}}
+            <div class="text-center py-4">
+              <p class="text-sm text-muted-foreground">
+                Alle Reservierungen geladen
+              </p>
+            </div>
+          {{/unless}}
         {{else}}
           <EmptyState
             @entity="reservations"
@@ -549,6 +764,7 @@ export class ReservationsPage extends Component {
         @reservation={{this.selectedReservation}}
         @open={{this.isSheetOpen}}
         @onOpenChange={{this.setSheetOpen}}
+        @onSave={{this.handleReservationSave}}
         @onConvertToRental={{this.convertToRental}}
       />
 

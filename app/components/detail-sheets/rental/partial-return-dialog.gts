@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { concat } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { Button } from '@/components/ui/button';
@@ -157,7 +158,10 @@ interface PartialReturnDialogSignature {
     returnedItems?: ReturnedItemsData;
     isLoading?: boolean;
     /** Returns true when the return was stored */
-    onConfirm: (itemsToReturn: ReturnedItemsData, deposit: number) => boolean;
+    onConfirm: (
+      itemsToReturn: ReturnedItemsData,
+      deposit: number,
+    ) => Promise<boolean>;
   };
 }
 
@@ -196,8 +200,9 @@ class PartialReturnDialog extends Component<PartialReturnDialogSignature> {
     this.reset();
   };
 
-  confirm = () => {
-    if (this.args.onConfirm(this.itemsToReturn, this.deposit)) this.reset();
+  confirm = async () => {
+    const stored = await this.args.onConfirm(this.itemsToReturn, this.deposit);
+    if (stored && !isDestroying(this) && !isDestroyed(this)) this.reset();
   };
 
   <template>

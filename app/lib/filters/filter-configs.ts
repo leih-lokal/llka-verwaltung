@@ -178,7 +178,13 @@ export const itemsFilterConfig: EntityFilterConfig = {
 // ============================================================================
 
 export const rentalsFilterConfig: EntityFilterConfig = {
-  searchFields: ['customer.firstname', 'customer.lastname', 'customer.iid', 'items.iid', 'items.name'],
+  searchFields: [
+    'customer.firstname',
+    'customer.lastname',
+    'customer.iid',
+    'items.iid',
+    'items.name',
+  ],
 
   multiValueFields: ['items.iid', 'items.name'],
 
@@ -192,7 +198,9 @@ export const rentalsFilterConfig: EntityFilterConfig = {
       // with requested_copies per item, which has no reliable PocketBase filter
       // equivalent, so it isn't offered as a filter.
       options: Object.entries(RENTAL_STATUS_LABELS)
-        .filter(([value]) => value !== (RentalStatus.PartiallyReturned as string))
+        .filter(
+          ([value]) => value !== (RentalStatus.PartiallyReturned as string),
+        )
         .map(([value, label]) => ({
           value,
           label,
@@ -259,7 +267,13 @@ export const rentalsFilterConfig: EntityFilterConfig = {
 // ============================================================================
 
 export const reservationsFilterConfig: EntityFilterConfig = {
-  searchFields: ['customer_name', 'customer_iid', 'otp', 'items.iid', 'items.name'],
+  searchFields: [
+    'customer_name',
+    'customer_iid',
+    'otp',
+    'items.iid',
+    'items.name',
+  ],
 
   multiValueFields: ['items.iid', 'items.name'],
 

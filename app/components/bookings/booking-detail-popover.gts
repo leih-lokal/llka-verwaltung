@@ -2,6 +2,7 @@
  * Popover showing booking details with delete and convert-to-rental actions
  */
 
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
@@ -23,11 +24,12 @@ import {
   BOOKING_STATUS_LABELS,
   BOOKING_STATUS_TEXT_COLORS,
 } from '@/lib/constants/statuses';
+import { buildBookingSiblingFilter } from '@/lib/filters/filter-utils';
+import { collections } from '@/lib/pocketbase/client';
 import { BookingStatus } from '@/types';
 
-import type DbService from '@/services/db';
 import type ToastService from '@/services/toast';
-import type { BookingExpanded } from '@/types';
+import type { Booking, BookingExpanded } from '@/types';
 
 import ArrowRightIcon from '~icons/lucide/arrow-right';
 import EyeIcon from '~icons/lucide/eye';
@@ -54,7 +56,6 @@ function formatDate(dateStr: string): string {
 const focusOnInsert = modifier((element: HTMLElement) => element.focus());
 
 class BookingDetailPopover extends Component<BookingDetailPopoverSignature> {
-  @service declare db: DbService;
   @service declare toast: ToastService;
 
   @tracked isDeleting = false;
@@ -107,26 +108,32 @@ class BookingDetailPopover extends Component<BookingDetailPopoverSignature> {
     return `${formatDate(start_date)} — ${formatDate(end_date)}`;
   }
 
-  handleDelete = () => {
+  handleDelete = async () => {
     const booking = this.args.booking!;
+    const gone = () => isDestroying(this) || isDestroyed(this);
     this.isDeleting = true;
-    // All sibling records (same item + customer + dates = one logical group)
-    const siblings = this.db.bookings.filter(
-      (b) =>
-        b.item === booking.item &&
-        b.customer_name === booking.customer_name &&
-        b.start_date === booking.start_date &&
-        b.end_date === booking.end_date,
-    );
-    for (const sibling of siblings) this.db.remove('bookings', sibling.id);
-    this.toast.success(
-      siblings.length > 1
-        ? `${siblings.length} Buchungen gelöscht`
-        : 'Buchung gelöscht',
-    );
-    this.args.onChanged?.();
-    this.args.onOpenChange(false);
-    this.isDeleting = false;
+    try {
+      // All sibling records (same item + customer + dates = one logical group)
+      const siblings = await collections.bookings().getFullList<Booking>({
+        filter: buildBookingSiblingFilter(booking),
+      });
+      await Promise.all(
+        siblings.map((s) => collections.bookings().delete(s.id)),
+      );
+      if (gone()) return;
+      this.toast.success(
+        siblings.length > 1
+          ? `${siblings.length} Buchungen gelöscht`
+          : 'Buchung gelöscht',
+      );
+      this.args.onChanged?.();
+      this.args.onOpenChange(false);
+    } catch (err) {
+      console.error('Error deleting booking:', err);
+      if (!gone()) this.toast.error('Fehler beim Löschen');
+    } finally {
+      if (!gone()) this.isDeleting = false;
+    }
   };
 
   handleConvert = () => {

@@ -6,6 +6,7 @@ import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { guidFor } from '@ember/object/internals';
 import { service } from '@ember/service';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { eq, gt } from 'ember-truth-helpers';
@@ -23,11 +24,9 @@ import {
   scrollIntoViewWhen,
   trapFocus,
 } from '@/lib/keyboard-shortcuts/dom-modifiers';
+import { collections, pb } from '@/lib/pocketbase/client';
 import { cn } from '@/lib/utils';
 
-import { ItemStatus } from '@/types';
-
-import type DbService from '@/services/db';
 import type UiService from '@/services/ui';
 import type { Customer, Item, RentalExpanded, Reservation } from '@/types';
 import type { ComponentLike } from '@glint/template';
@@ -77,27 +76,37 @@ interface ResultGroup {
 const OPTION_CLASS =
   'flex items-center gap-3 px-3 py-2 rounded-md cursor-pointer transition-colors';
 
-const contains = (value: string | undefined, term: string) =>
-  (value ?? '').toLowerCase().includes(term.toLowerCase());
-
-const newestFirst = (a: { created: string }, b: { created: string }) =>
-  b.created.localeCompare(a.created);
-
 const padIid = (iid: number | undefined) => String(iid).padStart(4, '0');
 
 const localeDate = (value: string) =>
   new Date(value).toLocaleDateString('de-DE');
 
+interface SearchResults {
+  customers: Customer[];
+  items: Item[];
+  reservations: Reservation[];
+  rentals: RentalExpanded[];
+}
+
+const NO_RESULTS: SearchResults = {
+  customers: [],
+  items: [],
+  reservations: [],
+  rentals: [],
+};
+
 class CommandMenuBody extends Component<{
   Args: { onClose: () => void };
 }> {
-  @service declare db: DbService;
   @service declare router: RouterService;
 
   @tracked query = '';
+  @tracked results = NO_RESULTS;
+  @tracked isSearching = false;
   @tracked selectedIndex = 0;
-  // the mock db answers synchronously, so the spinner never shows
-  isSearching = false;
+
+  searchTimer?: ReturnType<typeof setTimeout>;
+  requestId = 0;
 
   listboxId = `${guidFor(this)}-listbox`;
 
@@ -105,56 +114,96 @@ class CommandMenuBody extends Component<{
 
   groupHeadingId = (key: string) => `${this.listboxId}-${key}`;
 
-  /** In-memory version of the four PocketBase searches of the React menu. */
+  willDestroy() {
+    super.willDestroy();
+    clearTimeout(this.searchTimer);
+  }
+
+  search = async (searchTerm: string, requestId: number) => {
+    this.isSearching = true;
+
+    const isNumeric = /^\d+$/.test(searchTerm);
+    const numericIID = isNumeric ? parseInt(searchTerm, 10) : null;
+
+    const customerFilter = isNumeric
+      ? pb.filter('firstname ~ {:q} || lastname ~ {:q} || iid = {:iid}', {
+          q: searchTerm,
+          iid: numericIID,
+        })
+      : pb.filter('firstname ~ {:q} || lastname ~ {:q}', { q: searchTerm });
+
+    const itemFilter = isNumeric
+      ? pb.filter(
+          '(name ~ {:q} || brand ~ {:q} || iid = {:iid}) && status != "deleted"',
+          { q: searchTerm, iid: numericIID },
+        )
+      : pb.filter('(name ~ {:q} || brand ~ {:q}) && status != "deleted"', {
+          q: searchTerm,
+        });
+
+    const reservationFilter = isNumeric
+      ? pb.filter('customer_name ~ {:q} || customer_iid = {:iid}', {
+          q: searchTerm,
+          iid: numericIID,
+        })
+      : pb.filter('customer_name ~ {:q}', { q: searchTerm });
+
+    const rentalFilter = pb.filter(
+      'customer.firstname ~ {:q} || customer.lastname ~ {:q}',
+      { q: searchTerm },
+    );
+
+    const logged = (error: unknown) => {
+      console.error('Search error:', error);
+      return [];
+    };
+
+    const [customers, items, reservations, rentals] = await Promise.all([
+      collections
+        .customers()
+        .getList<Customer>(1, 5, { filter: customerFilter, sort: '-created' })
+        .then((res) => res.items)
+        .catch(logged),
+      collections
+        .items()
+        .getList<Item>(1, 5, { filter: itemFilter, sort: '-created' })
+        .then((res) => res.items)
+        .catch(logged),
+      collections
+        .reservations()
+        .getList<Reservation>(1, 5, {
+          filter: reservationFilter,
+          sort: '-created',
+          expand: 'items',
+        })
+        .then((res) => res.items)
+        .catch(logged),
+      collections
+        .rentals()
+        .getList<RentalExpanded>(1, 5, {
+          filter: rentalFilter,
+          sort: '-created',
+          expand: 'customer,items',
+        })
+        .then((res) => res.items)
+        .catch(logged),
+    ]);
+    if (
+      isDestroying(this) ||
+      isDestroyed(this) ||
+      requestId !== this.requestId
+    ) {
+      return;
+    }
+
+    this.results = { customers, items, reservations, rentals };
+    this.selectedIndex = 0;
+    this.isSearching = false;
+  };
+
   get groups(): ResultGroup[] {
-    const query = this.query;
-    if (query.length < 2) return [];
-
-    const iid = /^\d+$/.test(query) ? parseInt(query, 10) : null;
-    const customerOf = (rental: RentalExpanded) =>
-      rental.expand?.customer ??
-      this.db.find<Customer>('customers', rental.customer);
-
-    const customers = this.db.customers
-      .filter(
-        (customer: Customer) =>
-          contains(customer.firstname, query) ||
-          contains(customer.lastname, query) ||
-          customer.iid === iid,
-      )
-      .sort(newestFirst)
-      .slice(0, 5);
-
-    const items = this.db.items
-      .filter(
-        (item: Item) =>
-          item.status !== ItemStatus.Deleted &&
-          (contains(item.name, query) ||
-            contains(item.brand, query) ||
-            item.iid === iid),
-      )
-      .sort(newestFirst)
-      .slice(0, 5);
-
-    const reservations = this.db.reservations
-      .filter(
-        (reservation: Reservation) =>
-          contains(reservation.customer_name, query) ||
-          (iid !== null && reservation.customer_iid === iid),
-      )
-      .sort(newestFirst)
-      .slice(0, 5);
-
-    const rentals = this.db.rentals
-      .filter((rental) => {
-        const customer = customerOf(rental);
-        return (
-          contains(customer?.firstname, query) ||
-          contains(customer?.lastname, query)
-        );
-      })
-      .sort(newestFirst)
-      .slice(0, 5);
+    if (!this.query) return [];
+    const { customers, items, reservations, rentals } = this.results;
 
     let index = 0;
     const groups: ResultGroup[] = [
@@ -210,7 +259,7 @@ class CommandMenuBody extends Component<{
         icon: FileText,
         metaClass: 'text-xs shrink-0',
         rows: rentals.map((rental) => {
-          const customer = customerOf(rental);
+          const customer = rental.expand?.customer;
           return {
             id: rental.id,
             index: index++,
@@ -256,8 +305,21 @@ class CommandMenuBody extends Component<{
   }
 
   handleInput = (event: Event) => {
-    this.query = (event.target as HTMLInputElement).value;
-    this.selectedIndex = 0;
+    const query = (event.target as HTMLInputElement).value;
+    this.query = query;
+
+    clearTimeout(this.searchTimer);
+    const requestId = ++this.requestId;
+    if (query.length < 2) {
+      this.results = NO_RESULTS;
+      this.selectedIndex = 0;
+      this.isSearching = false;
+      return;
+    }
+    this.searchTimer = setTimeout(
+      () => void this.search(query, requestId),
+      300,
+    );
   };
 
   handleKeyDown = (event: KeyboardEvent) => {

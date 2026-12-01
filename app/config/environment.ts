@@ -1,7 +1,7 @@
 import loadConfigFromMeta from '@embroider/config-meta-loader';
 import { assert } from '@ember/debug';
 
-const config = loadConfigFromMeta('llka-ember') as unknown;
+const config = loadConfigFromMeta('llka-verwaltung') as unknown;
 
 assert(
   'config is not an object',

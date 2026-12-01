@@ -172,7 +172,7 @@ class Calendar extends Component<CalendarSignature> {
       return Array.from({ length: 7 }, (_, i) =>
         format(addDays(refDate, i), 'EEEEEE', {
           locale: this.args.locale,
-        })
+        }),
       );
     }
     const wso = this.weekStartsOn;
@@ -186,7 +186,7 @@ class Calendar extends Component<CalendarSignature> {
   get monthNamesShort(): string[] {
     if (this.args.locale) {
       return Array.from({ length: 12 }, (_, i) =>
-        format(new Date(2024, i, 1), 'MMM', { locale: this.args.locale })
+        format(new Date(2024, i, 1), 'MMM', { locale: this.args.locale }),
       );
     }
     return DEFAULT_MONTH_NAMES_SHORT;
@@ -458,7 +458,8 @@ class Calendar extends Component<CalendarSignature> {
     }
   };
 
-  <template><div
+  <template>
+    <div
       class={{cn
         "bg-background p-3 [--cell-radius:var(--radius-md)] [--cell-size:--spacing(8)] in-data-[slot=card-content]:bg-transparent in-data-[slot=popover-content]:bg-transparent"
         @class
@@ -671,7 +672,8 @@ class Calendar extends Component<CalendarSignature> {
           </div>
         {{/each}}
       </div>
-    </div></template>
+    </div>
+  </template>
 }
 
 interface CalendarDayButtonSignature {
@@ -697,11 +699,12 @@ class CalendarDayButton extends Component<CalendarDayButtonSignature> {
       'data-[range-middle=true]:rounded-none data-[range-middle=true]:bg-muted data-[range-middle=true]:text-foreground',
       'data-[range-start=true]:rounded-(--cell-radius) data-[range-start=true]:rounded-l-(--cell-radius) data-[range-start=true]:bg-primary data-[range-start=true]:text-primary-foreground',
       'data-[selected-single=true]:bg-primary data-[selected-single=true]:text-primary-foreground',
-      'dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70'
+      'dark:hover:text-foreground [&>span]:text-xs [&>span]:opacity-70',
     );
   }
 
-  <template><button
+  <template>
+    <button
       class={{this.classes}}
       data-day={{@day.date.toLocaleDateString}}
       data-range-end={{if @day.isRangeEnd "true"}}
@@ -719,7 +722,8 @@ class CalendarDayButton extends Component<CalendarDayButtonSignature> {
       {{else}}
         {{@day.dayOfMonth}}
       {{/if}}
-    </button></template>
+    </button>
+  </template>
 }
 
 export { Calendar, CalendarDayButton };

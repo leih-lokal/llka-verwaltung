@@ -11,7 +11,7 @@ export function clampNumberInput(
   raw: string,
   min: number,
   max: number,
-  fallback: number
+  fallback: number,
 ): number {
   const n = Number(raw.trim());
   if (raw.trim() === '' || !Number.isFinite(n)) return fallback;

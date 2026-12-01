@@ -19,7 +19,7 @@ export type ReturnedItemsData = Record<string, number>;
  */
 export function getReturnedCopyCount(
   returnedItems: ReturnedItemsData | undefined,
-  itemId: string
+  itemId: string,
 ): number {
   return returnedItems?.[itemId] || 0;
 }
@@ -32,7 +32,7 @@ export function getReturnedCopyCount(
  */
 export function getItemReturnStatus(
   rental: Rental,
-  itemId: string
+  itemId: string,
 ): ItemReturnStatus {
   const requestedCopies = getCopyCount(rental.requested_copies, itemId);
   const returnedCopies = getReturnedCopyCount(rental.returned_items, itemId);
@@ -55,17 +55,17 @@ export function getItemReturnStatus(
  */
 export function getRentalReturnStatus(rental: Rental): RentalReturnStatus {
   const itemStatuses = rental.items.map((itemId) =>
-    getItemReturnStatus(rental, itemId)
+    getItemReturnStatus(rental, itemId),
   );
 
   const totalItemsRequested = itemStatuses.reduce(
     (sum, status) => sum + status.requestedCopies,
-    0
+    0,
   );
 
   const totalItemsReturned = itemStatuses.reduce(
     (sum, status) => sum + status.returnedCopies,
-    0
+    0,
   );
 
   const allFullyReturned = itemStatuses.every((s) => s.isFullyReturned);
@@ -90,7 +90,7 @@ export function getRentalReturnStatus(rental: Rental): RentalReturnStatus {
  */
 export function mergeReturnedItems(
   existing: ReturnedItemsData | undefined,
-  newReturns: ReturnedItemsData
+  newReturns: ReturnedItemsData,
 ): ReturnedItemsData {
   const merged = { ...(existing || {}) };
 

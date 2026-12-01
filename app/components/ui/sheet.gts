@@ -11,7 +11,6 @@ import { cn } from '@/lib/utils';
 import type ApplicationInstance from '@ember/application/instance';
 import type { TOC } from '@ember/component/template-only';
 
-
 type Side = 'top' | 'bottom' | 'left' | 'right';
 
 const SheetContext = 'sheet-context' as const;
@@ -92,9 +91,11 @@ class Sheet extends Component<SheetSignature> {
     };
   }
 
-  <template><div data-slot="sheet">
+  <template>
+    <div data-slot="sheet">
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface SheetTriggerSignature {
@@ -115,7 +116,8 @@ class SheetTrigger extends Component<SheetTriggerSignature> {
     this.context.setOpen(true);
   };
 
-  <template>{{#if @asChild}}
+  <template>
+    {{#if @asChild}}
       <span
         class="contents"
         data-slot="sheet-trigger"
@@ -137,7 +139,8 @@ class SheetTrigger extends Component<SheetTriggerSignature> {
       >
         {{yield}}
       </button>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface SheetCloseSignature {
@@ -158,7 +161,8 @@ class SheetClose extends Component<SheetCloseSignature> {
     this.context.setOpen(false);
   };
 
-  <template>{{#if @asChild}}
+  <template>
+    {{#if @asChild}}
       <span
         class="contents"
         data-slot="sheet-close"
@@ -180,7 +184,8 @@ class SheetClose extends Component<SheetCloseSignature> {
       >
         {{yield}}
       </button>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface SheetPortalSignature {
@@ -189,9 +194,11 @@ interface SheetPortalSignature {
   };
 }
 
-const SheetPortal: TOC<SheetPortalSignature> = <template><div data-slot="sheet-portal">
-  {{yield}}
-</div></template>;
+const SheetPortal: TOC<SheetPortalSignature> = <template>
+  <div data-slot="sheet-portal">
+    {{yield}}
+  </div>
+</template>;
 
 interface SheetOverlaySignature {
   Element: HTMLDivElement;
@@ -216,7 +223,8 @@ class SheetOverlay extends Component<SheetOverlaySignature> {
     }
   };
 
-  <template>{{! template-lint-disable no-invalid-interactive }}
+  <template>
+    {{! template-lint-disable no-invalid-interactive }}
     <div
       class={{cn
         "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/70"
@@ -227,7 +235,8 @@ class SheetOverlay extends Component<SheetOverlaySignature> {
       {{on "animationend" this.handleAnimationEnd}}
       {{on "click" this.handleClick}}
       ...attributes
-    ></div></template>
+    ></div>
+  </template>
 }
 
 interface SheetContentSignature {
@@ -274,7 +283,7 @@ class SheetContent extends Component<SheetContentSignature> {
       return () => {
         document.body.classList.remove('overflow-hidden');
       };
-    }
+    },
   );
 
   handleAnimationEnd = (event: AnimationEvent) => {
@@ -291,7 +300,8 @@ class SheetContent extends Component<SheetContentSignature> {
     return () => cancelAnimationFrame(frame);
   });
 
-  <template>{{#if this.context.isRendered}}
+  <template>
+    {{#if this.context.isRendered}}
       {{#in-element this.destinationElement insertBefore=null}}
         <SheetOverlay />
         <div
@@ -308,7 +318,8 @@ class SheetContent extends Component<SheetContentSignature> {
           {{yield}}
         </div>
       {{/in-element}}
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface SheetHeaderSignature {
@@ -321,13 +332,15 @@ interface SheetHeaderSignature {
   };
 }
 
-const SheetHeader: TOC<SheetHeaderSignature> = <template><div
-  class={{cn "flex flex-col gap-1.5 p-4" @class}}
-  data-slot="sheet-header"
-  ...attributes
->
-  {{yield}}
-</div></template>;
+const SheetHeader: TOC<SheetHeaderSignature> = <template>
+  <div
+    class={{cn "flex flex-col gap-1.5 p-4" @class}}
+    data-slot="sheet-header"
+    ...attributes
+  >
+    {{yield}}
+  </div>
+</template>;
 
 interface SheetFooterSignature {
   Element: HTMLDivElement;
@@ -339,13 +352,15 @@ interface SheetFooterSignature {
   };
 }
 
-const SheetFooter: TOC<SheetFooterSignature> = <template><div
-  class={{cn "mt-auto flex flex-col gap-2 p-4" @class}}
-  data-slot="sheet-footer"
-  ...attributes
->
-  {{yield}}
-</div></template>;
+const SheetFooter: TOC<SheetFooterSignature> = <template>
+  <div
+    class={{cn "mt-auto flex flex-col gap-2 p-4" @class}}
+    data-slot="sheet-footer"
+    ...attributes
+  >
+    {{yield}}
+  </div>
+</template>;
 
 interface SheetTitleSignature {
   Element: HTMLHeadingElement;
@@ -357,13 +372,15 @@ interface SheetTitleSignature {
   };
 }
 
-const SheetTitle: TOC<SheetTitleSignature> = <template><h2
-  class={{cn "text-foreground font-semibold" @class}}
-  data-slot="sheet-title"
-  ...attributes
->
-  {{yield}}
-</h2></template>;
+const SheetTitle: TOC<SheetTitleSignature> = <template>
+  <h2
+    class={{cn "text-foreground font-semibold" @class}}
+    data-slot="sheet-title"
+    ...attributes
+  >
+    {{yield}}
+  </h2>
+</template>;
 
 interface SheetDescriptionSignature {
   Element: HTMLParagraphElement;
@@ -375,13 +392,15 @@ interface SheetDescriptionSignature {
   };
 }
 
-const SheetDescription: TOC<SheetDescriptionSignature> = <template><p
-  class={{cn "text-muted-foreground text-sm" @class}}
-  data-slot="sheet-description"
-  ...attributes
->
-  {{yield}}
-</p></template>;
+const SheetDescription: TOC<SheetDescriptionSignature> = <template>
+  <p
+    class={{cn "text-muted-foreground text-sm" @class}}
+    data-slot="sheet-description"
+    ...attributes
+  >
+    {{yield}}
+  </p>
+</template>;
 
 export {
   Sheet,

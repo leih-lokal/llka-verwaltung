@@ -1,6 +1,5 @@
-import '@warp-drive/ember/install';
-import Application from 'llka-ember/app';
-import config from 'llka-ember/config/environment';
+import Application from 'llka-verwaltung/app';
+import config from 'llka-verwaltung/config/environment';
 import * as QUnit from 'qunit';
 import { setApplication } from '@ember/test-helpers';
 import { setup } from 'qunit-dom';

@@ -2,7 +2,6 @@
  * Active rentals section showing overdue and due today rentals
  */
 import Component from '@glimmer/component';
-import { service } from '@ember/service';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
@@ -10,13 +9,13 @@ import { eq, gt } from 'ember-truth-helpers';
 import type { TOC } from '@ember/component/template-only';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { itemsSummary, unreturnedRentals } from '@/lib/dashboard/queries';
+import { itemsSummary } from '@/lib/dashboard/queries';
+import { UnreturnedRentals } from '@/lib/dashboard/unreturned-rentals';
 import {
   calculateRentalStatus,
   formatDate,
   formatFullName,
 } from '@/lib/utils/formatting';
-import type DbService from '@/services/db';
 import type { RentalExpanded } from '@/types';
 import { RentalStatus } from '@/types';
 import AlertCircle from '~icons/lucide/circle-alert';
@@ -104,7 +103,7 @@ export interface ActiveRentalsSectionSignature {
 }
 
 export class ActiveRentalsSection extends Component<ActiveRentalsSectionSignature> {
-  @service declare db: DbService;
+  unreturned = new UnreturnedRentals(this);
 
   // Categorize rentals by status (the list is ordered by expected_on)
   get groups() {
@@ -112,7 +111,7 @@ export class ActiveRentalsSection extends Component<ActiveRentalsSectionSignatur
     const dueToday: RentalExpanded[] = [];
     const active: RentalExpanded[] = [];
 
-    unreturnedRentals(this.db).forEach((rental) => {
+    this.unreturned.rentals.forEach((rental) => {
       const status = calculateRentalStatus(rental);
 
       if (status === RentalStatus.Overdue) {
@@ -135,7 +134,9 @@ export class ActiveRentalsSection extends Component<ActiveRentalsSectionSignatur
 
   <template>
     {{#let this.groups as |groups|}}
-      {{#if (eq groups.total 0)}}
+      {{#if this.unreturned.loading}}
+        <p class="text-sm text-muted-foreground">Lädt...</p>
+      {{else if (eq groups.total 0)}}
         <p class="text-sm text-muted-foreground">
           Keine aktiven Ausleihen vorhanden.
         </p>

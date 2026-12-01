@@ -12,12 +12,14 @@ interface SkeletonSignature {
   };
 }
 
-const Skeleton: TOC<SkeletonSignature> = <template><div
-  class={{cn "bg-accent animate-pulse rounded-md" @class}}
-  data-slot="skeleton"
-  ...attributes
->
-  {{yield}}
-</div></template>;
+const Skeleton: TOC<SkeletonSignature> = <template>
+  <div
+    class={{cn "bg-accent animate-pulse rounded-md" @class}}
+    data-slot="skeleton"
+    ...attributes
+  >
+    {{yield}}
+  </div>
+</template>;
 
 export { Skeleton };

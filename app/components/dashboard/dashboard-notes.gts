@@ -3,6 +3,7 @@
  */
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { service } from '@ember/service';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
@@ -19,8 +20,9 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { renderMarkdown } from '@/lib/dashboard/markdown';
+import { collections } from '@/lib/pocketbase/client';
+import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import { nextNoteOrderIndex } from '@/lib/utils/note-order';
-import type DbService from '@/services/db';
 import type ToastService from '@/services/toast';
 import type { Note } from '@/types';
 import GripVertical from '~icons/lucide/grip-vertical';
@@ -49,6 +51,8 @@ const background = (color: string) =>
 const markdown = (content: string) =>
   htmlSafe(renderMarkdown(content || '*(Leere Notiz)*'));
 
+const byOrderIndex = (a: Note, b: Note) => a.order_index - b.order_index;
+
 const swatchClass = (selected: boolean) =>
   `w-10 h-10 rounded-md border-2 transition-all ${
     selected ? 'border-primary scale-110' : 'border-transparent hover:scale-105'
@@ -62,9 +66,11 @@ export interface DashboardNotesSignature {
 }
 
 export class DashboardNotes extends Component<DashboardNotesSignature> {
-  @service declare db: DbService;
   @service declare toast: ToastService;
 
+  /** Notes ordered by order_index */
+  @tracked loadedNotes: Note[] = [];
+  @tracked loading = true;
   @tracked editingNote: Note | null = null;
   @tracked isDialogOpen = false;
   @tracked noteContent = '';
@@ -79,15 +85,69 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
   constructor(owner: Owner, args: DashboardNotesSignature['Args']) {
     super(owner, args);
     args.onRequestAddNote?.(this.handleAddNote);
+    void this.loadNotes();
+
+    subscribeRealtime<Note>(this, 'note', {
+      onCreated: (note) => {
+        if (this.loadedNotes.some((n) => n.id === note.id)) return;
+        this.loadedNotes = [...this.loadedNotes, note].sort(byOrderIndex);
+      },
+      onUpdated: (note) => {
+        this.loadedNotes = this.loadedNotes
+          .map((n) => (n.id === note.id ? note : n))
+          .sort(byOrderIndex);
+      },
+      onDeleted: (note) => {
+        this.loadedNotes = this.loadedNotes.filter((n) => n.id !== note.id);
+      },
+      onResubscribe: () => this.loadNotes(),
+    });
+  }
+
+  private get gone() {
+    return isDestroying(this) || isDestroyed(this);
   }
 
   get notes(): Note[] {
-    const sorted = [...this.db.notes].sort(
-      (a, b) => a.order_index - b.order_index,
-    );
     const order = this.dragOrder;
-    if (!order) return sorted;
-    return sorted.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    if (!order) return this.loadedNotes;
+    return [...this.loadedNotes].sort(
+      (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+    );
+  }
+
+  loadNotes = async () => {
+    try {
+      this.loading = true;
+      const result = await collections.notes().getFullList<Note>({
+        sort: 'order_index',
+      });
+      if (this.gone) return;
+      this.loadedNotes = result;
+    } catch (error) {
+      if (this.gone) return;
+      console.error('Failed to load notes:', error);
+      this.toast.error('Fehler beim Laden der Notizen');
+    } finally {
+      if (!this.gone) this.loading = false;
+    }
+  };
+
+  /** Stores the dragged order: order_index = position, for all notes */
+  async saveOrder(newNotes: Note[]) {
+    this.loadedNotes = newNotes;
+    try {
+      await Promise.all(
+        newNotes.map((note, index) =>
+          collections.notes().update(note.id, { order_index: index }),
+        ),
+      );
+    } catch (error) {
+      if (this.gone) return;
+      console.error('Failed to update note order:', error);
+      this.toast.error('Fehler beim Aktualisieren der Reihenfolge');
+      void this.loadNotes();
+    }
   }
 
   moveDragged(toIndex: number) {
@@ -107,12 +167,10 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
   }
 
   endDrag(commit: boolean) {
-    if (commit) {
-      this.dragOrder?.forEach((id, index) => {
-        if (this.db.find<Note>('notes', id)?.order_index !== index) {
-          this.db.update<Note>('notes', id, { order_index: index });
-        }
-      });
+    const before = this.loadedNotes;
+    const after = this.notes;
+    if (commit && after.some((note, index) => note !== before[index])) {
+      void this.saveOrder(after);
     }
     this.draggingId = null;
     this.dragOrder = null;
@@ -208,32 +266,49 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
     this.isDialogOpen = true;
   };
 
-  handleSaveNote = () => {
-    const editingNote = this.editingNote;
-    const data = {
-      content: this.noteContent,
-      background_color: this.noteColor,
-      order_index: editingNote
-        ? editingNote.order_index
-        : nextNoteOrderIndex(this.db.notes),
-    };
+  handleSaveNote = async () => {
+    try {
+      const editingNote = this.editingNote;
+      const data = {
+        content: this.noteContent,
+        background_color: this.noteColor,
+        order_index: editingNote
+          ? editingNote.order_index
+          : nextNoteOrderIndex(this.loadedNotes),
+      };
 
-    if (editingNote) {
-      this.db.update<Note>('notes', editingNote.id, data);
-      this.toast.success('Notiz aktualisiert');
-    } else {
-      this.db.create<Note>('notes', data);
-      this.toast.success('Notiz erstellt');
+      if (editingNote) {
+        await collections.notes().update(editingNote.id, data);
+        if (this.gone) return;
+        this.toast.success('Notiz aktualisiert');
+      } else {
+        await collections.notes().create(data);
+        if (this.gone) return;
+        this.toast.success('Notiz erstellt');
+      }
+
+      this.isDialogOpen = false;
+      void this.loadNotes();
+    } catch (error) {
+      if (this.gone) return;
+      console.error('Failed to save note:', error);
+      this.toast.error('Fehler beim Speichern der Notiz');
     }
-
-    this.isDialogOpen = false;
   };
 
-  handleDeleteNote = (id: string) => {
+  handleDeleteNote = async (id: string) => {
     if (!confirm('Notiz wirklich löschen?')) return;
 
-    this.db.remove('notes', id);
-    this.toast.success('Notiz gelöscht');
+    try {
+      await collections.notes().delete(id);
+      if (this.gone) return;
+      this.toast.success('Notiz gelöscht');
+      void this.loadNotes();
+    } catch (error) {
+      if (this.gone) return;
+      console.error('Failed to delete note:', error);
+      this.toast.error('Fehler beim Löschen der Notiz');
+    }
   };
 
   setDialogOpen = (open: boolean) => {
@@ -256,7 +331,9 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
     this.keyboardDrag && this.draggingId === note.id ? 'true' : 'false';
 
   <template>
-    {{#if (eq this.notes.length 0)}}
+    {{#if this.loading}}
+      <p class="text-sm text-muted-foreground">Lädt...</p>
+    {{else if (eq this.notes.length 0)}}
       <p class="text-sm text-muted-foreground">
         Keine Notizen vorhanden. Erstelle eine neue Notiz!
       </p>

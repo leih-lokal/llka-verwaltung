@@ -1,14 +1,13 @@
 import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
-import { service } from '@ember/service';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FormattedId } from '@/components/ui/formatted-id';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { formatCurrency } from '@/lib/utils/formatting';
-import type { ItemAvailability } from '@/lib/rentals/sheet-availability';
-import type DbService from '@/services/db';
+import { pb } from '@/lib/pocketbase/client';
+import type { ItemAvailability } from '@/lib/utils/item-availability';
 import type { Item } from '@/types';
 import MinusIcon from '~icons/lucide/minus';
 import PlusIcon from '~icons/lucide/plus';
@@ -27,11 +26,11 @@ interface SelectedItemCardSignature {
 }
 
 class SelectedItemCard extends Component<SelectedItemCardSignature> {
-  @service declare db: DbService;
-
   get thumbnail() {
     const { item } = this.args;
-    return item.images?.[0] ? this.db.itemImageUrl(item, item.images[0]) : null;
+    return item.images?.[0]
+      ? pb.files.getURL(item, item.images[0], { thumb: '40x40f' })
+      : null;
   }
 
   get remainingCount() {

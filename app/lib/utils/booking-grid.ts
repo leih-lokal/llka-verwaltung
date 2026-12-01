@@ -68,7 +68,7 @@ export function parseBookingDate(value: string): Date {
 function assignLanes<T>(
   entries: T[],
   getStart: (entry: T) => Date,
-  getEnd: (entry: T) => Date
+  getEnd: (entry: T) => Date,
 ): { lanes: number[]; laneCount: number } {
   const laneEnds: number[] = [];
   const lanes = entries.map((entry) => {
@@ -88,7 +88,7 @@ function assignLanes<T>(
 export function generateMonthDates(
   year: number,
   month: number,
-  overflowDays: number = 0
+  overflowDays: number = 0,
 ): GridDate[] {
   const dates: GridDate[] = [];
 
@@ -133,7 +133,7 @@ export function getClosedWeekdays(openingHours: unknown): Set<number> {
   const openDays = new Set(
     hours
       .filter((entry): entry is unknown[] => Array.isArray(entry))
-      .map(([day]) => WEEKDAY_KEYS.indexOf(String(day)))
+      .map(([day]) => WEEKDAY_KEYS.indexOf(String(day))),
   );
   return new Set(WEEKDAY_KEYS.map((_, i) => i).filter((i) => !openDays.has(i)));
 }
@@ -153,7 +153,7 @@ export function getClosedWeekdays(openingHours: unknown): Set<number> {
  */
 export function buildBookingGrid(
   items: Item[],
-  bookings: BookingExpanded[]
+  bookings: BookingExpanded[],
 ): { columns: ItemColumn[]; bookingSlots: BookingSlot[] } {
   const columns: ItemColumn[] = [];
   const bookingSlots: BookingSlot[] = [];
@@ -179,7 +179,7 @@ export function buildBookingGrid(
       const { lanes, laneCount } = assignLanes(
         itemBookings,
         (e) => e.startDate,
-        (e) => e.endDate
+        (e) => e.endDate,
       );
       for (let lane = 1; lane <= Math.max(1, laneCount); lane++) {
         columns.push({
@@ -222,14 +222,14 @@ export function buildBookingGrid(
       }
 
       const groups = Array.from(groupMap.values()).sort(
-        (a, b) => a.startDate.getTime() - b.startDate.getTime()
+        (a, b) => a.startDate.getTime() - b.startDate.getTime(),
       );
 
       // Greedy lane assignment on groups (leftmost first)
       const assigned = assignLanes(
         groups,
         (g) => g.startDate,
-        (g) => g.endDate
+        (g) => g.endDate,
       );
       const groupLanes = assigned.lanes;
       const laneCount = Math.max(1, assigned.laneCount);
@@ -278,7 +278,7 @@ export function buildBookingGrid(
  */
 export function getBookingSpan(
   slot: BookingSlot,
-  dates: GridDate[]
+  dates: GridDate[],
 ): { startRow: number; endRow: number } | null {
   if (dates.length === 0) return null;
 
@@ -293,14 +293,14 @@ export function getBookingSpan(
     (d) =>
       d.date.getFullYear() === clampedStart.getFullYear() &&
       d.date.getMonth() === clampedStart.getMonth() &&
-      d.date.getDate() === clampedStart.getDate()
+      d.date.getDate() === clampedStart.getDate(),
   );
 
   const endRow = dates.findIndex(
     (d) =>
       d.date.getFullYear() === clampedEnd.getFullYear() &&
       d.date.getMonth() === clampedEnd.getMonth() &&
-      d.date.getDate() === clampedEnd.getDate()
+      d.date.getDate() === clampedEnd.getDate(),
   );
 
   if (startRow === -1 || endRow === -1) return null;

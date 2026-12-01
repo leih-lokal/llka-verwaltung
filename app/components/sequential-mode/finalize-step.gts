@@ -6,6 +6,7 @@
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { addDays, isSameDay } from 'date-fns';
@@ -21,14 +22,15 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { onDocumentKeydown } from '@/lib/keyboard-shortcuts/dom-modifiers';
-import { getMultipleItemAvailability } from '@/lib/rentals/availability';
+import { collections } from '@/lib/pocketbase/client';
 import { dateToLocalString } from '@/lib/utils/formatting';
+import { getMultipleItemAvailability } from '@/lib/utils/item-availability';
 
-import type DbService from '@/services/db';
+import type { ItemAvailability } from '@/lib/utils/item-availability';
 import type GlobalSequentialModeService from '@/services/global-sequential-mode';
 import type ToastService from '@/services/toast';
 import type UiService from '@/services/ui';
-import type { RentalExpanded } from '@/types';
+import type { Rental } from '@/types';
 import type Owner from '@ember/owner';
 
 import CalendarIcon from '~icons/lucide/calendar';
@@ -48,15 +50,13 @@ function formatDateDisplay(date: Date): string {
 }
 
 export default class FinalizeStep extends Component {
-  @service declare db: DbService;
   @service declare toast: ToastService;
   @service declare ui: UiService;
   @service('global-sequential-mode') declare seq: GlobalSequentialModeService;
 
   @tracked showDatePicker = false;
   @tracked localEmployee: string;
-  // the mock db answers synchronously, so the creating state never shows
-  isCreating = false;
+  @tracked isCreating = false;
 
   today = new Date();
   hadEmployeeOnEntry: boolean;
@@ -91,7 +91,8 @@ export default class FinalizeStep extends Component {
       return;
     }
     event.preventDefault();
-    if (!this.isCreating && this.trimmedEmployee) this.handleCreateRental();
+    if (!this.isCreating && this.trimmedEmployee)
+      void this.handleCreateRental();
   };
 
   get trimmedEmployee() {
@@ -138,8 +139,11 @@ export default class FinalizeStep extends Component {
     this.localEmployee = (event.target as HTMLInputElement).value;
   };
 
-  handleCreateRental = () => {
+  isGone = () => isDestroying(this) || isDestroyed(this);
+
+  handleCreateRental = async () => {
     const { selectedCustomer, selectedItems, expectedDate } = this.seq;
+    const employee = this.trimmedEmployee;
 
     if (!selectedCustomer) {
       this.toast.error('Bitte Nutzer auswählen');
@@ -151,59 +155,77 @@ export default class FinalizeStep extends Component {
       return;
     }
 
-    if (!this.trimmedEmployee) {
+    if (!employee) {
       this.toast.error('Bitte Mitarbeiter-Kürzel eingeben');
       document.querySelector<HTMLInputElement>('#employee')?.focus();
       return;
     }
 
-    // Re-check availability right before create: the items step saw it when
-    // each item was added, and copies may have been rented since.
-    const availability = getMultipleItemAvailability(
-      this.db,
-      selectedItems.map(({ item }) => item.id),
-    );
-    for (const { item, quantity } of selectedItems) {
-      const itemAvailability = availability.get(item.id);
-      if (!itemAvailability || quantity > itemAvailability.availableCopies) {
+    this.isCreating = true;
+
+    try {
+      // Re-check right before create: copies may have been rented since the
+      // items step looked. Fail closed if the check itself fails.
+      let availability: Map<string, ItemAvailability>;
+      try {
+        availability = await getMultipleItemAvailability(
+          selectedItems.map(({ item }) => item.id),
+        );
+      } catch {
+        if (this.isGone()) return;
         this.toast.error(
-          `${item.name} (#${padIid(item.iid)}): Nur ${itemAvailability?.availableCopies ?? 0} von ${itemAvailability?.totalCopies ?? 0} Exemplaren verfügbar`,
+          'Verfügbarkeit konnte nicht geprüft werden — bitte erneut versuchen',
         );
         return;
       }
+      if (this.isGone()) return;
+
+      for (const { item, quantity } of selectedItems) {
+        const itemAvailability = availability.get(item.id);
+        if (!itemAvailability || quantity > itemAvailability.availableCopies) {
+          this.toast.error(
+            `${item.name} (#${padIid(item.iid)}): Nur ${itemAvailability?.availableCopies ?? 0} von ${itemAvailability?.totalCopies ?? 0} Exemplaren verfügbar`,
+          );
+          return;
+        }
+      }
+
+      const requestedCopies: Record<string, number> = {};
+      for (const { item, quantity } of selectedItems) {
+        if (quantity > 1) requestedCopies[item.id] = quantity;
+      }
+
+      const rentalData: Partial<Rental> = {
+        customer: selectedCustomer.id,
+        items: selectedItems.map(({ item }) => item.id),
+        requested_copies:
+          Object.keys(requestedCopies).length > 0 ? requestedCopies : undefined,
+        deposit: selectedItems.reduce(
+          (sum, { item, quantity }) => sum + (item.deposit || 0) * quantity,
+          0,
+        ),
+        deposit_back: 0,
+        rented_on: dateToLocalString(new Date()),
+        expected_on: dateToLocalString(expectedDate),
+        employee,
+      };
+
+      await collections.rentals().create<Rental>(rentalData);
+      if (this.isGone()) return;
+
+      // the summary step shows this date, which must not move with the clock
+      this.seq.pickedDate = expectedDate;
+      this.seq.employee = employee;
+
+      this.toast.success('Leihvorgang erfolgreich erstellt');
+      this.seq.goNext();
+    } catch (err) {
+      console.error('Error creating rental:', err);
+      if (this.isGone()) return;
+      this.toast.error('Fehler beim Erstellen der Ausleihe');
+    } finally {
+      if (!this.isGone()) this.isCreating = false;
     }
-
-    const requestedCopies: Record<string, number> = {};
-    for (const { item, quantity } of selectedItems) {
-      if (quantity > 1) requestedCopies[item.id] = quantity;
-    }
-
-    this.db.create<RentalExpanded>('rentals', {
-      customer: selectedCustomer.id,
-      items: selectedItems.map(({ item }) => item.id),
-      requested_copies:
-        Object.keys(requestedCopies).length > 0 ? requestedCopies : undefined,
-      deposit: this.seq.totalDeposit,
-      deposit_back: 0,
-      rented_on: dateToLocalString(new Date()),
-      expected_on: dateToLocalString(expectedDate),
-      returned_on: '',
-      extended_on: '',
-      remark: '',
-      employee: this.trimmedEmployee,
-      employee_back: '',
-      expand: {
-        customer: selectedCustomer,
-        items: selectedItems.map(({ item }) => item),
-      },
-    });
-
-    // the summary step shows this date, which must not move with the clock
-    this.seq.pickedDate = expectedDate;
-    this.seq.employee = this.trimmedEmployee;
-
-    this.toast.success('Leihvorgang erfolgreich erstellt');
-    this.seq.goNext();
   };
 
   <template>

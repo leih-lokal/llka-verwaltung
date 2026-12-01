@@ -1,11 +1,5 @@
 import { dateToLocalString, toBusinessDay } from '@/lib/utils/formatting';
-import type {
-  GermanCategory,
-  HighlightColor,
-  Item,
-  ItemStatus,
-  RentalExpanded,
-} from '@/types';
+import type { GermanCategory, HighlightColor, Item, ItemStatus } from '@/types';
 
 /** Form state of the item sheet; number inputs hold their raw text. */
 export interface ItemFormValues {
@@ -150,51 +144,57 @@ export function validateItemForm(values: ItemFormValues): ItemFormErrors {
   return errors;
 }
 
-const optionalNumber = (text: string) => {
-  const value = text.trim() === '' ? NaN : Number(text);
-  // PocketBase stores a cleared number field as 0
-  return Number.isNaN(value) ? 0 : value;
-};
+const numberField = (text: string) =>
+  text.trim() === '' || Number.isNaN(Number(text))
+    ? ''
+    : Number(text).toString();
 
-/** Record values as PocketBase would store them after the React form's save. */
-export function itemRecordValues(
+/**
+ * Request body of the item create/update call, as the React form builds it.
+ * Optional fields are always appended (even empty) so PATCH can clear them.
+ */
+export function itemFormData(
   values: ItemFormValues,
-  images: string[],
-): Partial<Item> {
-  return {
-    iid: Number(values.iid),
-    name: values.name,
-    brand: values.brand,
-    model: values.model,
-    description: values.description,
-    category: values.category,
-    deposit: Number(values.deposit),
-    synonyms: values.synonyms
+  newImages: File[],
+  imagesToDelete: string[],
+): FormData {
+  const formData = new FormData();
+  formData.append('iid', Number(values.iid).toString());
+  formData.append('name', values.name);
+  formData.append('brand', values.brand);
+  formData.append('model', values.model);
+  formData.append('description', values.description);
+
+  // PocketBase drops empty values from multi-selects, so '' clears the field
+  if (values.category.length > 0) {
+    values.category.forEach((cat) => formData.append('category', cat));
+  } else {
+    formData.append('category', '');
+  }
+
+  formData.append('deposit', Number(values.deposit).toString());
+  formData.append(
+    'synonyms',
+    values.synonyms
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean)
-      .join(', ') as unknown as string[],
-    packaging: values.packaging,
-    manual: values.manual,
-    parts: optionalNumber(values.parts),
-    copies: Number(values.copies),
-    status: values.status,
-    highlight_color: values.highlight_color,
-    internal_note: values.internal_note,
-    added_on: values.added_on ? `${values.added_on} 00:00:00.000Z` : '',
-    msrp: optionalNumber(values.msrp),
-    is_protected: values.is_protected,
-    images,
-  };
-}
+      .join(', '),
+  );
+  formData.append('packaging', values.packaging);
+  formData.append('manual', values.manual);
+  formData.append('parts', numberField(values.parts));
+  formData.append('copies', Number(values.copies).toString());
+  formData.append('status', values.status);
+  formData.append('highlight_color', values.highlight_color);
+  formData.append('internal_note', values.internal_note);
+  formData.append('added_on', values.added_on);
+  formData.append('msrp', numberField(values.msrp));
+  formData.append('is_protected', values.is_protected ? 'true' : 'false');
 
-/** The 50 most recent rentals that contain the item, newest first. */
-export function itemRentalHistory(
-  rentals: RentalExpanded[],
-  itemId: string,
-): RentalExpanded[] {
-  return rentals
-    .filter((rental) => rental.items.includes(itemId))
-    .sort((a, b) => (a.rented_on < b.rented_on ? 1 : -1))
-    .slice(0, 50);
+  newImages.forEach((file) => formData.append('images', file));
+  // PocketBase removes the files named under the field with a "-" suffix
+  imagesToDelete.forEach((name) => formData.append('images-', name));
+
+  return formData;
 }

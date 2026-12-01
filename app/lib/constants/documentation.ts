@@ -12,14 +12,17 @@ import {
 import type { HighlightColor } from '@/types';
 
 /** Markdown list of the colours that have a meaning */
-function highlightMeaningList(meanings: Partial<Record<HighlightColor, string>>): string {
+function highlightMeaningList(
+  meanings: Partial<Record<HighlightColor, string>>,
+): string {
   return HIGHLIGHT_COLORS.filter((color) => meanings[color])
-    .map((color) => `- **${HIGHLIGHT_COLOR_LABELS[color]}**: ${meanings[color]}`)
+    .map(
+      (color) => `- **${HIGHLIGHT_COLOR_LABELS[color]}**: ${meanings[color]}`,
+    )
     .join('\n');
 }
 
 export const DOCUMENTATION = {
-  
   customerForm: `
 
 ## Basisdaten

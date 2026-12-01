@@ -3,6 +3,7 @@
  */
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { service } from '@ember/service';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
@@ -22,12 +23,17 @@ import { RentalDetailSheet } from '@/components/detail-sheets/rental-detail-shee
 import { ReservationDetailSheet } from '@/components/detail-sheets/reservation-detail-sheet';
 import { Button } from '@/components/ui/button';
 import { DashboardPreferences } from '@/lib/dashboard/preferences';
-import { todaysReservations } from '@/lib/dashboard/queries';
-import { rentalTemplateFromReservation } from '@/lib/dashboard/rental-template';
-import { computeStats } from '@/lib/dashboard/stats';
-import type DbService from '@/services/db';
+import {
+  clearStatsCache,
+  fetchStats,
+  type StatsResponse,
+} from '@/lib/api/stats';
+import { collections, pb } from '@/lib/pocketbase/client';
+import { createRentalTemplate } from '@/lib/utils/rental-template';
 import type SettingsService from '@/services/settings';
 import type ToastService from '@/services/toast';
+import { endOfDay, startOfDay } from 'date-fns';
+import type Owner from '@ember/owner';
 import type { RentalExpanded, ReservationExpanded } from '@/types';
 import AlertCircle from '~icons/lucide/circle-alert';
 import BarChart3 from '~icons/lucide/chart-column';
@@ -43,7 +49,6 @@ import Users from '~icons/lucide/users';
 type SheetName = 'rental' | 'reservation' | 'customer' | 'item';
 
 export default class DashboardPage extends Component {
-  @service declare db: DbService;
   @service declare settings: SettingsService;
   @service declare toast: ToastService;
 
@@ -54,15 +59,63 @@ export default class DashboardPage extends Component {
   @tracked sourceReservationId: string | undefined;
   @tracked selectedReservation: ReservationExpanded | null = null;
 
+  @tracked stats: StatsResponse | null = null;
+  @tracked loading = true;
+  @tracked reservations: ReservationExpanded[] = [];
+
   addNoteHandler: (() => void) | null = null;
 
-  get stats() {
-    return computeStats(this.db);
+  constructor(owner: Owner, args: object) {
+    super(owner, args);
+    void this.loadStats();
+    if (this.settings.reservations_enabled) void this.loadReservations();
   }
 
-  get reservations() {
-    return todaysReservations(this.db);
+  private get gone() {
+    return isDestroying(this) || isDestroyed(this);
   }
+
+  loadStats = async () => {
+    try {
+      this.loading = true;
+      const statsData = await fetchStats();
+      if (this.gone) return;
+      this.stats = statsData;
+    } catch (error) {
+      if (this.gone) return;
+      console.error('Failed to load dashboard stats:', error);
+      this.toast.error('Fehler beim Laden der Statistiken');
+    } finally {
+      if (!this.gone) this.loading = false;
+    }
+  };
+
+  loadReservations = async () => {
+    try {
+      const today = new Date();
+      const start: Date = startOfDay(today);
+      const end: Date = endOfDay(today);
+      const result = await collections
+        .reservations()
+        .getFullList<ReservationExpanded>({
+          expand: 'items',
+          filter: pb.filter(
+            'done = false && pickup >= {:start} && pickup <= {:end}',
+            { start, end },
+          ),
+          sort: 'pickup',
+        });
+      if (this.gone) return;
+      this.reservations = result;
+    } catch (error) {
+      console.error('Failed to load reservations:', error);
+    }
+  };
+
+  handleReservationCompleted = () => {
+    void this.loadStats();
+    void this.loadReservations();
+  };
 
   isOpen = (sheet: SheetName) => this.openSheet === sheet;
 
@@ -83,11 +136,20 @@ export default class DashboardPage extends Component {
   newRental = () => this.openRental(null);
   viewRental = (rental: RentalExpanded) => this.openRental(rental);
 
-  completeReservation = (reservation: ReservationExpanded) => {
-    this.openRental(
-      rentalTemplateFromReservation(this.db, reservation),
-      reservation.id,
-    );
+  completeReservation = async (reservation: ReservationExpanded) => {
+    const template = await createRentalTemplate({
+      customerIid: reservation.customer_iid || undefined,
+      itemIids: reservation.expand?.items?.map((item) => item.iid),
+      reservationId: reservation.id,
+      pickup: reservation.pickup || undefined,
+    });
+    if (this.gone) return;
+    if (template) {
+      this.openRental(template, reservation.id);
+    } else {
+      this.openRental(null);
+      this.toast.warning('Daten konnten nicht vorausgefüllt werden');
+    }
   };
 
   openReservation = (reservation: ReservationExpanded | null) => {
@@ -112,6 +174,8 @@ export default class DashboardPage extends Component {
   addNote = () => this.addNoteHandler?.();
 
   handleRefreshStats = () => {
+    clearStatsCache();
+    void this.loadStats();
     this.toast.success('Statistiken werden aktualisiert...');
   };
 
@@ -277,6 +341,7 @@ export default class DashboardPage extends Component {
                   <TodaysReservationsSection
                     @onCompleteReservation={{this.completeReservation}}
                     @onOpenReservation={{this.openReservation}}
+                    @onReservationCompleted={{this.handleReservationCompleted}}
                   />
                 </:default>
               </CollapsibleSection>
@@ -352,7 +417,7 @@ export default class DashboardPage extends Component {
                   </Button>
                 </:headerActions>
                 <:default>
-                  <StatsChart @stats={{this.stats}} @loading={{false}} />
+                  <StatsChart @stats={{this.stats}} @loading={{this.loading}} />
                 </:default>
               </CollapsibleSection>
             {{/if}}

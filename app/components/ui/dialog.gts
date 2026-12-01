@@ -76,9 +76,11 @@ class Dialog extends Component<DialogSignature> {
     };
   }
 
-  <template><div class={{cn @class}} data-slot="dialog" ...attributes>
+  <template>
+    <div class={{cn @class}} data-slot="dialog" ...attributes>
       {{yield}}
-    </div></template>
+    </div>
+  </template>
 }
 
 interface DialogTriggerSignatureAsChild {
@@ -108,8 +110,7 @@ interface DialogTriggerSignatureAsRoot {
 }
 
 type DialogTriggerSignature =
-  | DialogTriggerSignatureAsChild
-  | DialogTriggerSignatureAsRoot;
+  DialogTriggerSignatureAsChild | DialogTriggerSignatureAsRoot;
 
 class DialogTrigger extends Component<DialogTriggerSignature> {
   @consume(DialogContext) context!: ContextRegistry[typeof DialogContext];
@@ -127,7 +128,8 @@ class DialogTrigger extends Component<DialogTriggerSignature> {
     };
   });
 
-  <template>{{#if @asChild}}
+  <template>
+    {{#if @asChild}}
       {{yield (hash modifiers=this.applyTriggerBehavior)}}
     {{else}}
       <button
@@ -139,7 +141,8 @@ class DialogTrigger extends Component<DialogTriggerSignature> {
       >
         {{yield}}
       </button>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface DialogPortalSignature {
@@ -148,9 +151,11 @@ interface DialogPortalSignature {
   };
 }
 
-const DialogPortal: TOC<DialogPortalSignature> = <template><div data-slot="dialog-portal">
-  {{yield}}
-</div></template>;
+const DialogPortal: TOC<DialogPortalSignature> = <template>
+  <div data-slot="dialog-portal">
+    {{yield}}
+  </div>
+</template>;
 
 interface DialogOverlaySignature {
   Element: HTMLDivElement;
@@ -175,7 +180,8 @@ class DialogOverlay extends Component<DialogOverlaySignature> {
     }
   };
 
-  <template><div
+  <template>
+    <div
       class={{cn
         "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50"
         @class
@@ -187,7 +193,8 @@ class DialogOverlay extends Component<DialogOverlaySignature> {
       {{on "animationend" this.handleAnimationEnd}}
       {{on "click" this.handleClick}}
       ...attributes
-    ></div></template>
+    ></div>
+  </template>
 }
 
 interface DialogCloseSignature {
@@ -208,7 +215,8 @@ class DialogClose extends Component<DialogCloseSignature> {
     this.context.setOpen(false);
   };
 
-  <template>{{#if @asChild}}
+  <template>
+    {{#if @asChild}}
       <span
         class="contents"
         data-slot="dialog-close"
@@ -230,7 +238,8 @@ class DialogClose extends Component<DialogCloseSignature> {
       >
         {{yield}}
       </button>
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface DialogContentSignature {
@@ -277,7 +286,7 @@ class DialogContent extends Component<DialogContentSignature> {
       return () => {
         document.body.classList.remove('overflow-hidden');
       };
-    }
+    },
   );
 
   handleCloseClick = () => {
@@ -296,7 +305,8 @@ class DialogContent extends Component<DialogContentSignature> {
     }
   };
 
-  <template>{{#if this.context.isRendered}}
+  <template>
+    {{#if this.context.isRendered}}
       {{#in-element this.destinationElement insertBefore=null}}
         <DialogOverlay />
         <div
@@ -325,7 +335,8 @@ class DialogContent extends Component<DialogContentSignature> {
           {{/if}}
         </div>
       {{/in-element}}
-    {{/if}}</template>
+    {{/if}}
+  </template>
 }
 
 interface DialogHeaderSignature {
@@ -338,13 +349,15 @@ interface DialogHeaderSignature {
   };
 }
 
-const DialogHeader: TOC<DialogHeaderSignature> = <template><div
-  class={{cn "flex flex-col gap-2 text-center sm:text-left" @class}}
-  data-slot="dialog-header"
-  ...attributes
->
-  {{yield}}
-</div></template>;
+const DialogHeader: TOC<DialogHeaderSignature> = <template>
+  <div
+    class={{cn "flex flex-col gap-2 text-center sm:text-left" @class}}
+    data-slot="dialog-header"
+    ...attributes
+  >
+    {{yield}}
+  </div>
+</template>;
 
 interface DialogFooterSignature {
   Element: HTMLDivElement;
@@ -356,13 +369,15 @@ interface DialogFooterSignature {
   };
 }
 
-const DialogFooter: TOC<DialogFooterSignature> = <template><div
-  class={{cn "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end" @class}}
-  data-slot="dialog-footer"
-  ...attributes
->
-  {{yield}}
-</div></template>;
+const DialogFooter: TOC<DialogFooterSignature> = <template>
+  <div
+    class={{cn "flex flex-col-reverse gap-2 sm:flex-row sm:justify-end" @class}}
+    data-slot="dialog-footer"
+    ...attributes
+  >
+    {{yield}}
+  </div>
+</template>;
 
 interface DialogTitleSignature {
   Element: HTMLHeadingElement;
@@ -374,13 +389,15 @@ interface DialogTitleSignature {
   };
 }
 
-const DialogTitle: TOC<DialogTitleSignature> = <template><h2
-  class={{cn "text-lg leading-none font-semibold" @class}}
-  data-slot="dialog-title"
-  ...attributes
->
-  {{yield}}
-</h2></template>;
+const DialogTitle: TOC<DialogTitleSignature> = <template>
+  <h2
+    class={{cn "text-lg leading-none font-semibold" @class}}
+    data-slot="dialog-title"
+    ...attributes
+  >
+    {{yield}}
+  </h2>
+</template>;
 
 interface DialogDescriptionSignature {
   Element: HTMLParagraphElement;
@@ -392,13 +409,15 @@ interface DialogDescriptionSignature {
   };
 }
 
-const DialogDescription: TOC<DialogDescriptionSignature> = <template><p
-  class={{cn "text-muted-foreground text-sm" @class}}
-  data-slot="dialog-description"
-  ...attributes
->
-  {{yield}}
-</p></template>;
+const DialogDescription: TOC<DialogDescriptionSignature> = <template>
+  <p
+    class={{cn "text-muted-foreground text-sm" @class}}
+    data-slot="dialog-description"
+    ...attributes
+  >
+    {{yield}}
+  </p>
+</template>;
 
 export {
   Dialog,

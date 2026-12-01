@@ -31,7 +31,7 @@ export interface PartialReturnUpdate {
 export function buildPartialReturnUpdate(
   latest: Rental,
   newReturns: ReturnedItemsData,
-  depositBack: number
+  depositBack: number,
 ): PartialReturnUpdate {
   const accepted: ReturnedItemsData = {};
   for (const [itemId, count] of Object.entries(newReturns)) {
@@ -47,7 +47,7 @@ export function buildPartialReturnUpdate(
   const isFullyReturned = latest.items.every(
     (itemId) =>
       getReturnedCopyCount(returned_items, itemId) >=
-      getCopyCount(latest.requested_copies, itemId)
+      getCopyCount(latest.requested_copies, itemId),
   );
 
   return {

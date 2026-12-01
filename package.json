@@ -1,8 +1,8 @@
 {
-  "name": "llka-ember",
+  "name": "llka-verwaltung",
   "version": "0.0.0",
   "private": true,
-  "description": "Small description for llka-ember goes here",
+  "description": "Small description for llka-verwaltung goes here",
   "repository": "",
   "license": "MIT",
   "author": "",
@@ -36,6 +36,7 @@
     "@babel/plugin-transform-runtime": "^7.29.7",
     "@babel/plugin-transform-typescript": "^7.29.9",
     "@babel/runtime": "^7.29.13",
+    "@ember-intl/vite": "^2.3.1",
     "@ember/app-tsconfig": "^2.1.0",
     "@ember/optional-features": "^3.0.0",
     "@ember/string": "^4.0.1",
@@ -59,11 +60,6 @@
     "@rollup/plugin-babel": "^7.1.0",
     "@types/qunit": "^2.19.14",
     "@types/rsvp": "^4.0.9",
-    "@warp-drive/core": "~5.8.2",
-    "@warp-drive/ember": "~5.8.2",
-    "@warp-drive/json-api": "~5.8.2",
-    "@warp-drive/legacy": "~5.8.2",
-    "@warp-drive/utilities": "~5.8.2",
     "babel-plugin-ember-template-compilation": "^4.0.1",
     "concurrently": "^9.2.5",
     "decorator-transforms": "^2.4.0",
@@ -82,7 +78,6 @@
     "eslint-plugin-ember": "^12.7.5",
     "eslint-plugin-n": "^17.24.0",
     "eslint-plugin-qunit": "^8.2.6",
-    "eslint-plugin-warp-drive": "^5.9.1",
     "globals": "^16.5.0",
     "prettier": "^3.9.10",
     "prettier-plugin-ember-template-tag": "^2.1.8",
@@ -99,7 +94,7 @@
     "vite": "^8.3.6"
   },
   "engines": {
-    "node": ">= 20.19.0"
+    "node": ">= 22.16.0"
   },
   "ember": {
     "edition": "octane"
@@ -112,6 +107,7 @@
     "date-fns": "^4.4.0",
     "ember-cli-flash": "^7.0.0",
     "ember-click-outside": "^6.1.1",
+    "ember-intl": "^9.4.2",
     "ember-provide-consume-context": "^0.10.0",
     "ember-truth-helpers": "^5.0.0",
     "libphonenumber-js": "^1.13.17",

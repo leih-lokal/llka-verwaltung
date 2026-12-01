@@ -84,10 +84,16 @@ function getPocketBaseUrl(): string {
       localStorage.removeItem(SERVER_URL_STORAGE_KEY);
     }
     // Fall back to environment variable or default
-    return (import.meta.env.VITE_POCKETBASE_URL as string | undefined) || 'http://localhost:8090';
+    return (
+      (import.meta.env.VITE_POCKETBASE_URL as string | undefined) ||
+      'http://localhost:8090'
+    );
   }
   // Server-side: use environment variable or default
-  return (import.meta.env.VITE_POCKETBASE_URL as string | undefined) || 'http://localhost:8090';
+  return (
+    (import.meta.env.VITE_POCKETBASE_URL as string | undefined) ||
+    'http://localhost:8090'
+  );
 }
 
 /**
@@ -121,7 +127,7 @@ function getSentAuthorization(headers: SendOptions['headers']): string | null {
 export function isRevokedSessionResponse(
   client: PocketBase,
   response: Response,
-  options?: SendOptions
+  options?: SendOptions,
 ): boolean {
   if (response.status !== 401) return false;
   const token = client.authStore.token;
@@ -135,7 +141,7 @@ export function isRevokedSessionResponse(
  */
 function createPocketBaseClient(): TypedPocketBase {
   const url = getPocketBaseUrl();
-  const client = new PocketBase(url) as TypedPocketBase;
+  const client: TypedPocketBase = new PocketBase(url);
 
   // Enable auto cancellation for duplicate requests
   client.autoCancellation(false);
@@ -144,7 +150,11 @@ function createPocketBaseClient(): TypedPocketBase {
   // 10-minute auth refresh. Clear the store on the first 401 instead;
   // authStore.onChange (useAuth) then routes to /login. The SDK still
   // throws the error to the caller as before.
-  client.afterSend = (response: Response, data: unknown, options?: SendOptions) => {
+  client.afterSend = (
+    response: Response,
+    data: unknown,
+    options?: SendOptions,
+  ) => {
     if (isRevokedSessionResponse(client, response, options)) {
       client.authStore.clear();
     }
@@ -179,6 +189,7 @@ function getPocketBaseClient(): TypedPocketBase {
 export const pb = new Proxy({} as TypedPocketBase, {
   get(target, prop) {
     const client = getPocketBaseClient();
+    // eslint-disable-next-line @typescript-eslint/unbound-method -- bound on the next line
     const value = client[prop as keyof TypedPocketBase];
     return typeof value === 'function' ? value.bind(client) : value;
   },

@@ -44,7 +44,7 @@ export const ITEM_STATUS_OPTIONS = Object.entries(ITEM_STATUS_LABELS).map(
   ([value, label]) => ({
     value,
     label,
-  })
+  }),
 );
 
 /**

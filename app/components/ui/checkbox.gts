@@ -34,7 +34,7 @@ class Checkbox extends Component<CheckboxSignature> {
       'peer border-input dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive size-4 shrink-0 rounded-[4px] border shadow-xs transition-shadow outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50',
       'data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:data-[state=checked]:bg-primary data-[state=checked]:border-primary',
       this.isChecked ? 'bg-primary text-primary-foreground' : '',
-      this.args.class
+      this.args.class,
     );
   }
 
@@ -55,7 +55,8 @@ class Checkbox extends Component<CheckboxSignature> {
     this.args.onCheckedChange?.(newChecked);
   };
 
-  <template>{{! template-lint-disable require-presentational-children }}
+  <template>
+    {{! template-lint-disable require-presentational-children }}
     <button
       aria-checked={{if this.isChecked "true" "false"}}
       class={{this.rootClasses}}
@@ -75,7 +76,8 @@ class Checkbox extends Component<CheckboxSignature> {
           <Check class="size-3.5" />
         </span>
       {{/if}}
-    </button></template>
+    </button>
+  </template>
 }
 
 export { Checkbox };

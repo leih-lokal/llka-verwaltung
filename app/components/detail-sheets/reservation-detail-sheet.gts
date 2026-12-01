@@ -1,3 +1,4 @@
+import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
@@ -49,13 +50,13 @@ import {
   type ReservationFormErrors,
   type ReservationFormValues,
 } from '@/lib/reservations/reservation-form';
+import { collections, pb } from '@/lib/pocketbase/client';
 import { cn } from '@/lib/utils';
 import {
   formatCurrency,
   formatDate,
   formatPhoneNumber,
 } from '@/lib/utils/formatting';
-import type DbService from '@/services/db';
 import type ToastService from '@/services/toast';
 import {
   ItemStatus,
@@ -93,6 +94,8 @@ export interface ReservationDetailSheetSignature {
 type TextField =
   'customerName' | 'customerPhone' | 'customerEmail' | 'comments';
 
+const PICKER_DEBOUNCE_MS = 300;
+
 const START_MONTH = new Date(2020, 0);
 const END_MONTH = new Date(2030, 11);
 
@@ -100,7 +103,6 @@ const pad4 = (iid: number) => String(iid).padStart(4, '0');
 const itemLabel = (item: Item) => `${item.name} (#${pad4(item.iid)})`;
 
 class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> {
-  @service declare db: DbService;
   @service declare toast: ToastService;
 
   @tracked isLoading = false;
@@ -111,11 +113,13 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
   @tracked newCustomerData: Partial<Customer> | null = null;
 
   @tracked customerSearch = '';
+  @tracked customerResults: Customer[] = [];
   @tracked selectedCustomer: Customer | null = null;
   @tracked customerSearchOpen = false;
   @tracked isSearchingCustomers = false;
 
   @tracked itemSearch = '';
+  @tracked itemResults: Item[] = [];
   @tracked selectedItems: Item[] = [];
   @tracked itemSearchOpen = false;
   @tracked isSearchingItems = false;
@@ -136,6 +140,20 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
   @tracked isDirty = false;
   submitted = false;
   defaults = '';
+  isSaving = false;
+  loadId = 0;
+  customerSearchTimer?: ReturnType<typeof setTimeout>;
+  itemSearchTimer?: ReturnType<typeof setTimeout>;
+
+  willDestroy() {
+    super.willDestroy();
+    clearTimeout(this.customerSearchTimer);
+    clearTimeout(this.itemSearchTimer);
+  }
+
+  get isGone() {
+    return isDestroying(this) || isDestroyed(this);
+  }
 
   get isNewReservation() {
     return !this.args.reservation?.id;
@@ -154,14 +172,6 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
       done: this.done,
       on_premises: this.onPremises,
     };
-  }
-
-  get customerResults() {
-    return searchCustomers(this.db.customers, this.customerSearch);
-  }
-
-  get itemResults() {
-    return searchItems(this.db.items, this.itemSearch);
   }
 
   get firstCustomerId() {
@@ -194,28 +204,37 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
     return this.pickup ? this.pickup.slice(11, 16) : '10:00';
   }
 
-  // Deferred so the db reads in load() do not become dependencies of this
-  // modifier: a later db write would re-run it and reset the form.
+  // Deferred: load() writes tracked state that this render has read.
   syncForm = modifier(
     (
       _element: HTMLElement,
       [reservation, open]: [ReservationExpanded | null, boolean],
     ) => {
+      // a customer lookup still running belongs to the previous reservation
+      const loadId = ++this.loadId;
       if (!open) return;
       queueMicrotask(() => {
-        if (!this.isDestroying) this.load(reservation);
+        if (!this.isGone && loadId === this.loadId) void this.load(reservation);
       });
     },
   );
 
-  load(reservation: ReservationExpanded | null) {
+  async load(reservation: ReservationExpanded | null) {
+    const loadId = this.loadId;
     if (reservation) {
-      this.selectedCustomer =
-        reservation.customer_iid && !reservation.is_new_customer
-          ? (this.db.customers.find(
-              (customer) => customer.iid === reservation.customer_iid,
-            ) ?? null)
-          : null;
+      let customer: Customer | null = null;
+      if (reservation.customer_iid && !reservation.is_new_customer) {
+        try {
+          customer = await collections
+            .customers()
+            .getFirstListItem<Customer>(`iid=${reservation.customer_iid}`);
+        } catch (err) {
+          if (this.isGone || loadId !== this.loadId) return;
+          console.error('Error loading customer:', err);
+        }
+        if (this.isGone || loadId !== this.loadId) return;
+      }
+      this.selectedCustomer = customer;
       this.selectedItems = reservation.expand?.items?.length
         ? reservation.expand.items
         : [];
@@ -285,12 +304,56 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
   };
 
   setCustomerSearch = (event: Event) => {
-    this.customerSearch = (event.target as HTMLInputElement).value;
+    const term = (event.target as HTMLInputElement).value;
+    this.customerSearch = term;
+    clearTimeout(this.customerSearchTimer);
+    if (term.length < 2) {
+      this.customerResults = [];
+      return;
+    }
+    this.customerSearchTimer = setTimeout(() => {
+      void this.runCustomerSearch(term);
+    }, PICKER_DEBOUNCE_MS);
   };
 
+  async runCustomerSearch(term: string) {
+    this.isSearchingCustomers = true;
+    try {
+      const results = await searchCustomers(term);
+      if (this.isGone) return;
+      if (term === this.customerSearch) this.customerResults = results;
+    } catch (err) {
+      console.error('Error searching customers:', err);
+    } finally {
+      if (!this.isGone) this.isSearchingCustomers = false;
+    }
+  }
+
   setItemSearch = (event: Event) => {
-    this.itemSearch = (event.target as HTMLInputElement).value;
+    const term = (event.target as HTMLInputElement).value;
+    this.itemSearch = term;
+    clearTimeout(this.itemSearchTimer);
+    if (term.length < 2) {
+      this.itemResults = [];
+      return;
+    }
+    this.itemSearchTimer = setTimeout(() => {
+      void this.runItemSearch(term);
+    }, PICKER_DEBOUNCE_MS);
   };
+
+  async runItemSearch(term: string) {
+    this.isSearchingItems = true;
+    try {
+      const results = await searchItems(term);
+      if (this.isGone) return;
+      if (term === this.itemSearch) this.itemResults = results;
+    } catch (err) {
+      console.error('Error searching items:', err);
+    } finally {
+      if (!this.isGone) this.isSearchingItems = false;
+    }
+  }
 
   setCustomerSearchOpen = (open: boolean) => {
     this.customerSearchOpen = open;
@@ -317,7 +380,7 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
   };
 
   itemThumbnailUrl = (item: Item) =>
-    this.db.itemImageUrl(item, item.images[0] ?? '');
+    pb.files.getURL(item, item.images[0] ?? '', { thumb: '40x40f' });
 
   isItemSelected = (item: Item) =>
     this.selectedItems.some((selected) => selected.id === item.id);
@@ -329,6 +392,7 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
     this.autofillCustomer();
     this.customerSearchOpen = false;
     this.customerSearch = '';
+    this.customerResults = [];
   };
 
   handleAddItem = (item: Item) => {
@@ -348,6 +412,7 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
     this.markDirty();
     this.itemSearchOpen = false;
     this.itemSearch = '';
+    this.itemResults = [];
   };
 
   handleRemoveItem = (itemId: string) => {
@@ -388,69 +453,78 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
       document.getElementById('customer_email')?.focus();
     }
     if (Object.keys(this.errors).length > 0) return;
-    this.handleSave(values);
+    void this.handleSave(values);
   };
 
-  handleSave(data: ReservationFormValues) {
-    const protectedItems = this.selectedItems.filter(
-      (item) => item.is_protected,
-    );
-    if (protectedItems.length > 0) {
-      const itemNames = protectedItems.map(itemLabel).join(', ');
-      this.toast.error(
-        `Folgende Artikel sind geschützt und können nicht reserviert werden: ${itemNames}`,
+  async handleSave(data: ReservationFormValues) {
+    // Enter in a field submits even while the save button is disabled
+    if (this.isSaving) return;
+    this.isSaving = true;
+    this.isLoading = true;
+    try {
+      const protectedItems = this.selectedItems.filter(
+        (item) => item.is_protected,
       );
-      return;
-    }
+      if (protectedItems.length > 0) {
+        const itemNames = protectedItems.map(itemLabel).join(', ');
+        this.toast.error(
+          `Folgende Artikel sind geschützt und können nicht reserviert werden: ${itemNames}`,
+        );
+        return;
+      }
 
-    const unavailableItems = this.selectedItems.filter(
-      (item) =>
-        item.status !== ItemStatus.InStock &&
-        item.status !== ItemStatus.Reserved,
-    );
-    if (unavailableItems.length > 0) {
-      const itemNames = unavailableItems.map(itemLabel).join(', ');
-      this.toast.error(`Folgende Artikel sind nicht verfügbar: ${itemNames}`);
-      return;
-    }
-
-    const formData: Partial<ReservationExpanded> = {
-      customer_iid: data.is_new_customer ? 0 : (data.customer_iid ?? 0),
-      customer_name: data.customer_name,
-      customer_phone: formatPhoneNumber(data.customer_phone || ''),
-      customer_email: data.customer_email,
-      is_new_customer: data.is_new_customer,
-      items: data.item_ids,
-      pickup: fromLocalInput(data.pickup).toISOString(),
-      comments: data.comments,
-      done: data.done,
-      on_premises: data.on_premises,
-      expand: {
-        items: data.item_ids
-          .map((id) => this.db.items.find((item) => item.id === id))
-          .filter((item): item is Item => !!item),
-      },
-    };
-
-    let savedReservation: Reservation;
-    const reservation = this.args.reservation;
-    if (this.isNewReservation) {
-      savedReservation = this.db.create<Reservation>('reservations', formData);
-      this.toast.success('Reservierung erfolgreich erstellt');
-    } else if (reservation) {
-      savedReservation = this.db.update<Reservation>(
-        'reservations',
-        reservation.id,
-        formData,
+      const unavailableItems = this.selectedItems.filter(
+        (item) =>
+          item.status !== ItemStatus.InStock &&
+          item.status !== ItemStatus.Reserved,
       );
-      this.toast.success('Reservierung erfolgreich aktualisiert');
-    } else {
-      return;
-    }
+      if (unavailableItems.length > 0) {
+        const itemNames = unavailableItems.map(itemLabel).join(', ');
+        this.toast.error(`Folgende Artikel sind nicht verfügbar: ${itemNames}`);
+        return;
+      }
 
-    this.isDirty = false;
-    this.args.onSave?.(savedReservation);
-    this.args.onOpenChange(false);
+      // customer_iid is a number field: 0 means none
+      const formData: Partial<Reservation> = {
+        customer_iid: data.is_new_customer ? 0 : (data.customer_iid ?? 0),
+        customer_name: data.customer_name,
+        customer_phone: formatPhoneNumber(data.customer_phone || ''),
+        customer_email: data.customer_email ?? '',
+        is_new_customer: data.is_new_customer,
+        items: data.item_ids,
+        pickup: fromLocalInput(data.pickup).toISOString(),
+        comments: data.comments ?? '',
+        done: data.done,
+        on_premises: data.on_premises,
+      };
+
+      let savedReservation: Reservation;
+      const reservation = this.args.reservation;
+      if (this.isNewReservation) {
+        savedReservation = await collections
+          .reservations()
+          .create<Reservation>(formData);
+        this.toast.success('Reservierung erfolgreich erstellt');
+      } else if (reservation) {
+        savedReservation = await collections
+          .reservations()
+          .update<Reservation>(reservation.id, formData);
+        this.toast.success('Reservierung erfolgreich aktualisiert');
+      } else {
+        return;
+      }
+      if (this.isGone) return;
+
+      this.isDirty = false;
+      this.args.onSave?.(savedReservation);
+      this.args.onOpenChange(false);
+    } catch (err) {
+      console.error('Error saving reservation:', err);
+      this.toast.error('Fehler beim Speichern der Reservierung');
+    } finally {
+      this.isSaving = false;
+      if (!this.isGone) this.isLoading = false;
+    }
   }
 
   handleSheetOpenChange = (open: boolean) => {
@@ -487,15 +561,24 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
     this.showDeleteDialog = false;
   };
 
-  handleDelete = () => {
+  handleDelete = async () => {
     const reservation = this.args.reservation;
     if (!reservation?.id) return;
-    this.db.remove('reservations', reservation.id);
-    this.toast.success('Reservierung erfolgreich gelöscht');
-    this.showDeleteDialog = false;
-    this.isDirty = false;
-    this.args.onSave?.(reservation);
-    this.args.onOpenChange(false);
+    this.isLoading = true;
+    try {
+      await collections.reservations().delete(reservation.id);
+      this.toast.success('Reservierung erfolgreich gelöscht');
+      if (this.isGone) return;
+      this.showDeleteDialog = false;
+      this.isDirty = false;
+      this.args.onSave?.(reservation);
+      this.args.onOpenChange(false);
+    } catch (err) {
+      console.error('Error deleting reservation:', err);
+      this.toast.error('Fehler beim Löschen der Reservierung');
+    } finally {
+      if (!this.isGone) this.isLoading = false;
+    }
   };
 
   handleConvert = () => {

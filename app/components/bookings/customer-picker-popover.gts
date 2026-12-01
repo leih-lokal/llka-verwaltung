@@ -5,7 +5,6 @@
 
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
-import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
@@ -27,11 +26,10 @@ import {
 } from '@/components/ui/popover';
 import {
   COMMAND_GROUP_CLASS,
-  searchCustomers,
+  CustomerSearch,
   selectFirstItem,
 } from '@/lib/bookings/customer-search';
 
-import type DbService from '@/services/db';
 import type { Customer } from '@/types';
 
 import UserIcon from '~icons/lucide/user';
@@ -66,17 +64,20 @@ const paddedIid = (customer: Customer) => String(customer.iid).padStart(4, '0');
 
 // Rendered only while the popover is open, so its state starts empty on each open
 class PickerBody extends Component<PickerBodySignature> {
-  @service declare db: DbService;
-
-  @tracked search = '';
+  customers = new CustomerSearch(this);
   @tracked manualName = '';
   @tracked quantity = 1;
-  isSearching = false;
+
+  get search() {
+    return this.customers.term;
+  }
 
   get results() {
-    return this.search.length < 2
-      ? []
-      : searchCustomers(this.db.customers, this.search);
+    return this.customers.results;
+  }
+
+  get isSearching() {
+    return this.customers.isSearching;
   }
 
   get notFound() {
@@ -97,7 +98,7 @@ class PickerBody extends Component<PickerBodySignature> {
   }
 
   setSearch = (e: Event) => {
-    this.search = (e.target as HTMLInputElement).value;
+    this.customers.setTerm((e.target as HTMLInputElement).value);
   };
 
   setManualName = (e: Event) => {

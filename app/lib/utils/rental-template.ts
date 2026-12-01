@@ -22,7 +22,7 @@ export const DEFAULT_LOAN_DAYS = 7;
  */
 export function getDefaultExpectedDate(
   pickup?: string | null,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): Date {
   let start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
@@ -34,7 +34,7 @@ export function getDefaultExpectedDate(
       const pickupDay = new Date(
         pickupDate.getFullYear(),
         pickupDate.getMonth(),
-        pickupDate.getDate()
+        pickupDate.getDate(),
       );
       if (pickupDay > start) {
         start = pickupDay;
@@ -45,7 +45,7 @@ export function getDefaultExpectedDate(
   return new Date(
     start.getFullYear(),
     start.getMonth(),
-    start.getDate() + DEFAULT_LOAN_DAYS
+    start.getDate() + DEFAULT_LOAN_DAYS,
   );
 }
 
@@ -55,11 +55,12 @@ export function getDefaultExpectedDate(
  */
 export function calculateRentalDeposit(
   items: Pick<Item, 'id' | 'deposit'>[],
-  requestedCopies?: InstanceData
+  requestedCopies?: InstanceData,
 ): number {
   return items.reduce(
-    (sum, item) => sum + (item.deposit || 0) * getCopyCount(requestedCopies, item.id),
-    0
+    (sum, item) =>
+      sum + (item.deposit || 0) * getCopyCount(requestedCopies, item.id),
+    0,
   );
 }
 
@@ -95,7 +96,8 @@ export function buildRentalTemplate({
     deposit_back: 0,
     rented_on: dateToLocalString(now),
     returned_on: '',
-    expected_on: expectedOn || dateToLocalString(getDefaultExpectedDate(pickup, now)),
+    expected_on:
+      expectedOn || dateToLocalString(getDefaultExpectedDate(pickup, now)),
     extended_on: '',
     remark: remark || '',
     employee: '',
@@ -124,7 +126,7 @@ export interface RentalTemplateOptions {
  * Creates a rental template by fetching customer and items from IIDs
  */
 export async function createRentalTemplate(
-  options: RentalTemplateOptions
+  options: RentalTemplateOptions,
 ): Promise<RentalExpanded | null> {
   const { customerIid, itemIids, pickup, comments } = options;
 
@@ -149,8 +151,8 @@ export async function createRentalTemplate(
       try {
         items = await Promise.all(
           itemIids.map((iid) =>
-            collections.items().getFirstListItem<Item>(`iid=${iid}`)
-          )
+            collections.items().getFirstListItem<Item>(`iid=${iid}`),
+          ),
         );
       } catch (err) {
         console.error('Error fetching items:', err);

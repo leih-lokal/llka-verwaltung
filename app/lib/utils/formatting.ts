@@ -4,7 +4,11 @@
 
 import { format, differenceInCalendarDays, parseISO } from 'date-fns';
 import { de } from 'date-fns/locale';
-import { parsePhoneNumberFromString, type CountryCode, type PhoneNumber } from 'libphonenumber-js/min';
+import {
+  parsePhoneNumberFromString,
+  type CountryCode,
+  type PhoneNumber,
+} from 'libphonenumber-js/min';
 import { RentalStatus, type Rental } from '@/types';
 import { getRentalReturnStatus } from './partial-returns';
 
@@ -33,16 +37,20 @@ const businessDayFormatter = new Intl.DateTimeFormat('en-US', {
  */
 export function toBusinessDay(value: string | Date | null | undefined): string {
   if (!value) return '';
-  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+    return value;
   const date = typeof value === 'string' ? parseISO(value) : value;
   if (isNaN(date.getTime())) return '';
   const parts = Object.fromEntries(
-    businessDayFormatter.formatToParts(date).map((p) => [p.type, p.value])
+    businessDayFormatter.formatToParts(date).map((p) => [p.type, p.value]),
   );
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
-function parsePhone(phone: string, country: CountryCode): PhoneNumber | undefined {
+function parsePhone(
+  phone: string,
+  country: CountryCode,
+): PhoneNumber | undefined {
   const trimmed = phone?.trim();
   return trimmed ? parsePhoneNumberFromString(trimmed, country) : undefined;
 }
@@ -52,7 +60,7 @@ function parsePhone(phone: string, country: CountryCode): PhoneNumber | undefine
  */
 export function formatDate(
   date: string | Date,
-  formatStr: string = 'dd.MM.yyyy'
+  formatStr: string = 'dd.MM.yyyy',
 ): string {
   try {
     const dateObj = typeof date === 'string' ? parseISO(date) : date;
@@ -121,7 +129,7 @@ export function calculateRentalStatus(rental: Rental): RentalStatus {
  */
 export function calculateDaysOverdue(
   returned_on: string | null | undefined,
-  expected_on: string
+  expected_on: string,
 ): number {
   // If already returned, no overdue
   if (returned_on) {
@@ -136,7 +144,7 @@ export function calculateDaysOverdue(
 
   return differenceInCalendarDays(
     localStringToDate(toBusinessDay(new Date())),
-    localStringToDate(dueDay)
+    localStringToDate(dueDay),
   );
 }
 
@@ -145,7 +153,7 @@ export function calculateDaysOverdue(
  */
 export function formatPhoneNumber(
   phone: string,
-  defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY
+  defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY,
 ): string {
   if (!phone?.trim()) return '';
   return parsePhone(phone, defaultCountry)?.formatInternational() ?? phone;
@@ -156,7 +164,7 @@ export function formatPhoneNumber(
  */
 export function formatPhoneNumberForTel(
   phone: string,
-  defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY
+  defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY,
 ): string {
   if (!phone?.trim()) return '';
   return parsePhone(phone, defaultCountry)?.number ?? phone;
@@ -167,7 +175,7 @@ export function formatPhoneNumberForTel(
  */
 export function isValidPhoneNumber(
   phone: string,
-  defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY
+  defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY,
 ): boolean {
   if (!phone?.trim()) return true;
   return parsePhone(phone, defaultCountry)?.isValid() ?? false;

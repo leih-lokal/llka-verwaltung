@@ -7,14 +7,15 @@
     "resolveJsonModule": true,
     "paths": {
       "@/*": ["./app/*"],
-      "llka-ember/tests/*": ["./tests/*"],
-      "llka-ember/*": ["./app/*"],
+      "llka-verwaltung/tests/*": ["./tests/*"],
+      "llka-verwaltung/*": ["./app/*"],
       "*": ["./types/*"]
     },
     "types": [
       "ember-source/types",
       "@embroider/core/virtual",
       "vite/client",
+      "@ember-intl/vite/virtual",
       "@glint/ember-tsc/types"
     ]
   }

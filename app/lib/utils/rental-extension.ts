@@ -3,7 +3,11 @@
  */
 
 import { addDays } from 'date-fns';
-import { dateToLocalString, localStringToDate, toBusinessDay } from './formatting';
+import {
+  dateToLocalString,
+  localStringToDate,
+  toBusinessDay,
+} from './formatting';
 
 /**
  * New expected_on (YYYY-MM-DD) when extending a rental by `days` calendar days.
@@ -16,7 +20,7 @@ import { dateToLocalString, localStringToDate, toBusinessDay } from './formattin
 export function extendedDueDate(
   expectedOn: string | null | undefined,
   days: number,
-  now: Date = new Date()
+  now: Date = new Date(),
 ): string {
   const today = toBusinessDay(now);
   const due = toBusinessDay(expectedOn);

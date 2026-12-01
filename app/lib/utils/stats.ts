@@ -21,8 +21,8 @@ export interface ChartDataPoint {
  */
 function formatMonthLabel(monthKey: string): string {
   try {
-    // Parse YYYY-MM format by adding day
-    const date = parseISO(`${monthKey}-01`);
+    // the backend sends YYYY-MM-01, older versions YYYY-MM
+    const date = parseISO(`${monthKey.slice(0, 7)}-01`);
     // Format as "Jan 2024" in German locale
     return format(date, 'MMM yyyy', { locale: de });
   } catch {

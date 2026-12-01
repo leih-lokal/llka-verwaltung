@@ -1,4 +1,13 @@
+import {
+  isDestroyed,
+  isDestroying,
+  registerDestructor,
+} from '@ember/destroyable';
+import { tracked } from '@glimmer/tracking';
 import { modifier } from 'ember-modifier';
+
+import { buildCustomerSearchFilter } from '@/lib/filters/filter-utils';
+import { collections } from '@/lib/pocketbase/client';
 
 import type { Customer } from '@/types';
 
@@ -25,39 +34,46 @@ export const selectFirstItem = modifier(
 );
 
 /**
- * In-memory version of buildCustomerSearchFilter plus the pickers' sort and
- * limit: digits match the iid exactly; otherwise first or last name contains
- * the term, and "First Last" also matches both names in either order.
+ * Customer search of the booking pickers: a 300 ms debounce, then the
+ * server query of the React pickers. `owner` is the component that uses it.
  */
-export function searchCustomers(
-  customers: Customer[],
-  term: string,
-): Customer[] {
-  if (/^\d+$/.test(term)) {
-    const iid = parseInt(term, 10);
-    return customers.filter((c) => c.iid === iid).slice(0, 20);
+export class CustomerSearch {
+  @tracked term = '';
+  @tracked results: Customer[] = [];
+  @tracked isSearching = false;
+
+  private timer?: ReturnType<typeof setTimeout>;
+
+  constructor(private owner: object) {
+    registerDestructor(owner, () => clearTimeout(this.timer));
   }
 
-  const contains = (value: string | undefined, part: string) =>
-    (value ?? '').toLowerCase().includes(part.toLowerCase());
+  setTerm = (term: string) => {
+    this.term = term;
+    clearTimeout(this.timer);
+    if (term.length < 2) {
+      this.results = [];
+      return;
+    }
+    this.timer = setTimeout(() => void this.run(term), 300);
+  };
 
-  const trimmed = term.trim();
-  const [first, ...rest] = trimmed.split(/\s+/);
-  const last = rest.join(' ');
+  private async run(term: string) {
+    const gone = () => isDestroying(this.owner) || isDestroyed(this.owner);
 
-  return customers
-    .filter(
-      (c) =>
-        (trimmed.includes(' ') &&
-          ((contains(c.firstname, first) && contains(c.lastname, last)) ||
-            (contains(c.firstname, last) && contains(c.lastname, first)))) ||
-        contains(c.firstname, trimmed) ||
-        contains(c.lastname, trimmed),
-    )
-    .sort(
-      (a, b) =>
-        a.lastname.localeCompare(b.lastname) ||
-        a.firstname.localeCompare(b.firstname),
-    )
-    .slice(0, 20);
+    this.isSearching = true;
+    try {
+      const result = await collections.customers().getList<Customer>(1, 20, {
+        filter: buildCustomerSearchFilter(term),
+        sort: /^\d+$/.test(term) ? 'iid' : 'lastname,firstname',
+      });
+      // a response for an older term must not replace newer results
+      if (gone() || term !== this.term) return;
+      this.results = result.items;
+    } catch (err) {
+      console.error('Error searching customers:', err);
+    } finally {
+      if (!gone()) this.isSearching = false;
+    }
+  }
 }

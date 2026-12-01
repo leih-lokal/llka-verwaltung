@@ -21,14 +21,16 @@ export function formatAction(action: RealtimeAction): string {
 /**
  * Log subscription event to console (development only)
  */
-export function logRealtimeEvent<T extends { id?: string; collectionName?: string }>(
-  event: RealtimeEvent<T>,
-  collectionName?: string
-): void {
+export function logRealtimeEvent<
+  T extends { id?: string; collectionName?: string },
+>(event: RealtimeEvent<T>, collectionName?: string): void {
   if (import.meta.env.DEV) {
-    const collection = collectionName || event.record.collectionName || 'unknown';
+    const collection =
+      collectionName || event.record.collectionName || 'unknown';
     const recordId = event.record.id || 'unknown';
-    console.log(`[Realtime] ${collection} ${recordId} was ${formatAction(event.action)}`);
+    console.log(
+      `[Realtime] ${collection} ${recordId} was ${formatAction(event.action)}`,
+    );
   }
 }
 
@@ -61,7 +63,9 @@ let dropped = false;
 let subscribeFailed = false;
 let graceTimer: ReturnType<typeof setTimeout> | null = null;
 
-let connectionSnapshot: RealtimeConnectionInfo = { state: ConnectionState.Connected };
+let connectionSnapshot: RealtimeConnectionInfo = {
+  state: ConnectionState.Connected,
+};
 const connectionListeners = new Set<() => void>();
 const reconnectListeners = new Set<() => void>();
 const instrumentedServices = new WeakSet<object>();
@@ -117,7 +121,8 @@ export function refreshRealtimeConnectionState(): void {
     dropped = false;
     subscribeFailed = false;
     const stillConnected =
-      connectionSnapshot.state === ConnectionState.Connected && lastConnected !== undefined;
+      connectionSnapshot.state === ConnectionState.Connected &&
+      lastConnected !== undefined;
     setConnectionSnapshot({
       state: ConnectionState.Connected,
       lastConnected: stillConnected ? lastConnected : new Date(),
@@ -139,7 +144,11 @@ export function refreshRealtimeConnectionState(): void {
 
   if (subscribeFailed || elapsed >= OUTAGE_GRACE_MS) {
     clearGraceTimer();
-    setConnectionSnapshot({ state: ConnectionState.Error, error: OUTAGE_MESSAGE, lastConnected });
+    setConnectionSnapshot({
+      state: ConnectionState.Error,
+      error: OUTAGE_MESSAGE,
+      lastConnected,
+    });
     return;
   }
 
@@ -206,7 +215,9 @@ export function getRealtimeConnectionState(): RealtimeConnectionInfo {
 }
 
 /** useSyncExternalStore: connection info changes */
-export function subscribeRealtimeConnectionState(listener: () => void): () => void {
+export function subscribeRealtimeConnectionState(
+  listener: () => void,
+): () => void {
   connectionListeners.add(listener);
   return () => {
     connectionListeners.delete(listener);
