@@ -12,6 +12,7 @@ import type RouterService from '@ember/routing/router-service';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import { eq } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { CustomerDetailSheet } from '@/components/detail-sheets/customer-detail-sheet';
 import { FilterPopover } from '@/components/search/filter-popover';
 import { SearchBar } from '@/components/search/search-bar';
@@ -35,6 +36,7 @@ import { collections } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import { customersColumnConfig } from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
+import { currentLocale, translate } from '@/lib/i18n';
 import { enrichCustomersWithStats } from '@/lib/utils/customer-stats';
 import { HighlightColor, type Customer, type CustomerWithStats } from '@/types';
 import History from '~icons/lucide/rotate-ccw-clock';
@@ -45,18 +47,25 @@ import Plus from '~icons/lucide/plus';
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['iid', 'name'];
 
-const HEADER_LABELS: Record<string, string> = {
-  iid: 'ID',
-  name: 'Name',
-  email: 'Email',
-  phone: 'Telefon',
-  street: 'Straße',
-  postal_code: 'PLZ',
-  city: 'Stadt',
-  registered_on: 'Registriert',
-  renewed_on: 'Verlängert',
-  remark: 'Bemerkung',
-};
+/** Columns with a text header (customers.column.*); the others show an icon */
+const TEXT_HEADER_COLUMNS = new Set([
+  'iid',
+  'name',
+  'email',
+  'phone',
+  'street',
+  'postal_code',
+  'city',
+  'registered_on',
+  'renewed_on',
+  'remark',
+]);
+
+function headerLabel(id: string) {
+  return TEXT_HEADER_COLUMNS.has(id)
+    ? translate(`customers.column.${id.replace(/_/g, '-')}`)
+    : undefined;
+}
 
 const SEARCH_DEBOUNCE_MS = 500;
 const PER_PAGE = 50;
@@ -66,11 +75,14 @@ function paddedIid(customer: Customer) {
 }
 
 function openLabel(customer: Customer) {
-  return `Kund:in ${paddedIid(customer)} ${customer.firstname} ${customer.lastname} öffnen`;
+  return translate('customers.list.open-row', {
+    iid: paddedIid(customer),
+    name: `${customer.firstname} ${customer.lastname}`,
+  });
 }
 
 function localDate(value?: string) {
-  return value ? new Date(value).toLocaleDateString('de-DE') : '—';
+  return value ? new Date(value).toLocaleDateString(currentLocale()) : '—';
 }
 
 function rowClass(customer: Customer) {
@@ -240,7 +252,9 @@ export class CustomersPage extends Component {
       if (isStale()) return;
       console.error('Error fetching customers:', err);
       this.error =
-        err instanceof Error ? err.message : 'Fehler beim Laden der Kund:innen';
+        err instanceof Error
+          ? err.message
+          : translate('customers.list.load-error');
     } finally {
       if (!isStale()) {
         this.isLoading = false;
@@ -311,7 +325,7 @@ export class CustomersPage extends Component {
       const direction = this.sort.direction(id);
       return {
         id,
-        label: HEADER_LABELS[id],
+        label: headerLabel(id),
         direction,
         ariaSort: ariaSort(direction),
       };
@@ -361,7 +375,7 @@ export class CustomersPage extends Component {
         <div class="flex gap-2">
           <Button @size="sm" @class="h-10" {{on "click" this.newCustomer}}>
             <Plus class="size-4 mr-2" />
-            Neu
+            {{t "common.new"}}
           </Button>
           <FilterPopover
             @open={{this.filters.isFilterPopoverOpen}}
@@ -377,7 +391,7 @@ export class CustomersPage extends Component {
               <SearchBar
                 @value={{this.searchQuery}}
                 @onChange={{this.setSearchQuery}}
-                @placeholder="Kund:innen suchen..."
+                @placeholder={{t "customers.list.search"}}
                 @disabled={{this.isLoading}}
                 @filters={{this.filters.activeFilters}}
                 @onRemoveFilter={{this.removeFilter}}
@@ -408,13 +422,16 @@ export class CustomersPage extends Component {
               aria-hidden="true"
               class="h-8 w-8 animate-spin border-4 border-primary border-t-transparent"
             ></div>
-            <span class="sr-only">Lädt…</span>
+            <span class="sr-only">{{t "common.loading"}}</span>
           </div>
         {{else if this.error}}
           <div class="text-center py-8">
-            <p class="text-destructive font-medium">Fehler: {{this.error}}</p>
+            <p class="text-destructive font-medium">{{t
+                "common.error"
+                error=this.error
+              }}</p>
             <p class="text-sm text-muted-foreground mt-2">
-              Bitte überprüfen Sie Ihre PocketBase-Verbindung
+              {{t "common.connection-hint"}}
             </p>
           </div>
         {{else if this.customers.length}}
@@ -423,21 +440,27 @@ export class CustomersPage extends Component {
               <tr class="border-b-2 border-primary">
                 {{#each this.headerCells key="id" as |cell|}}
                   {{#if (eq cell.id "active_rentals")}}
-                    <th class={{this.headerCellClass}} title="Aktive Ausleihen">
+                    <th
+                      class={{this.headerCellClass}}
+                      title={{t "customers.column.active-rentals"}}
+                    >
                       <Package class="size-4" />
                     </th>
                   {{else if (eq cell.id "total_rentals")}}
-                    <th class={{this.headerCellClass}} title="Gesamt Ausleihen">
+                    <th
+                      class={{this.headerCellClass}}
+                      title={{t "customers.list.total-rentals-title"}}
+                    >
                       <History class="size-4" />
                     </th>
                   {{else if (eq cell.id "newsletter")}}
                     <th
                       class={{this.headerCellClass}}
-                      title="Newsletter"
+                      title={{t "customers.column.newsletter"}}
                       aria-sort={{cell.ariaSort}}
                     >
                       <SortableHeader
-                        @ariaLabel="Newsletter"
+                        @ariaLabel={{t "customers.column.newsletter"}}
                         @sortDirection={{cell.direction}}
                         @onSort={{fn this.toggleSort cell.id}}
                       >
@@ -561,7 +584,11 @@ export class CustomersPage extends Component {
                       </td>
                     {{else if (eq columnId "newsletter")}}
                       <td class={{this.cellClass "px-4 py-3 text-sm"}}>
-                        {{if customer.newsletter "Ja" "Nein"}}
+                        {{if
+                          customer.newsletter
+                          (t "common.yes")
+                          (t "common.no")
+                        }}
                       </td>
                     {{else if (eq columnId "remark")}}
                       <td class={{this.cellClass "px-4 py-3 text-sm"}}>
@@ -587,7 +614,7 @@ export class CustomersPage extends Component {
                   class="h-6 w-6 animate-spin border-4 border-primary border-t-transparent"
                 ></div>
                 <span class="ml-2 text-sm text-muted-foreground">
-                  Lädt mehr...
+                  {{t "common.loading-more"}}
                 </span>
               </div>
             {{/if}}
@@ -596,7 +623,7 @@ export class CustomersPage extends Component {
           {{#unless this.hasMore}}
             <div class="text-center py-4">
               <p class="text-sm text-muted-foreground">
-                Alle Kund:innen geladen
+                {{t "customers.list.all-loaded"}}
               </p>
             </div>
           {{/unless}}

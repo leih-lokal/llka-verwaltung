@@ -6,6 +6,194 @@ category:
   kitchen: Küche
   leisure: Freizeit
   other: Sonstige
+common:
+  back: Zurück
+  cancel: Abbrechen
+  close: Schließen
+  connection-hint: Bitte überprüfen Sie Ihre PocketBase-Verbindung
+  delete: Löschen
+  edit: Bearbeiten
+  error: "Fehler: {error}"
+  loading: Lädt…
+  loading-more: Lädt mehr...
+  new: Neu
+  "no": Nein
+  print: Drucken
+  save: Speichern
+  saving: Speichern...
+  show-all: "Alle {count} anzeigen"
+  show-less: Weniger anzeigen
+  "yes": Ja
+customers:
+  column:
+    active-rentals: Aktive Ausleihen
+    city: Stadt
+    email: Email
+    iid: ID
+    name: Name
+    newsletter: Newsletter
+    phone: Telefon
+    postal-code: PLZ
+    registered-on: Registriert
+    remark: Bemerkung
+    renewed-on: Verlängert
+    street: Straße
+    total-rentals: Alle Ausleihen
+  field:
+    city: Stadt
+    email: E-Mail *
+    firstname: Vorname *
+    highlight-color: Markierungsfarbe
+    iid: ID *
+    lastname: Nachname *
+    newsletter: Newsletter *
+    phone: Telefon *
+    postal-code: PLZ
+    registered-on: Registriert am
+    remark: Bemerkung
+    renewed-on: Verlängert am
+    street: Straße
+  filter:
+    choose-date: Datum auswählen
+    highlight: Markierung
+    highlight-green: Grün (Team-Mitglied)
+    newsletter: Newsletter
+    registered-on: Registrierungsdatum
+    renewed-on: Verlängerungsdatum
+  list:
+    all-loaded: Alle Kund:innen geladen
+    load-error: Fehler beim Laden der Kund:innen
+    open-row: "Kund:in {iid} {name} öffnen"
+    search: Kund:innen suchen...
+    total-rentals-title: Gesamt Ausleihen
+  print:
+    active-rentals: Aktive Leihvorgänge
+    comment: Kommentar
+    expected-on: Zurückerwartet
+    history-limited: "Zeigt die letzten 10 von {count} Leihvorgängen"
+    history-title: Leihverlauf (letzte 10)
+    info: Nutzerinformation
+    internal: Dies ist ein internes Dokument und dient nur zur Information.
+    item-count: "{count} Artikel"
+    items: Artikel
+    newsletter: "Newsletter:"
+    no-active-rentals: Keine aktiven Leihvorgänge
+    no-open-reservations: Keine offenen Reservierungen
+    no-rentals: Keine Leihvorgänge
+    open-reservations: Offene Reservierungen
+    overdue-hint: Dieser Nutzer hat überfällige Rückgaben. Bitte kontaktieren.
+    overdue-title: "Überfällige Leihvorgänge: {count}"
+    pickup: Abholung
+    printed-on: "Gedruckt am {date}"
+    registered-on: "Registriert am:"
+    remark: "Wichtige Bemerkung:"
+    renewed-on: "Verlängert am:"
+    rented-on: Ausgeliehen
+    returned-on: Zurückgegeben
+    status: Status
+    title: Nutzerdetails
+    total-rentals: Gesamt Ausleihen
+  sheet:
+    choose-date: Datum auswählen
+    choose-date-placeholder: Datum auswählen...
+    created: Nutzer:in erfolgreich erstellt
+    delete:
+      description: Möchten Sie diesen Nutzer wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.
+      title: Nutzer löschen?
+    delete-error: Fehler beim Löschen des Nutzers
+    deleted: Nutzer:in erfolgreich gelöscht
+    discard:
+      confirm: Verwerfen
+      description: Sie haben ungespeicherte Änderungen. Möchten Sie diese wirklich verwerfen?
+      title: Änderungen verwerfen?
+    highlighted: Markierter Nutzer
+    history:
+      empty: Keine Leihvorgänge
+      items: Artikel
+      rented-on: Ausgeliehen
+      returned-on: Zurückgegeben
+      status: Status
+      title: Leihverlauf
+    important-note: "Wichtige Notiz:"
+    new-title: Neuer Nutzer
+    next-iid-error: Nächste freie ID konnte nicht geladen werden. Bitte ID manuell eintragen.
+    no-contact: Keine Kontaktinformationen hinterlegt
+    popup-blocked: Popup-Fenster wurde blockiert. Bitte erlauben Sie Pop-ups für diese Seite.
+    print-error: Fehler beim Erstellen des Druckdokuments
+    registered: "Registriert: {date}"
+    renewed: "Verlängert: {date}"
+    reservations:
+      comment: Kommentar
+      done: Erledigt
+      empty: Keine Reservierungen
+      open: Offen
+      pickup: Abholung
+      title: Reservierungen
+    save-error: Fehler beim Speichern des Nutzers
+    section:
+      additional: Zusätzliche Informationen
+      address: Adresse
+      basic: Basisdaten
+      registration: Registrierung
+    stats:
+      active-rentals: Aktive Leihvorgänge
+      open-reservations: Offene Reservierungen
+      total-rentals: Gesamt Ausleihen
+    today: Heute
+    updated: Nutzer:in erfolgreich aktualisiert
+  validation:
+    email-invalid: Ungültige E-Mail-Adresse
+    firstname-required: Vorname ist erforderlich
+    iid-integer: "Invalid input: expected int, received number"
+    iid-min: ID muss mindestens 1 sein
+    iid-required: ID ist erforderlich
+    lastname-required: Nachname ist erforderlich
+    newsletter-required: Bitte Ja oder Nein wählen
+    phone-invalid: Ungültige Telefonnummer
+docs:
+  customer-form: |
+    ## Basisdaten
+
+    ### ID
+    Die eindeutige Nutzer-ID wird automatisch vergeben. Das ist normalerweise die nächst-höhere Zahl, basierend auf der höchsten ID in der Datenbank. **Bitte ändere die ID nur, wenn du weißt, was du tust.**
+
+    ### Vorname & Nachname
+    Der vollständige Name des Kunden. **Pflichtfelder**: Beide Felder müssen ausgefüllt sein.
+
+    ### E-Mail
+    E-Mail-Adresse für Benachrichtigungen und Newsletter. Auch wenn dieses Feld nicht erforderlich ist, sollte jeder Nutzer eine E-Mail-Adresse haben.
+
+    ### Telefon
+    Telefonnummer für Rückfragen und Erinnerungen.
+
+    ### Straße & Hausnummer
+    Vollständige Straßenadresse. **Beispiel**: "Musterstraße 42a". Hier sind auch Zusatzinformationen wie C/O oder Apartmentnummer möglich.
+
+    ### PLZ & Stadt
+    Postleitzahl und Ortsname.
+
+    ## Mitgliedschaft
+
+    ### Mitglied seit
+    Datum der ersten Registrierung.
+
+    ### Verlängert am
+    Datum der letzten Mitgliedschaftsverlängerung. Aktualisiere dieses Datum bei der zwei-jährlichen Verlängerung. Die Datenbank verwendet es als Referenz für die nächste Verlängerung.
+
+    ### Newsletter
+    Ob der Nutzer den Newsletter erhalten möchte.
+
+    ## Zusätzliche Informationen
+
+    ### Markierungsfarbe
+    Visuelle Hervorhebung in der Nutzerliste. Diese Farben sollten eine einheitliche Bedeutung innerhalb der Tabelle haben. Aktuell wird es folgendermaßen verwendet:
+
+    {colors}
+
+    ### Bemerkung
+    Interne Notizen zum Kunden. Diese werden zusammen mit der Farbe oben angezeigt.
+
+    **Wichtig**: Diese Notizen sind nur für Mitarbeiter sichtbar!
 empty-state:
   customers:
     prompt: Erstelle einen neuen Kund:in, um loszulegen.
@@ -20,6 +208,37 @@ empty-state:
   reservations:
     prompt: Erstelle eine neue Reservierung, um loszulegen.
     title: Noch keine Reservierungen
+help-panel:
+  hide: Hilfe ausblenden
+  label: Hilfe
+  show: Hilfe einblenden
+  title: Hilfe zum Bearbeiten
+highlight:
+  color:
+    blue: Blau
+    green: Grün
+    orange: Orange
+    pink: Rosa
+    purple: Lila
+    red: Rot
+    teal: Türkis
+    yellow: Gelb
+  customer:
+    blue: Noch nicht zum Newsletter hinzugefügt
+    green: Teil des Teams
+    red: Aktiver Problemnutzer, keine Ausleihen möglich
+    yellow: Fehlende Informationen wie Telefonnummer oder Ausweis
+  item:
+    blue: Neuanschaffung, wertvoller Artikel
+    green: Besonders beliebter Artikel, VIP-Artikel
+    orange: Auslaufender Artikel
+    pink: Saisonaler Artikel
+    purple: Artikel für spezielle Veranstaltungen
+    red: Problematischer Artikel (häufig defekt, Verlustrisiko)
+    teal: Team-Favorit
+    yellow: Artikel mit besonderen Hinweisen
+  marker: "Markierung: {color}"
+  marker-with-meaning: "Markierung: {color} – {meaning}"
 identity:
   description: Wähle dein Kürzel, um schnell Leihvorgänge zu verwalten.
   input-label: Dein Kürzel

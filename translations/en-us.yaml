@@ -6,6 +6,194 @@ category:
   kitchen: Kitchen
   leisure: Leisure
   other: Other
+common:
+  back: Back
+  cancel: Cancel
+  close: Close
+  connection-hint: Please check your PocketBase connection
+  delete: Delete
+  edit: Edit
+  error: "Error: {error}"
+  loading: Loading…
+  loading-more: Loading more...
+  new: New
+  "no": "No"
+  print: Print
+  save: Save
+  saving: Saving...
+  show-all: "Show all {count}"
+  show-less: Show less
+  "yes": "Yes"
+customers:
+  column:
+    active-rentals: Active rentals
+    city: City
+    email: Email
+    iid: ID
+    name: Name
+    newsletter: Newsletter
+    phone: Phone
+    postal-code: ZIP code
+    registered-on: Registered
+    remark: Remark
+    renewed-on: Renewed
+    street: Street
+    total-rentals: All rentals
+  field:
+    city: City
+    email: Email *
+    firstname: First name *
+    highlight-color: Highlight color
+    iid: ID *
+    lastname: Last name *
+    newsletter: Newsletter *
+    phone: Phone *
+    postal-code: ZIP code
+    registered-on: Registered on
+    remark: Remark
+    renewed-on: Renewed on
+    street: Street
+  filter:
+    choose-date: Choose date
+    highlight: Highlight
+    highlight-green: Green (team member)
+    newsletter: Newsletter
+    registered-on: Registration date
+    renewed-on: Renewal date
+  list:
+    all-loaded: All users loaded
+    load-error: Error loading the users
+    open-row: "Open user {iid} {name}"
+    search: Search users...
+    total-rentals-title: Total rentals
+  print:
+    active-rentals: Active rentals
+    comment: Comment
+    expected-on: Due back
+    history-limited: "Showing the last 10 of {count} rentals"
+    history-title: Rental history (last 10)
+    info: User information
+    internal: This is an internal document for information only.
+    item-count: "{count, plural, one {# item} other {# items}}"
+    items: Items
+    newsletter: "Newsletter:"
+    no-active-rentals: No active rentals
+    no-open-reservations: No open reservations
+    no-rentals: No rentals
+    open-reservations: Open reservations
+    overdue-hint: This user has overdue returns. Please get in touch.
+    overdue-title: "Overdue rentals: {count}"
+    pickup: Pickup
+    printed-on: "Printed on {date}"
+    registered-on: "Registered on:"
+    remark: "Important remark:"
+    renewed-on: "Renewed on:"
+    rented-on: Rented
+    returned-on: Returned
+    status: Status
+    title: User details
+    total-rentals: Total rentals
+  sheet:
+    choose-date: Choose date
+    choose-date-placeholder: Choose date...
+    created: User created
+    delete:
+      description: Do you really want to delete this user? This cannot be undone.
+      title: Delete user?
+    delete-error: Error deleting the user
+    deleted: User deleted
+    discard:
+      confirm: Discard
+      description: You have unsaved changes. Do you really want to discard them?
+      title: Discard changes?
+    highlighted: Highlighted user
+    history:
+      empty: No rentals
+      items: Items
+      rented-on: Rented
+      returned-on: Returned
+      status: Status
+      title: Rental history
+    important-note: "Important note:"
+    new-title: New user
+    next-iid-error: The next free ID could not be loaded. Please enter the ID manually.
+    no-contact: No contact information on file
+    popup-blocked: The pop-up window was blocked. Please allow pop-ups for this page.
+    print-error: Error creating the print document
+    registered: "Registered: {date}"
+    renewed: "Renewed: {date}"
+    reservations:
+      comment: Comment
+      done: Done
+      empty: No reservations
+      open: Open
+      pickup: Pickup
+      title: Reservations
+    save-error: Error saving the user
+    section:
+      additional: Additional information
+      address: Address
+      basic: Basic data
+      registration: Registration
+    stats:
+      active-rentals: Active rentals
+      open-reservations: Open reservations
+      total-rentals: Total rentals
+    today: Today
+    updated: User updated
+  validation:
+    email-invalid: Invalid email address
+    firstname-required: First name is required
+    iid-integer: "Invalid input: expected int, received number"
+    iid-min: ID must be at least 1
+    iid-required: ID is required
+    lastname-required: Last name is required
+    newsletter-required: Please choose yes or no
+    phone-invalid: Invalid phone number
+docs:
+  customer-form: |
+    ## Basic data
+
+    ### ID
+    The unique user ID is assigned automatically. It is usually the next higher number, based on the highest ID in the database. **Please only change the ID if you know what you are doing.**
+
+    ### First name & last name
+    The user's full name. **Required fields**: Both fields must be filled in.
+
+    ### Email
+    Email address for notifications and the newsletter. Even though this field is not required, every user should have an email address.
+
+    ### Phone
+    Phone number for questions and reminders.
+
+    ### Street & house number
+    Full street address. **Example**: "Musterstraße 42a". Additional information such as c/o or an apartment number is also possible here.
+
+    ### ZIP code & city
+    Postal code and city name.
+
+    ## Registration
+
+    ### Registered on
+    Date of the first registration.
+
+    ### Renewed on
+    Date of the last renewal. Update this date at the renewal every two years. The database uses it as the reference for the next renewal.
+
+    ### Newsletter
+    Whether the user wants to receive the newsletter.
+
+    ## Additional information
+
+    ### Highlight color
+    Visual highlight in the user list. These colors should have a consistent meaning within the table. They are currently used as follows:
+
+    {colors}
+
+    ### Remark
+    Internal notes about the user. They are shown together with the color at the top.
+
+    **Important**: These notes are only visible to staff!
 empty-state:
   customers:
     prompt: Create a new user to get started.
@@ -20,6 +208,37 @@ empty-state:
   reservations:
     prompt: Create a new reservation to get started.
     title: No reservations yet
+help-panel:
+  hide: Hide help
+  label: Help
+  show: Show help
+  title: Editing help
+highlight:
+  color:
+    blue: Blue
+    green: Green
+    orange: Orange
+    pink: Pink
+    purple: Purple
+    red: Red
+    teal: Teal
+    yellow: Yellow
+  customer:
+    blue: Not yet added to the newsletter
+    green: Part of the team
+    red: Active problem user, no rentals possible
+    yellow: Missing information such as phone number or ID
+  item:
+    blue: New acquisition, valuable item
+    green: Especially popular item, VIP item
+    orange: Item being phased out
+    pink: Seasonal item
+    purple: Item for special events
+    red: Problematic item (often broken, risk of loss)
+    teal: Team favorite
+    yellow: Item with special notes
+  marker: "Marker: {color}"
+  marker-with-meaning: "Marker: {color} – {meaning}"
 identity:
   description: Choose your initials to manage rentals quickly.
   input-label: Your initials

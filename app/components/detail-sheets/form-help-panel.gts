@@ -12,6 +12,7 @@ import { escapeHtml } from '@/lib/utils/html-escape';
 import ChevronLeft from '~icons/lucide/chevron-left';
 import ChevronRight from '~icons/lucide/chevron-right';
 import HelpCircle from '~icons/lucide/circle-question-mark';
+import { t } from 'ember-intl';
 
 const STORAGE_KEY = 'help_panel_collapsed';
 const TTL_MS = 12 * 60 * 60 * 1000;
@@ -137,7 +138,7 @@ export class FormHelpPanel extends Component<FormHelpPanelSignature> {
           @variant="ghost"
           @size="icon"
           @class="mt-4"
-          aria-label="Hilfe einblenden"
+          aria-label={{t "help-panel.show"}}
           {{on "click" @onToggle}}
         >
           <ChevronRight class="size-5" />
@@ -146,7 +147,7 @@ export class FormHelpPanel extends Component<FormHelpPanelSignature> {
           <span
             class="text-xs text-muted-foreground [writing-mode:vertical-rl] rotate-180"
           >
-            Hilfe
+            {{t "help-panel.label"}}
           </span>
         </div>
       </div>
@@ -162,14 +163,14 @@ export class FormHelpPanel extends Component<FormHelpPanelSignature> {
             <h3 class="font-semibold">{{if
                 @title
                 @title
-                "Hilfe zum Bearbeiten"
+                (t "help-panel.title")
               }}</h3>
           </div>
           <Button
             @variant="ghost"
             @size="icon"
             @class="h-8 w-8"
-            aria-label="Hilfe ausblenden"
+            aria-label={{t "help-panel.hide"}}
             {{on "click" @onToggle}}
           >
             <ChevronLeft class="size-4" />

@@ -12,6 +12,7 @@ import {
 import { cn } from '@/lib/utils';
 import { HighlightColor } from '@/types';
 import Heart from '~icons/lucide/heart';
+import { translate } from '@/lib/i18n';
 
 export interface HighlightMarkerSignature {
   Args: {
@@ -26,7 +27,10 @@ export class HighlightMarker extends Component<HighlightMarkerSignature> {
     const color = this.args.color;
     if (!color) return '';
     const meaning = this.args.meanings?.[color];
-    return `Markierung: ${HIGHLIGHT_COLOR_LABELS[color] ?? color}${meaning ? ` – ${meaning}` : ''}`;
+    const name = HIGHLIGHT_COLOR_LABELS[color] ?? color;
+    return meaning
+      ? translate('highlight.marker-with-meaning', { color: name, meaning })
+      : translate('highlight.marker', { color: name });
   }
 
   get isGreen() {

@@ -5,7 +5,7 @@
 import { HighlightColor, RentalStatus } from '@/types';
 import { getHighlightColorFilterOptions } from '@/lib/constants/colors';
 import { ITEM_STATUS_OPTIONS } from '@/lib/constants/statuses';
-import { translatedOptions } from '@/lib/i18n';
+import { translate, translatedOptions } from '@/lib/i18n';
 import { CATEGORY_OPTIONS } from '@/lib/constants/categories';
 
 export interface FilterOption {
@@ -60,41 +60,53 @@ export interface EntityFilterConfig {
 export const customersFilterConfig: EntityFilterConfig = {
   searchFields: ['firstname', 'lastname', 'iid'],
 
+  // Labels are getters: translated when shown, not when the module loads
   dateFilters: [
     {
       id: 'registered_on',
-      label: 'Registrierungsdatum',
+      get label() {
+        return translate('customers.filter.registered-on');
+      },
       type: 'date',
       field: 'registered_on',
-      placeholder: 'Datum auswählen',
+      get placeholder() {
+        return translate('customers.filter.choose-date');
+      },
     },
     {
       id: 'renewed_on',
-      label: 'Verlängerungsdatum',
+      get label() {
+        return translate('customers.filter.renewed-on');
+      },
       type: 'date',
       field: 'renewed_on',
-      placeholder: 'Datum auswählen',
+      get placeholder() {
+        return translate('customers.filter.choose-date');
+      },
     },
   ],
 
   categoryFilters: [
     {
       id: 'newsletter',
-      label: 'Newsletter',
+      get label() {
+        return translate('customers.filter.newsletter');
+      },
       type: 'boolean',
       field: 'newsletter',
-      options: [
-        { value: 'true', label: 'Ja' },
-        { value: 'false', label: 'Nein' },
-      ],
+      options: translatedOptions(['true', 'false'], (value) =>
+        value === 'true' ? 'common.yes' : 'common.no',
+      ),
     },
     {
       id: 'highlight_color',
-      label: 'Markierung',
+      get label() {
+        return translate('customers.filter.highlight');
+      },
       type: 'category',
       field: 'highlight_color',
       options: getHighlightColorFilterOptions({
-        [HighlightColor.Green]: 'Grün (Team-Mitglied)',
+        [HighlightColor.Green]: 'customers.filter.highlight-green',
       }),
     },
   ],

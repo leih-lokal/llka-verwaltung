@@ -1,10 +1,11 @@
 /**
- * Highlight colours of customers and items: the one place for their German
- * names, what they mean, and their Tailwind classes. The form help texts in
+ * Highlight colours of customers and items: the one place for their names
+ * (translated), what they mean, and their Tailwind classes. The form help texts in
  * lib/constants/documentation.ts list the meanings from here.
  */
 
 import { HighlightColor } from '@/types';
+import { translate, translatedRecord } from '@/lib/i18n';
 
 /** All highlight colours in display order (picker, filters, help texts) */
 export const HIGHLIGHT_COLORS: readonly HighlightColor[] = [
@@ -19,18 +20,12 @@ export const HIGHLIGHT_COLORS: readonly HighlightColor[] = [
 ];
 
 /**
- * Highlight color labels (German)
+ * Highlight color names (translations under `highlight.color`)
  */
-export const HIGHLIGHT_COLOR_LABELS: Record<HighlightColor, string> = {
-  [HighlightColor.Green]: 'Grün',
-  [HighlightColor.Blue]: 'Blau',
-  [HighlightColor.Yellow]: 'Gelb',
-  [HighlightColor.Red]: 'Rot',
-  [HighlightColor.Purple]: 'Lila',
-  [HighlightColor.Orange]: 'Orange',
-  [HighlightColor.Pink]: 'Rosa',
-  [HighlightColor.Teal]: 'Türkis',
-};
+export const HIGHLIGHT_COLOR_LABELS = translatedRecord(
+  'highlight.color',
+  HIGHLIGHT_COLORS,
+);
 
 /**
  * What a colour means on a customer. Only these four have an agreed
@@ -38,26 +33,18 @@ export const HIGHLIGHT_COLOR_LABELS: Record<HighlightColor, string> = {
  */
 export const CUSTOMER_HIGHLIGHT_MEANINGS: Partial<
   Record<HighlightColor, string>
-> = {
-  [HighlightColor.Red]: 'Aktiver Problemnutzer, keine Ausleihen möglich',
-  [HighlightColor.Yellow]:
-    'Fehlende Informationen wie Telefonnummer oder Ausweis',
-  [HighlightColor.Green]: 'Teil des Teams',
-  [HighlightColor.Blue]: 'Noch nicht zum Newsletter hinzugefügt',
-};
+> = translatedRecord('highlight.customer', [
+  HighlightColor.Red,
+  HighlightColor.Yellow,
+  HighlightColor.Green,
+  HighlightColor.Blue,
+]);
 
 /** What a colour means on an item */
-export const ITEM_HIGHLIGHT_MEANINGS: Record<HighlightColor, string> = {
-  [HighlightColor.Red]:
-    'Problematischer Artikel (häufig defekt, Verlustrisiko)',
-  [HighlightColor.Orange]: 'Auslaufender Artikel',
-  [HighlightColor.Yellow]: 'Artikel mit besonderen Hinweisen',
-  [HighlightColor.Green]: 'Besonders beliebter Artikel, VIP-Artikel',
-  [HighlightColor.Blue]: 'Neuanschaffung, wertvoller Artikel',
-  [HighlightColor.Teal]: 'Team-Favorit',
-  [HighlightColor.Pink]: 'Saisonaler Artikel',
-  [HighlightColor.Purple]: 'Artikel für spezielle Veranstaltungen',
-};
+export const ITEM_HIGHLIGHT_MEANINGS = translatedRecord(
+  'highlight.item',
+  HIGHLIGHT_COLORS,
+);
 
 /** "Rot - <meaning>", or just the name if the colour has no meaning */
 export function describeHighlightColor(
@@ -71,11 +58,15 @@ export function describeHighlightColor(
 
 /** Filter options for a highlight colour field, in display order */
 export function getHighlightColorFilterOptions(
-  labels: Partial<Record<HighlightColor, string>> = {},
-): { value: HighlightColor; label: string }[] {
+  /** Translation keys of labels that replace a colour's plain name */
+  labelKeys: Partial<Record<HighlightColor, string>> = {},
+): { value: HighlightColor; readonly label: string }[] {
   return HIGHLIGHT_COLORS.map((color) => ({
     value: color,
-    label: labels[color] ?? HIGHLIGHT_COLOR_LABELS[color],
+    get label() {
+      const key = labelKeys[color];
+      return key ? translate(key) : HIGHLIGHT_COLOR_LABELS[color];
+    },
   }));
 }
 

@@ -14,6 +14,10 @@ import {
 import { calculateRentalStatus } from '@/lib/utils/formatting';
 import { getRentalStatusLabel } from '@/lib/constants/statuses';
 import { escapeHtml } from '@/lib/utils/html-escape';
+import { currentLocale, translate } from '@/lib/i18n';
+
+const tr = (key: string, values?: Record<string, string | number>) =>
+  translate(`customers.print.${key}`, values);
 
 interface CustomerPrintContentProps {
   customer: Customer;
@@ -50,7 +54,7 @@ export function generateCustomerPrintContent({
           ${formatDate(rental.expected_on)}
         </td>
         <td style="padding: 8px 10px; border-bottom: 1px solid #333; text-align: center;">
-          ${itemCount} Artikel
+          ${tr('item-count', { count: itemCount })}
         </td>
         <td style="padding: 8px 10px; border-bottom: 1px solid #333;">
           <strong ${status === RentalStatus.Overdue ? 'style="color: #d32f2f;"' : ''}>${getRentalStatusLabel(status)}</strong>
@@ -59,7 +63,9 @@ export function generateCustomerPrintContent({
     `;
           })
           .join('')
-      : '<tr><td colspan="4" style="padding: 12px; text-align: center; color: #666;">Keine aktiven Leihvorgänge</td></tr>';
+      : '<tr><td colspan="4" style="padding: 12px; text-align: center; color: #666;">' +
+        tr('no-active-rentals') +
+        '</td></tr>';
 
   // Generate open reservations HTML
   const openReservationsHtml =
@@ -93,7 +99,9 @@ export function generateCustomerPrintContent({
     `;
           })
           .join('')
-      : '<tr><td colspan="3" style="padding: 12px; text-align: center; color: #666;">Keine offenen Reservierungen</td></tr>';
+      : '<tr><td colspan="3" style="padding: 12px; text-align: center; color: #666;">' +
+        tr('no-open-reservations') +
+        '</td></tr>';
 
   // Generate rental history HTML
   const rentalHistoryHtml =
@@ -122,14 +130,16 @@ export function generateCustomerPrintContent({
     `;
           })
           .join('')
-      : '<tr><td colspan="4" style="padding: 12px; text-align: center; color: #666; font-size: 10pt;">Keine Leihvorgänge</td></tr>';
+      : '<tr><td colspan="4" style="padding: 12px; text-align: center; color: #666; font-size: 10pt;">' +
+        tr('no-rentals') +
+        '</td></tr>';
 
   return `
     <!DOCTYPE html>
-    <html lang="de">
+    <html lang="${currentLocale()}">
     <head>
       <meta charset="UTF-8">
-      <title>Nutzerdetails - ${escapeHtml(customer.firstname)} ${escapeHtml(customer.lastname)}</title>
+      <title>${tr('title')} - ${escapeHtml(customer.firstname)} ${escapeHtml(customer.lastname)}</title>
       <style>
         * {
           box-sizing: border-box;
@@ -313,7 +323,7 @@ export function generateCustomerPrintContent({
     </head>
     <body>
       <div class="header">
-        <h1>Nutzerdetails</h1>
+        <h1>${tr('title')}</h1>
         <div class="subtitle">leih.lokal Karlsruhe</div>
       </div>
 
@@ -330,15 +340,15 @@ export function generateCustomerPrintContent({
 
         <div class="stats-grid">
           <div class="stat-box">
-            <div class="stat-label">Aktive Leihvorgänge</div>
+            <div class="stat-label">${tr('active-rentals')}</div>
             <div class="stat-value">${activeRentals.length}</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">Gesamt Ausleihen</div>
+            <div class="stat-label">${tr('total-rentals')}</div>
             <div class="stat-value">${rentals.length}</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">Offene Reservierungen</div>
+            <div class="stat-label">${tr('open-reservations')}</div>
             <div class="stat-value">${openReservations.length}</div>
           </div>
         </div>
@@ -349,8 +359,8 @@ export function generateCustomerPrintContent({
           ? `
         <div class="section">
           <div class="alert-box">
-            <div class="alert-title">⚠️ Überfällige Leihvorgänge: ${overdueRentals.length}</div>
-            <div>Dieser Nutzer hat überfällige Rückgaben. Bitte kontaktieren.</div>
+            <div class="alert-title">⚠️ ${tr('overdue-title', { count: overdueRentals.length })}</div>
+            <div>${tr('overdue-hint')}</div>
           </div>
         </div>
       `
@@ -362,7 +372,7 @@ export function generateCustomerPrintContent({
           ? `
         <div class="section">
           <div class="note-box">
-            <div class="note-label">⚠️ Wichtige Bemerkung:</div>
+            <div class="note-label">⚠️ ${tr('remark')}</div>
             <div>${escapeHtml(customer.remark)}</div>
           </div>
         </div>
@@ -371,25 +381,25 @@ export function generateCustomerPrintContent({
       }
 
       <div class="section">
-        <div class="section-title">Nutzerinformation</div>
+        <div class="section-title">${tr('info')}</div>
         <div class="info-grid">
           <div class="info-item">
-            <span class="info-label">Registriert am:</span>
+            <span class="info-label">${tr('registered-on')}</span>
             <span class="info-value">${formatDate(customer.registered_on)}</span>
           </div>
           ${
             customer.renewed_on
               ? `
             <div class="info-item">
-              <span class="info-label">Verlängert am:</span>
+              <span class="info-label">${tr('renewed-on')}</span>
               <span class="info-value">${formatDate(customer.renewed_on)}</span>
             </div>
           `
               : ''
           }
           <div class="info-item">
-            <span class="info-label">Newsletter:</span>
-            <span class="info-value">${customer.newsletter ? 'Ja' : 'Nein'}</span>
+            <span class="info-label">${tr('newsletter')}</span>
+            <span class="info-value">${translate(customer.newsletter ? 'common.yes' : 'common.no')}</span>
           </div>
         </div>
       </div>
@@ -398,14 +408,14 @@ export function generateCustomerPrintContent({
         activeRentals.length > 0
           ? `
         <div class="section">
-          <div class="section-title">Aktive Leihvorgänge (${activeRentals.length})</div>
+          <div class="section-title">${tr('active-rentals')} (${activeRentals.length})</div>
           <table>
             <thead>
               <tr>
-                <th>Ausgeliehen</th>
-                <th>Zurückerwartet</th>
-                <th style="text-align: center;">Artikel</th>
-                <th>Status</th>
+                <th>${tr('rented-on')}</th>
+                <th>${tr('expected-on')}</th>
+                <th style="text-align: center;">${tr('items')}</th>
+                <th>${tr('status')}</th>
               </tr>
             </thead>
             <tbody>
@@ -421,13 +431,13 @@ export function generateCustomerPrintContent({
         openReservations.length > 0
           ? `
         <div class="section">
-          <div class="section-title">Offene Reservierungen (${openReservations.length})</div>
+          <div class="section-title">${tr('open-reservations')} (${openReservations.length})</div>
           <table>
             <thead>
               <tr>
-                <th>Abholung</th>
-                <th>Artikel</th>
-                <th>Kommentar</th>
+                <th>${tr('pickup')}</th>
+                <th>${tr('items')}</th>
+                <th>${tr('comment')}</th>
               </tr>
             </thead>
             <tbody>
@@ -443,29 +453,29 @@ export function generateCustomerPrintContent({
         rentals.length > 0
           ? `
         <div class="section">
-          <div class="section-title">Leihverlauf (letzte 10)</div>
+          <div class="section-title">${tr('history-title')}</div>
           <table>
             <thead>
               <tr>
-                <th style="font-size: 9pt;">Ausgeliehen</th>
-                <th style="font-size: 9pt;">Zurückgegeben</th>
-                <th style="text-align: center; font-size: 9pt;">Artikel</th>
-                <th style="font-size: 9pt;">Status</th>
+                <th style="font-size: 9pt;">${tr('rented-on')}</th>
+                <th style="font-size: 9pt;">${tr('returned-on')}</th>
+                <th style="text-align: center; font-size: 9pt;">${tr('items')}</th>
+                <th style="font-size: 9pt;">${tr('status')}</th>
               </tr>
             </thead>
             <tbody>
               ${rentalHistoryHtml}
             </tbody>
           </table>
-          ${rentals.length > 10 ? `<p style="font-size: 9pt; text-align: center; margin-top: 8px;">Zeigt die letzten 10 von ${rentals.length} Leihvorgängen</p>` : ''}
+          ${rentals.length > 10 ? `<p style="font-size: 9pt; text-align: center; margin-top: 8px;">${tr('history-limited', { count: rentals.length })}</p>` : ''}
         </div>
       `
           : ''
       }
 
       <div class="footer">
-        <p>Gedruckt am ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
-        <p>Dies ist ein internes Dokument und dient nur zur Information.</p>
+        <p>${tr('printed-on', { date: new Date().toLocaleDateString(currentLocale(), { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) })}</p>
+        <p>${tr('internal')}</p>
       </div>
     </body>
     </html>

@@ -2,6 +2,8 @@
  * Column configurations for table views
  */
 
+import { translate } from '@/lib/i18n';
+
 export interface ColumnConfig {
   id: string;
   label: string;
@@ -20,84 +22,111 @@ export interface EntityColumnConfig {
 // CUSTOMERS
 // ============================================================================
 
+// Labels are getters: translated when shown, not when the module loads
 export const customersColumnConfig: EntityColumnConfig = {
   columns: [
     {
       id: 'iid',
-      label: 'ID',
+      get label() {
+        return translate('customers.column.iid');
+      },
       defaultVisible: true,
       sortable: true,
     },
     {
       id: 'name',
-      label: 'Name',
+      get label() {
+        return translate('customers.column.name');
+      },
       defaultVisible: true,
       sortable: true,
       sortField: 'firstname', // Sort by firstname
     },
     {
       id: 'email',
-      label: 'Email',
+      get label() {
+        return translate('customers.column.email');
+      },
       defaultVisible: true,
       sortable: true,
     },
     {
       id: 'newsletter',
-      label: 'Newsletter',
+      get label() {
+        return translate('customers.column.newsletter');
+      },
       defaultVisible: true,
       sortable: true,
     },
     {
       id: 'registered_on',
-      label: 'Registriert',
+      get label() {
+        return translate('customers.column.registered-on');
+      },
       defaultVisible: true,
       sortable: true,
     },
     {
       id: 'active_rentals',
-      label: 'Aktive Ausleihen',
+      get label() {
+        return translate('customers.column.active-rentals');
+      },
       defaultVisible: true,
       sortable: false, // Computed from customer_rentals view
     },
     {
       id: 'total_rentals',
-      label: 'Alle Ausleihen',
+      get label() {
+        return translate('customers.column.total-rentals');
+      },
       defaultVisible: true,
       sortable: false, // Computed from customer_rentals view
     },
     {
       id: 'phone',
-      label: 'Telefon',
+      get label() {
+        return translate('customers.column.phone');
+      },
       defaultVisible: false,
       sortable: true,
     },
     {
       id: 'street',
-      label: 'Straße',
+      get label() {
+        return translate('customers.column.street');
+      },
       defaultVisible: false,
       sortable: true,
     },
     {
       id: 'postal_code',
-      label: 'PLZ',
+      get label() {
+        return translate('customers.column.postal-code');
+      },
       defaultVisible: false,
       sortable: true,
     },
     {
       id: 'city',
-      label: 'Stadt',
+      get label() {
+        return translate('customers.column.city');
+      },
       defaultVisible: false,
       sortable: true,
     },
     {
       id: 'renewed_on',
-      label: 'Verlängert',
+      get label() {
+        return translate('customers.column.renewed-on');
+      },
       defaultVisible: false,
       sortable: true,
     },
     {
       id: 'remark',
-      label: 'Bemerkung',
+      get label() {
+        return translate('customers.column.remark');
+      },
       defaultVisible: false,
       sortable: true,
     },

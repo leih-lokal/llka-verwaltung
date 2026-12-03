@@ -12,6 +12,7 @@ import { on } from '@ember/modifier';
 import type Owner from '@ember/owner';
 import { service } from '@ember/service';
 import { eq } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
@@ -56,6 +57,7 @@ import {
   toBusinessDay,
 } from '@/lib/utils/formatting';
 import { fetchNextIid } from '@/lib/utils/next-iid';
+import { currentLocale, translate } from '@/lib/i18n';
 import { generateCustomerPrintContent } from '@/lib/print/customer-print-content';
 import type ToastService from '@/services/toast';
 import {
@@ -127,30 +129,32 @@ function validate(values: FormValues): FormErrors {
   const errors: FormErrors = {};
   const iid = values.iid.trim() === '' ? NaN : Number(values.iid);
   if (Number.isNaN(iid)) {
-    errors.iid = 'ID ist erforderlich';
+    errors.iid = translate('customers.validation.iid-required');
   } else if (!Number.isInteger(iid)) {
     // zod's own message for .int(), as the React form shows it
-    errors.iid = 'Invalid input: expected int, received number';
+    errors.iid = translate('customers.validation.iid-integer');
   } else if (iid < 1) {
-    errors.iid = 'ID muss mindestens 1 sein';
+    errors.iid = translate('customers.validation.iid-min');
   }
-  if (!values.firstname) errors.firstname = 'Vorname ist erforderlich';
-  if (!values.lastname) errors.lastname = 'Nachname ist erforderlich';
+  if (!values.firstname)
+    errors.firstname = translate('customers.validation.firstname-required');
+  if (!values.lastname)
+    errors.lastname = translate('customers.validation.lastname-required');
   if (values.email && !EMAIL_PATTERN.test(values.email)) {
-    errors.email = 'Ungültige E-Mail-Adresse';
+    errors.email = translate('customers.validation.email-invalid');
   }
   if (!isValidPhoneNumber(values.phone)) {
-    errors.phone = 'Ungültige Telefonnummer';
+    errors.phone = translate('customers.validation.phone-invalid');
   }
   if (values.newsletter === null) {
-    errors.newsletter = 'Bitte Ja oder Nein wählen';
+    errors.newsletter = translate('customers.validation.newsletter-required');
   }
   return errors;
 }
 
 function longDate(value: string) {
   return value
-    ? new Date(value).toLocaleDateString('de-DE', {
+    ? new Date(value).toLocaleDateString(currentLocale(), {
         day: '2-digit',
         month: 'long',
         year: 'numeric',
@@ -359,9 +363,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
       if (this.isGone) return;
       // No fallback iid: on a network/auth error any guess is likely taken
       console.error('Error fetching next IID:', err);
-      this.toast.error(
-        'Nächste freie ID konnte nicht geladen werden. Bitte ID manuell eintragen.',
-      );
+      this.toast.error(translate('customers.sheet.next-iid-error'));
     }
   }
 
@@ -404,7 +406,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
 
   get title() {
     return this.isNewCustomer
-      ? 'Neuer Nutzer'
+      ? translate('customers.sheet.new-title')
       : `${this.customer?.firstname} ${this.customer?.lastname}`;
   }
 
@@ -566,17 +568,17 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
         const saved = await collections
           .customers()
           .update<Customer>(customer.id, formData);
-        this.toast.success('Nutzer:in erfolgreich aktualisiert');
+        this.toast.success(translate('customers.sheet.updated'));
         this.args.onSave?.(saved);
       } else {
         const saved = await collections.customers().create<Customer>(formData);
-        this.toast.success('Nutzer:in erfolgreich erstellt');
+        this.toast.success(translate('customers.sheet.created'));
         this.args.onSave?.(saved);
       }
       this.args.onOpenChange(false);
     } catch (err) {
       console.error('Error saving customer:', err);
-      this.toast.error('Fehler beim Speichern des Nutzers');
+      this.toast.error(translate('customers.sheet.save-error'));
     } finally {
       this.isSaving = false;
       if (!this.isGone) this.isLoading = false;
@@ -612,13 +614,13 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
     this.isLoading = true;
     try {
       await collections.customers().delete(customer.id);
-      this.toast.success('Nutzer:in erfolgreich gelöscht');
+      this.toast.success(translate('customers.sheet.deleted'));
       if (!this.isGone) this.showDeleteDialog = false;
       this.args.onSave?.(customer);
       this.args.onOpenChange(false);
     } catch (err) {
       console.error('Error deleting customer:', err);
-      this.toast.error('Fehler beim Löschen des Nutzers');
+      this.toast.error(translate('customers.sheet.delete-error'));
     } finally {
       if (!this.isGone) this.isLoading = false;
     }
@@ -689,13 +691,11 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
           printWindow.print();
         };
       } else {
-        this.toast.error(
-          'Popup-Fenster wurde blockiert. Bitte erlauben Sie Pop-ups für diese Seite.',
-        );
+        this.toast.error(translate('customers.sheet.popup-blocked'));
       }
     } catch (err) {
       console.error('Error generating print content:', err);
-      this.toast.error('Fehler beim Erstellen des Druckdokuments');
+      this.toast.error(translate('customers.sheet.print-error'));
     }
   };
 
@@ -742,7 +742,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                 <div class="border rounded-lg p-4 bg-muted/50">
                   <div
                     class="text-sm font-medium text-muted-foreground mb-1"
-                  >Aktive Leihvorgänge</div>
+                  >{{t "customers.sheet.stats.active-rentals"}}</div>
                   <div class="text-2xl font-bold">
                     {{this.activeRentalCount}}
                   </div>
@@ -750,7 +750,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                 <div class="border rounded-lg p-4 bg-muted/50">
                   <div
                     class="text-sm font-medium text-muted-foreground mb-1"
-                  >Gesamt Ausleihen</div>
+                  >{{t "customers.sheet.stats.total-rentals"}}</div>
                   <div class="text-2xl font-bold">
                     {{this.rentals.length}}
                   </div>
@@ -758,7 +758,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                 <div class="border rounded-lg p-4 bg-muted/50">
                   <div
                     class="text-sm font-medium text-muted-foreground mb-1"
-                  >Offene Reservierungen</div>
+                  >{{t "customers.sheet.stats.open-reservations"}}</div>
                   <div class="text-2xl font-bold">
                     {{this.openReservationCount}}
                   </div>
@@ -771,13 +771,17 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                     <div class={{this.highlightCalloutClass}}>
                       <div class="flex items-center gap-2">
                         <span class={{this.highlightBadgeClass}}></span>
-                        <span class="text-sm font-medium">Markierter Nutzer</span>
+                        <span class="text-sm font-medium">{{t
+                            "customers.sheet.highlighted"
+                          }}</span>
                       </div>
                     </div>
                   {{/if}}
                   {{#if this.customer.remark}}
                     <div class={{this.remarkCalloutClass}}>
-                      <div class="text-base font-semibold mb-1">Wichtige Notiz:</div>
+                      <div class="text-base font-semibold mb-1">{{t
+                          "customers.sheet.important-note"
+                        }}</div>
                       <p
                         class="text-base whitespace-pre-wrap"
                       >{{this.customer.remark}}</p>
@@ -796,12 +800,14 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
               <section class="rounded-lg border bg-muted/30 p-4 space-y-3">
                 <div class="flex items-center gap-2 mb-1">
                   <UserIcon class="size-4 text-muted-foreground" />
-                  <h3 class="font-semibold text-base">Basisdaten</h3>
+                  <h3 class="font-semibold text-base">{{t
+                      "customers.sheet.section.basic"
+                    }}</h3>
                 </div>
                 <div class="space-y-3">
                   <TextField
                     @id="iid"
-                    @label="ID *"
+                    @label={{t "customers.field.iid"}}
                     @type="number"
                     @value={{this.values.iid}}
                     @error={{this.errors.iid}}
@@ -811,14 +817,14 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                   <div class="grid grid-cols-2 gap-3">
                     <TextField
                       @id="firstname"
-                      @label="Vorname *"
+                      @label={{t "customers.field.firstname"}}
                       @value={{this.values.firstname}}
                       @error={{this.errors.firstname}}
                       @onInput={{fn this.setText "firstname"}}
                     />
                     <TextField
                       @id="lastname"
-                      @label="Nachname *"
+                      @label={{t "customers.field.lastname"}}
                       @value={{this.values.lastname}}
                       @error={{this.errors.lastname}}
                       @onInput={{fn this.setText "lastname"}}
@@ -828,7 +834,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                   <div class="grid grid-cols-2 gap-3">
                     <TextField
                       @id="email"
-                      @label="E-Mail *"
+                      @label={{t "customers.field.email"}}
                       @type="email"
                       @value={{this.values.email}}
                       @error={{this.errors.email}}
@@ -836,7 +842,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                     />
                     <TextField
                       @id="phone"
-                      @label="Telefon *"
+                      @label={{t "customers.field.phone"}}
                       @value={{this.values.phone}}
                       @error={{this.errors.phone}}
                       @onInput={{fn this.setText "phone"}}
@@ -848,25 +854,27 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
               <section class="rounded-lg border bg-muted/30 p-4 space-y-3">
                 <div class="flex items-center gap-2 mb-1">
                   <MapPinIcon class="size-4 text-muted-foreground" />
-                  <h3 class="font-semibold text-base">Adresse</h3>
+                  <h3 class="font-semibold text-base">{{t
+                      "customers.sheet.section.address"
+                    }}</h3>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                   <TextField
                     class="col-span-2"
                     @id="street"
-                    @label="Straße"
+                    @label={{t "customers.field.street"}}
                     @value={{this.values.street}}
                     @onInput={{fn this.setText "street"}}
                   />
                   <TextField
                     @id="postal_code"
-                    @label="PLZ"
+                    @label={{t "customers.field.postal-code"}}
                     @value={{this.values.postal_code}}
                     @onInput={{fn this.setText "postal_code"}}
                   />
                   <TextField
                     @id="city"
-                    @label="Stadt"
+                    @label={{t "customers.field.city"}}
                     @value={{this.values.city}}
                     @onInput={{fn this.setText "city"}}
                   />
@@ -876,18 +884,24 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
               <section class="rounded-lg border bg-muted/30 p-4 space-y-3">
                 <div class="flex items-center gap-2 mb-1">
                   <CalendarIcon class="size-4 text-muted-foreground" />
-                  <h3 class="font-semibold text-base">Registrierung</h3>
+                  <h3 class="font-semibold text-base">{{t
+                      "customers.sheet.section.registration"
+                    }}</h3>
                 </div>
                 <div class="space-y-3">
                   <div class="grid grid-cols-2 gap-3">
                     <div>
-                      <Label @for="registered_on">Registriert am</Label>
+                      <Label @for="registered_on">{{t
+                          "customers.field.registered-on"
+                        }}</Label>
                       <div class="relative mt-1.5">
                         <Input
                           id="registered_on"
                           @class="bg-background pr-10 cursor-pointer"
                           value={{longDate this.values.registered_on}}
-                          placeholder="Datum auswählen..."
+                          placeholder={{t
+                            "customers.sheet.choose-date-placeholder"
+                          }}
                           readonly
                           {{on
                             "click"
@@ -905,7 +919,9 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                               {{trigger.modifiers}}
                             >
                               <CalendarIcon class="size-3.5" />
-                              <span class="sr-only">Datum auswählen</span>
+                              <span class="sr-only">{{t
+                                  "customers.sheet.choose-date"
+                                }}</span>
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent
@@ -927,14 +943,18 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                     </div>
 
                     <div>
-                      <Label @for="renewed_on">Verlängert am</Label>
+                      <Label @for="renewed_on">{{t
+                          "customers.field.renewed-on"
+                        }}</Label>
                       <div class="flex gap-2 mt-1.5">
                         <div class="relative flex-1">
                           <Input
                             id="renewed_on"
                             @class="bg-background pr-10 cursor-pointer"
                             value={{longDate this.values.renewed_on}}
-                            placeholder="Datum auswählen..."
+                            placeholder={{t
+                              "customers.sheet.choose-date-placeholder"
+                            }}
                             readonly
                             {{on "click" (fn this.setRenewedOnPickerOpen true)}}
                           />
@@ -949,7 +969,9 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                                 {{trigger.modifiers}}
                               >
                                 <CalendarIcon class="size-3.5" />
-                                <span class="sr-only">Datum auswählen</span>
+                                <span class="sr-only">{{t
+                                    "customers.sheet.choose-date"
+                                  }}</span>
                               </Button>
                             </PopoverTrigger>
                             <PopoverContent
@@ -972,10 +994,10 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                           @variant="outline"
                           @size="sm"
                           @class="px-3"
-                          title="Heute"
+                          title={{t "customers.sheet.today"}}
                           {{on "click" this.setRenewedToday}}
                         >
-                          Heute
+                          {{t "customers.sheet.today"}}
                         </Button>
                       </div>
                     </div>
@@ -985,7 +1007,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                     <Label
                       id="customer-newsletter-label"
                       @class="text-sm font-medium"
-                    >Newsletter *</Label>
+                    >{{t "customers.field.newsletter"}}</Label>
                     <RadioGroup
                       @value={{this.newsletterChoice}}
                       @onValueChange={{this.setNewsletter}}
@@ -999,17 +1021,15 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                     >
                       <div class="flex items-center gap-2">
                         <RadioGroupItem @value="yes" id="newsletter-yes" />
-                        <Label
-                          @for="newsletter-yes"
-                          @class="font-normal"
-                        >Ja</Label>
+                        <Label @for="newsletter-yes" @class="font-normal">{{t
+                            "common.yes"
+                          }}</Label>
                       </div>
                       <div class="flex items-center gap-2">
                         <RadioGroupItem @value="no" id="newsletter-no" />
-                        <Label
-                          @for="newsletter-no"
-                          @class="font-normal"
-                        >Nein</Label>
+                        <Label @for="newsletter-no" @class="font-normal">{{t
+                            "common.no"
+                          }}</Label>
                       </div>
                     </RadioGroup>
                     {{#if this.errors.newsletter}}
@@ -1027,14 +1047,16 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
               <section class="rounded-lg border bg-muted/30 p-4 space-y-3">
                 <div class="flex items-center gap-2 mb-1">
                   <PaletteIcon class="size-4 text-muted-foreground" />
-                  <h3 class="font-semibold text-base">Zusätzliche Informationen</h3>
+                  <h3 class="font-semibold text-base">{{t
+                      "customers.sheet.section.additional"
+                    }}</h3>
                 </div>
                 <div class="space-y-3">
                   <div>
                     <Label
                       id="customer-highlight-color-label"
                       @class="text-sm font-medium mb-2 block"
-                    >Markierungsfarbe</Label>
+                    >{{t "customers.field.highlight-color"}}</Label>
                     <HighlightColorPicker
                       @value={{this.values.highlight_color}}
                       @onChange={{this.setHighlightColor}}
@@ -1054,7 +1076,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                   </div>
 
                   <div>
-                    <Label @for="remark">Bemerkung</Label>
+                    <Label @for="remark">{{t "customers.field.remark"}}</Label>
                     <Textarea
                       id="remark"
                       @class="mt-1.5"
@@ -1097,8 +1119,9 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                   {{/if}}
                   {{#unless this.customer.email}}
                     {{#unless this.customer.phone}}
-                      <p class="text-sm text-muted-foreground italic">Keine
-                        Kontaktinformationen hinterlegt</p>
+                      <p class="text-sm text-muted-foreground italic">{{t
+                          "customers.sheet.no-contact"
+                        }}</p>
                     {{/unless}}
                   {{/unless}}
                 </div>
@@ -1136,27 +1159,30 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                 <div class="flex flex-wrap gap-4 text-sm text-muted-foreground">
                   <div class="flex items-center gap-2">
                     <CalendarIcon class="size-4" />
-                    <span>Registriert:
-                      {{if
-                        this.customer
-                        (formatDate this.customer.registered_on)
-                        "—"
+                    <span>{{t
+                        "customers.sheet.registered"
+                        date=(if
+                          this.customer
+                          (formatDate this.customer.registered_on)
+                          "—"
+                        )
                       }}</span>
                   </div>
                   {{#if this.customer.renewed_on}}
                     <div class="flex items-center gap-2">
                       <span>•</span>
-                      <span>Verlängert:
-                        {{formatDate this.customer.renewed_on}}</span>
+                      <span>{{t
+                          "customers.sheet.renewed"
+                          date=(formatDate this.customer.renewed_on)
+                        }}</span>
                     </div>
                   {{/if}}
                   {{#if this.customer.newsletter}}
                     <div class="flex items-center gap-2">
                       <span>•</span>
-                      <Badge
-                        @variant="secondary"
-                        @class="text-xs"
-                      >Newsletter</Badge>
+                      <Badge @variant="secondary" @class="text-xs">{{t
+                          "customers.column.newsletter"
+                        }}</Badge>
                     </div>
                   {{/if}}
                 </div>
@@ -1168,7 +1194,9 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                 <div
                   class="border-b pb-1 mb-2 flex items-center justify-between"
                 >
-                  <h3 class="font-semibold text-base">Reservierungen</h3>
+                  <h3 class="font-semibold text-base">{{t
+                      "customers.sheet.reservations.title"
+                    }}</h3>
                   {{#if this.moreReservations}}
                     <Button
                       @variant="ghost"
@@ -1177,11 +1205,9 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                       {{on "click" this.toggleShowAllReservations}}
                     >
                       {{#if this.showAllReservations}}
-                        Weniger anzeigen
+                        {{t "common.show-less"}}
                       {{else}}
-                        Alle
-                        {{this.reservations.length}}
-                        anzeigen
+                        {{t "common.show-all" count=this.reservations.length}}
                       {{/if}}
                     </Button>
                   {{/if}}
@@ -1193,18 +1219,18 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                     <table class="w-full text-sm">
                       <thead class="bg-muted/70">
                         <tr class="border-b">
-                          <th
-                            class="px-3 py-2 text-left font-semibold"
-                          >Abholung</th>
-                          <th
-                            class="px-3 py-2 text-left font-semibold"
-                          >Artikel</th>
-                          <th
-                            class="px-3 py-2 text-left font-semibold"
-                          >Status</th>
-                          <th
-                            class="px-3 py-2 text-left font-semibold"
-                          >Kommentar</th>
+                          <th class="px-3 py-2 text-left font-semibold">{{t
+                              "customers.sheet.reservations.pickup"
+                            }}</th>
+                          <th class="px-3 py-2 text-left font-semibold">{{t
+                              "customers.sheet.history.items"
+                            }}</th>
+                          <th class="px-3 py-2 text-left font-semibold">{{t
+                              "customers.sheet.history.status"
+                            }}</th>
+                          <th class="px-3 py-2 text-left font-semibold">{{t
+                              "customers.sheet.reservations.comment"
+                            }}</th>
                         </tr>
                       </thead>
                       <tbody class="bg-background">
@@ -1229,7 +1255,11 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                                   "default"
                                 }}
                               >
-                                {{if row.reservation.done "Erledigt" "Offen"}}
+                                {{if
+                                  row.reservation.done
+                                  (t "customers.sheet.reservations.done")
+                                  (t "customers.sheet.reservations.open")
+                                }}
                               </Badge>
                             </td>
                             <td class="px-3 py-2 text-muted-foreground">{{if
@@ -1246,7 +1276,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                   <p
                     class="text-sm text-muted-foreground py-3 text-center bg-muted/30 rounded-md"
                   >
-                    Keine Reservierungen
+                    {{t "customers.sheet.reservations.empty"}}
                   </p>
                 {{/if}}
               </section>
@@ -1255,7 +1285,9 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                 <div
                   class="border-b pb-1 mb-2 flex items-center justify-between"
                 >
-                  <h3 class="font-semibold text-base">Leihverlauf</h3>
+                  <h3 class="font-semibold text-base">{{t
+                      "customers.sheet.history.title"
+                    }}</h3>
                   {{#if this.moreRentals}}
                     <Button
                       @variant="ghost"
@@ -1264,11 +1296,9 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                       {{on "click" this.toggleShowAllRentals}}
                     >
                       {{#if this.showAllRentals}}
-                        Weniger anzeigen
+                        {{t "common.show-less"}}
                       {{else}}
-                        Alle
-                        {{this.rentals.length}}
-                        anzeigen
+                        {{t "common.show-all" count=this.rentals.length}}
                       {{/if}}
                     </Button>
                   {{/if}}
@@ -1280,18 +1310,18 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                     <table class="w-full text-sm">
                       <thead class="bg-muted/70">
                         <tr class="border-b">
-                          <th
-                            class="px-3 py-2 text-left font-semibold"
-                          >Ausgeliehen</th>
-                          <th
-                            class="px-3 py-2 text-left font-semibold"
-                          >Zurückgegeben</th>
-                          <th
-                            class="px-3 py-2 text-left font-semibold"
-                          >Artikel</th>
-                          <th
-                            class="px-3 py-2 text-left font-semibold"
-                          >Status</th>
+                          <th class="px-3 py-2 text-left font-semibold">{{t
+                              "customers.sheet.history.rented-on"
+                            }}</th>
+                          <th class="px-3 py-2 text-left font-semibold">{{t
+                              "customers.sheet.history.returned-on"
+                            }}</th>
+                          <th class="px-3 py-2 text-left font-semibold">{{t
+                              "customers.sheet.history.items"
+                            }}</th>
+                          <th class="px-3 py-2 text-left font-semibold">{{t
+                              "customers.sheet.history.status"
+                            }}</th>
                         </tr>
                       </thead>
                       <tbody class="bg-background">
@@ -1326,7 +1356,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                   <p
                     class="text-sm text-muted-foreground py-3 text-center bg-muted/30 rounded-md"
                   >
-                    Keine Leihvorgänge
+                    {{t "customers.sheet.history.empty"}}
                   </p>
                 {{/if}}
               </section>
@@ -1342,7 +1372,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
               {{on "click" this.cancel}}
             >
               <XIcon class="size-4 mr-2" />
-              Abbrechen
+              {{t "common.cancel"}}
             </Button>
             <Button
               @type="submit"
@@ -1350,7 +1380,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
               {{on "click" this.save}}
             >
               <SaveIcon class="size-4 mr-2" />
-              {{if this.isLoading "Speichern..." "Speichern"}}
+              {{if this.isLoading (t "common.saving") (t "common.save")}}
             </Button>
           </SheetFooter>
         {{else}}
@@ -1360,7 +1390,7 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                 <div class="flex gap-2">
                   <Button @variant="outline" {{on "click" this.close}}>
                     <XIcon class="size-4 mr-2" />
-                    Schließen
+                    {{t "common.close"}}
                   </Button>
                   <Button
                     @variant="destructive"
@@ -1368,17 +1398,17 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
                     {{on "click" (fn this.setShowDeleteDialog true)}}
                   >
                     <Trash2Icon class="size-4 mr-2" />
-                    Löschen
+                    {{t "common.delete"}}
                   </Button>
                 </div>
                 <div class="flex gap-2">
                   <Button @variant="outline" {{on "click" this.print}}>
                     <PrinterIcon class="size-4 mr-2" />
-                    Drucken
+                    {{t "common.print"}}
                   </Button>
                   <Button @variant="outline" {{on "click" this.startEdit}}>
                     <PencilIcon class="size-4 mr-2" />
-                    Bearbeiten
+                    {{t "common.edit"}}
                   </Button>
                 </div>
               </div>
@@ -1407,10 +1437,9 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Änderungen verwerfen?</DialogTitle>
+          <DialogTitle>{{t "customers.sheet.discard.title"}}</DialogTitle>
           <DialogDescription>
-            Sie haben ungespeicherte Änderungen. Möchten Sie diese wirklich
-            verwerfen?
+            {{t "customers.sheet.discard.description"}}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -1418,10 +1447,10 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
             @variant="outline"
             {{on "click" (fn this.setShowCancelDialog false)}}
           >
-            Zurück
+            {{t "common.back"}}
           </Button>
           <Button @variant="destructive" {{on "click" this.confirmCancel}}>
-            Verwerfen
+            {{t "customers.sheet.discard.confirm"}}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1433,10 +1462,9 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nutzer löschen?</DialogTitle>
+          <DialogTitle>{{t "customers.sheet.delete.title"}}</DialogTitle>
           <DialogDescription>
-            Möchten Sie diesen Nutzer wirklich löschen? Diese Aktion kann nicht
-            rückgängig gemacht werden.
+            {{t "customers.sheet.delete.description"}}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -1444,14 +1472,14 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
             @variant="outline"
             {{on "click" (fn this.setShowDeleteDialog false)}}
           >
-            Abbrechen
+            {{t "common.cancel"}}
           </Button>
           <Button
             @variant="destructive"
             @disabled={{this.isLoading}}
             {{on "click" this.deleteCustomer}}
           >
-            Löschen
+            {{t "common.delete"}}
           </Button>
         </DialogFooter>
       </DialogContent>

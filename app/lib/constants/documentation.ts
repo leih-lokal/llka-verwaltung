@@ -10,6 +10,7 @@ import {
   ITEM_HIGHLIGHT_MEANINGS,
 } from './colors';
 import type { HighlightColor } from '@/types';
+import { translate } from '@/lib/i18n';
 
 /** Markdown list of the colours that have a meaning */
 function highlightMeaningList(
@@ -23,51 +24,12 @@ function highlightMeaningList(
 }
 
 export const DOCUMENTATION = {
-  customerForm: `
-
-## Basisdaten
-
-### ID
-Die eindeutige Nutzer-ID wird automatisch vergeben. Das ist normalerweise die nächst-höhere Zahl, basierend auf der höchsten ID in der Datenbank. **Bitte ändere die ID nur, wenn du weißt, was du tust.**
-
-### Vorname & Nachname
-Der vollständige Name des Kunden. **Pflichtfelder**: Beide Felder müssen ausgefüllt sein.
-
-### E-Mail
-E-Mail-Adresse für Benachrichtigungen und Newsletter. Auch wenn dieses Feld nicht erforderlich ist, sollte jeder Nutzer eine E-Mail-Adresse haben.
-
-### Telefon
-Telefonnummer für Rückfragen und Erinnerungen.
-
-### Straße & Hausnummer
-Vollständige Straßenadresse. **Beispiel**: "Musterstraße 42a". Hier sind auch Zusatzinformationen wie C/O oder Apartmentnummer möglich.
-
-### PLZ & Stadt
-Postleitzahl und Ortsname.
-
-## Mitgliedschaft
-
-### Mitglied seit
-Datum der ersten Registrierung.
-
-### Verlängert am
-Datum der letzten Mitgliedschaftsverlängerung. Aktualisiere dieses Datum bei der zwei-jährlichen Verlängerung. Die Datenbank verwendet es als Referenz für die nächste Verlängerung.
-
-### Newsletter
-Ob der Nutzer den Newsletter erhalten möchte.
-
-## Zusätzliche Informationen
-
-### Markierungsfarbe
-Visuelle Hervorhebung in der Nutzerliste. Diese Farben sollten eine einheitliche Bedeutung innerhalb der Tabelle haben. Aktuell wird es folgendermaßen verwendet:
-
-${highlightMeaningList(CUSTOMER_HIGHLIGHT_MEANINGS)}
-
-### Bemerkung
-Interne Notizen zum Kunden. Diese werden zusammen mit der Farbe oben angezeigt.
-
-**Wichtig**: Diese Notizen sind nur für Mitarbeiter sichtbar!
-`,
+  // Translated (docs.customer-form); a getter so it follows the UI locale
+  get customerForm() {
+    return translate('docs.customer-form', {
+      colors: highlightMeaningList(CUSTOMER_HIGHLIGHT_MEANINGS),
+    });
+  },
 
   rentalForm: `
 
@@ -137,7 +99,9 @@ Suche nach Artikel-ID, Name oder Kategorie. **Mehrfachauswahl**: Mehrere Artikel
 Das geplante Datum der Abholung. **Muss in der Zukunft und während den Öffnungszeiten liegen.**
 `,
 
-  itemForm: `
+  // A getter: the colour list is translated, so build it after boot
+  get itemForm() {
+    return `
 
 ### ID
 Eindeutige Gegenstands-ID. Die ersten zwei Ziffern bestimmen das Regal, in dem sich der Gegenstand befindet.
@@ -264,7 +228,8 @@ Anzahl der Teile.
 Visuelle Hervorhebung in der Artikelliste.
 
 ${highlightMeaningList(ITEM_HIGHLIGHT_MEANINGS)}
-`,
+`;
+  },
 } as const;
 
 export type DocumentationKey = keyof typeof DOCUMENTATION;
