@@ -4,10 +4,8 @@
 
 import { HighlightColor, RentalStatus } from '@/types';
 import { getHighlightColorFilterOptions } from '@/lib/constants/colors';
-import {
-  ITEM_STATUS_LABELS,
-  RENTAL_STATUS_LABELS,
-} from '@/lib/constants/statuses';
+import { ITEM_STATUS_OPTIONS } from '@/lib/constants/statuses';
+import { translatedOptions } from '@/lib/i18n';
 import { CATEGORY_OPTIONS } from '@/lib/constants/categories';
 
 export interface FilterOption {
@@ -117,10 +115,7 @@ export const itemsFilterConfig: EntityFilterConfig = {
       label: 'Status',
       type: 'status',
       field: 'status',
-      options: Object.entries(ITEM_STATUS_LABELS).map(([value, label]) => ({
-        value,
-        label,
-      })),
+      options: ITEM_STATUS_OPTIONS,
     },
   ],
 
@@ -197,14 +192,12 @@ export const rentalsFilterConfig: EntityFilterConfig = {
       // "Teilweise zurück" depends on returned_items (a JSON object) compared
       // with requested_copies per item, which has no reliable PocketBase filter
       // equivalent, so it isn't offered as a filter.
-      options: Object.entries(RENTAL_STATUS_LABELS)
-        .filter(
-          ([value]) => value !== (RentalStatus.PartiallyReturned as string),
-        )
-        .map(([value, label]) => ({
-          value,
-          label,
-        })),
+      options: translatedOptions(
+        Object.values(RentalStatus).filter(
+          (status) => status !== RentalStatus.PartiallyReturned,
+        ),
+        (status) => `status.rental.${status}`,
+      ),
     },
   ],
 

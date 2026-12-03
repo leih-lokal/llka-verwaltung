@@ -4,8 +4,8 @@
  */
 
 import { format, parseISO } from 'date-fns';
-import { de } from 'date-fns/locale';
 import type { StatsResponse } from '@/lib/api/stats';
+import { dateFnsLocale } from '@/lib/i18n';
 
 export interface ChartDataPoint {
   month: string; // Formatted month label (e.g., "Jan 2024")
@@ -24,7 +24,7 @@ function formatMonthLabel(monthKey: string): string {
     // the backend sends YYYY-MM-01, older versions YYYY-MM
     const date = parseISO(`${monthKey.slice(0, 7)}-01`);
     // Format as "Jan 2024" in German locale
-    return format(date, 'MMM yyyy', { locale: de });
+    return format(date, 'MMM yyyy', { locale: dateFnsLocale() });
   } catch {
     return monthKey;
   }

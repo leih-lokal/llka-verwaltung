@@ -29,6 +29,7 @@ import { cn } from '@/lib/utils';
 import Calendar from '~icons/lucide/calendar';
 import Check from '~icons/lucide/check';
 import Minus from '~icons/lucide/minus';
+import { currentLocale } from '@/lib/i18n';
 
 type TriState = 'unchecked' | 'checked' | 'excluded';
 
@@ -278,7 +279,7 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
         field: config.field,
         operator: '>=',
         value: [range.start, range.end],
-        label: `${config.label}: ${new Date(range.start).toLocaleDateString('de-DE')} - ${new Date(range.end).toLocaleDateString('de-DE')}`,
+        label: `${config.label}: ${new Date(range.start).toLocaleDateString(currentLocale())} - ${new Date(range.end).toLocaleDateString(currentLocale())}`,
       });
       this.dateRanges = {
         ...this.dateRanges,

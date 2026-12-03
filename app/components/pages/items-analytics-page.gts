@@ -27,6 +27,7 @@ import type ToastService from '@/services/toast';
 import type { Item, Rental } from '@/types';
 import PackageIcon from '~icons/lucide/package';
 import RefreshCwIcon from '~icons/lucide/refresh-cw';
+import { currentLocale } from '@/lib/i18n';
 
 export class ItemsAnalyticsPage extends Component {
   @service declare intl: Services['intl'];
@@ -51,7 +52,7 @@ export class ItemsAnalyticsPage extends Component {
   }
 
   get lastRefreshText() {
-    return this.lastRefresh.toLocaleTimeString('de-DE');
+    return this.lastRefresh.toLocaleTimeString(currentLocale());
   }
 
   get refreshIconClass() {

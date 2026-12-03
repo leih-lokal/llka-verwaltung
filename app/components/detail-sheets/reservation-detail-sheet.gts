@@ -80,6 +80,7 @@ import {
   SearchResultGroup,
   SearchResultItem,
 } from './reservation/search-results';
+import { currentLocale } from '@/lib/i18n';
 
 export interface ReservationDetailSheetSignature {
   Args: {
@@ -192,7 +193,7 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 
   get pickupDateLabel() {
     return (
-      this.pickupDate?.toLocaleDateString('de-DE', {
+      this.pickupDate?.toLocaleDateString(currentLocale(), {
         day: '2-digit',
         month: 'long',
         year: 'numeric',

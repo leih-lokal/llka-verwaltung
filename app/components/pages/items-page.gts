@@ -52,6 +52,7 @@ import History from '~icons/lucide/history';
 import ImageIcon from '~icons/lucide/image';
 import Plus from '~icons/lucide/plus';
 import Wrench from '~icons/lucide/wrench';
+import { currentLocale } from '@/lib/i18n';
 
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['iid', 'name'];
@@ -126,7 +127,7 @@ function statusLabel(item: Item) {
 }
 
 function localDate(value: string) {
-  return new Date(value).toLocaleDateString('de-DE');
+  return new Date(value).toLocaleDateString(currentLocale());
 }
 
 function stopPropagation(event: Event) {

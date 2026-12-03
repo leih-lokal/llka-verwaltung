@@ -36,13 +36,14 @@ import type Owner from '@ember/owner';
 import CalendarIcon from '~icons/lucide/calendar';
 import CheckCircle2 from '~icons/lucide/circle-check';
 import Loader2 from '~icons/lucide/loader-circle';
+import { currentLocale } from '@/lib/i18n';
 
 function padIid(iid: number | undefined) {
   return String(iid).padStart(4, '0');
 }
 
 function formatDateDisplay(date: Date): string {
-  return date.toLocaleDateString('de-DE', {
+  return date.toLocaleDateString(currentLocale(), {
     day: '2-digit',
     month: 'long',
     year: 'numeric',

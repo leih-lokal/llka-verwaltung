@@ -1,0 +1,553 @@
+category:
+  diy: DIY
+  garden: Garden
+  household: Household
+  kids: Kids
+  kitchen: Kitchen
+  leisure: Leisure
+  other: Other
+empty-state:
+  customers:
+    prompt: Create a new user to get started.
+    title: No users yet
+  items:
+    prompt: Create a new item to get started.
+    title: No items yet
+  no-search-results: No results found
+  rentals:
+    prompt: Create a new rental to get started.
+    title: No rentals yet
+  reservations:
+    prompt: Create a new reservation to get started.
+    title: No reservations yet
+identity:
+  description: Choose your initials to manage rentals quickly.
+  input-label: Your initials
+  placeholder: Your initials...
+  recent: Recent
+  reset: Reset identity
+  set-as: "Set as {name}"
+  title: Identity
+  who-are-you: Who are you?
+item-analytics:
+  categories:
+    distribution-description: Number of items per category
+    distribution-title: Inventory distribution
+    rentals-description: Total number of rentals per category
+    rentals-series: Rentals
+    rentals-title: Rentals by category
+  last-refresh: "Last updated: {time}"
+  load-error: Error loading analytics
+  loading: Loading analytics...
+  no-data: No data available
+  overview:
+    all-time: All time
+    available: Available
+    avg-utilization: Avg. utilization
+    avg-utilization-hint: Average usage
+    category-rentals: "{count} rentals"
+    in-stock: In stock
+    in-stock-percent: "{percent}% in stock"
+    no-data: No data
+    popular-category: Most popular category
+    total-items: Total items
+    total-rentals: Total rentals
+  refresh: Refresh
+  refreshed: Data refreshed
+  retry: Try again
+  subtitle: Performance metrics and insights for inventory management
+  title: Item analytics
+  top:
+    column:
+      category: Category
+      frequency: Frequency
+      item: Item
+      performance: Performance
+      rank: Rank
+      rentals: Rentals
+      utilization: Utilization
+    description: The 10 most frequently rented items
+    per-year: "{value}/year"
+    performance:
+      high: High
+      low: Low
+      medium: Medium
+    title: Top performers
+  underutilized:
+    column:
+      category: Category
+      item: Item
+      last-rented: Last rented
+      recommendation: Recommendation
+      rentals: Rentals
+      status: Status
+      utilization: Utilization
+    days-ago: "{days} days ago"
+    description: Items with low utilization (<20%) or not rented for over 90 days
+    empty: No underutilized items found
+    empty-hint: All items are well utilized! 🎉
+    idle: Idle
+    low: Low
+    never: Never
+    recommendation:
+      check-demand: Check demand
+      delist: Consider delisting
+      remarket: Promote or delist
+      too-new: Too new to assess
+      watch: Watch
+    title: Underutilized items
+label-designer:
+  action:
+    download-error-jpg: Error downloading the JPG files
+    download-error-pdf: Error downloading the PDF file
+    download-error-png: Error downloading the PNG files
+    downloaded-jpg: "{count} JPG files downloaded"
+    downloaded-pdf: "PDF with {count} labels downloaded"
+    downloaded-png: "{count} PNG files downloaded"
+    label-missing: Label could not be found
+    labels-missing: Label elements not found
+    print: Print
+  item-load-error: Error loading the item
+  label:
+    address-compact: leih.lokal Karlsruhe - Gerwigstr. 41 - D-76131 Karlsruhe
+    address-cord-city: leih.lokal Karlsruhe
+    address-cord-street: Gerwigstr. 41
+    address-vertical: leih.lokal GERWIGSTR. 41 KARLSRUHE
+  mode:
+    label: Selection mode
+    multi: Range selection
+    single: Single selection
+  preview:
+    count: "({count} labels)"
+    label: Preview
+  range:
+    end: End ID
+    end-placeholder: e.g. 126
+    error:
+      empty: No items found in the given range
+      invalid: Invalid ID values
+      load: Error loading the items
+      missing: Please enter a start and end ID
+      order: Start ID must be less than or equal to end ID
+      too-large: "Please select at most {max} IDs at once"
+    found: "{count} items found"
+    label: ID range
+    load: Load items
+    loading: Loading...
+    selected: "{count} items selected"
+    start: Start ID
+    start-placeholder: e.g. 40
+  selector:
+    empty: No items found.
+    label: Select item
+    load-error: Error loading the items
+    loading: Loading...
+    placeholder: Select item...
+    search: Search items...
+  title: Label designer
+  type:
+    compact: Compact
+    compact-description: Compact label with a smaller QR code
+    cord: Cord
+    cord-description: Narrow label for cables and cords
+    default: Standard
+    default-description: Standard label with a large QR code
+    label: Label type
+login:
+  backend-docs: Backend documentation
+  backend-note: This application requires a PocketBase server as its backend.
+  connecting: Connecting...
+  default-tagline: Staff access
+  error:
+    failed: Sign-in failed
+    invalid-url: Please enter a valid server URL (http:// or https://)
+    missing-fields: Please fill in all fields
+  password: Password
+  server: Server environment
+  submit: Sign in
+  success: Signed in successfully
+  username: Username
+logs:
+  connection-hint: Please check your PocketBase connection
+  default-filter: "Request type: none (non-REST)"
+  empty: No logs found
+  endpoint: "Endpoint:"
+  error: "Error: {error}"
+  level:
+    error: Error
+    info: Info
+    warn: Warning
+  load-error: Error loading the logs
+  loading: Loading…
+  loading-more: Loading more logs...
+  no-results: No results found
+  params: "Params:"
+  pretty: Formatted
+  raw: Raw
+  search: Search logs...
+  show-pretty: Show formatted view
+  show-raw: Show raw message
+  status: "Status:"
+nav:
+  bookings: Bookings
+  customers: Users
+  dashboard: Dashboard
+  items: Items
+  menu:
+    actions: More actions
+    analytics:
+      description: See which items are popular and which aren't being used.
+      label: Inventory analysis
+    configuration: Configuration
+    disconnect:
+      description: Disconnect LLKA-V2 from the server.
+      label: Disconnect
+    find:
+      description: Find an ID number in the system.
+      label: Find
+    label: Navigation menu
+    label-designer:
+      description: Create and print labels for items.
+      label: Label designer
+    language: Language
+    logs:
+      description: View all communication with the server.
+      label: Logs
+    open: More options
+    overdue:
+      description: Quickly see all overdue rentals.
+      label: Overdue rentals
+    search:
+      description: Search for a user, item or rental.
+      label: Search
+    sequential-mode:
+      description: Quickly enter a new rental.
+      label: Quick entry
+    shortcuts:
+      description: View a list of all shortcuts.
+      label: Keyboard shortcuts
+    system: System
+    system-check:
+      description: Check the rental envelopes against the information in the database.
+      label: System check
+    tools: Tools
+  rentals: Rentals
+  reservations: Reservations
+  reservations-disabled: Reservations are turned off in the settings
+  sequential-mode-hint: Double-click for sequential mode
+overdue:
+  card:
+    days-overdue: "{count, plural, one {# day} other {# days}} overdue"
+    details: Details
+    due-in: "in {count, plural, one {# day} other {# days}}"
+    extend: Extend
+    item-count: "{count, plural, one {# item} other {# items}}"
+    open-rental: Open rental
+    return-date: "Return:"
+    unknown-customer: Unknown
+  collapse: Collapse
+  empty:
+    description: No overdue rentals.
+    title: All good!
+  expand: Expand
+  extend:
+    cancel: Cancel
+    choose-date: Choose date
+    current-due: "Current due date:"
+    custom-date: Or a custom date
+    description: "Set a new due date for {name}"
+    error: Error extending the rental
+    items: "Items:"
+    no-date: Please choose a date
+    plus-days: "+{days} days"
+    quick: Quick extension
+    quick-hint: From the current due date, for overdue rentals from today
+    submit: Extend
+    submitting: Extending...
+    success: "New due date: {date}"
+    title: Extend rental
+  last-refresh: "Last updated: {time}"
+  loading: Loading rentals...
+  refresh: Refresh
+  refreshed: Data refreshed
+  section:
+    critical: ⚠ CRITICAL
+    due-soon: 📆 DUE SOON
+    due-soon-description: Due within the next 3 days
+    due-today: 📅 DUE TODAY
+    due-today-description: Return expected today
+    level-description: "{days} overdue"
+    overdue: 📌 OVERDUE
+    severely-critical: 🚨 SEVERELY OVERDUE
+  stats:
+    all-good: All good!
+    average: Average
+    avg-days: Avg. days overdue
+    due-split: "{today} today, {soon} soon"
+    due-today-soon: Due today & soon
+    last-30-days: Last 30 days
+    no-extreme: No severe cases
+    on-time: On-time returns
+    severely-critical: "{count} severely overdue"
+    total: Total overdue
+  subtitle: Focused workspace for managing overdue rentals
+  title: Overdue rentals
+settings:
+  appearance:
+    color-description: The main color of the application. Used for accents, buttons and highlights.
+    color-hint: Supports oklch (recommended), rgb, hsl or hex colors.
+    color-title: Primary color
+    format: Format
+    format-option:
+      hash: "# (e.g. #42)"
+      id: ID- (e.g. ID-42)
+      ll: LL- (e.g. LL-42)
+      none: No prefix (e.g. 42)
+      nr: No. (e.g. No. 42)
+      shit: Shelf notation (SH.IT)
+    id-description: How item IDs are displayed.
+    id-title: ID format
+    padding: Zero padding
+    padding-option:
+      "0": No padding (42)
+      "3": 3 digits (042)
+      "4": 4 digits (0042)
+      "5": 5 digits (00042)
+    preview: Preview
+    preview-example: "(Example ID: 42)"
+    saved: Appearance settings saved
+    shit-padding: Shelf notation always uses 4 digits.
+  branding:
+    copyright: Copyright holder
+    copyright-fallback: "[Name]"
+    copyright-placeholder: e.g. Bürgerstiftung Karlsruhe
+    copyright-preview: Displayed as "© {year} {holder}".
+    favicon-current: Current favicon
+    favicon-description: A small icon for browser tabs (ICO, PNG or SVG, 16x16 to 64x64px).
+    favicon-new: New favicon
+    favicon-remove: Remove favicon
+    favicon-title: Favicon
+    favicon-upload: Upload favicon
+    footer-description: Copyright information and powered-by notice.
+    footer-title: Footer & attribution
+    logo-current: Current logo
+    logo-description: A square logo (PNG or SVG recommended, min. 40x40px).
+    logo-new: New logo
+    logo-remove: Remove logo
+    logo-title: Logo
+    logo-upload: Upload logo
+    name: Name
+    name-description: The name shown in the navigation and the browser tab.
+    name-placeholder: e.g. BiblioBorrow
+    name-title: Application name
+    powered-by: Show "Powered by LLKA-V"
+    powered-by-description: Shows a subtle note about the underlying software.
+    saved: Branding settings saved
+    selected: "Selected: {name}"
+    tagline: Tagline
+    tagline-placeholder: e.g. Management software
+  color-picker:
+    choose: Choose color
+    invalid: Invalid color format
+    placeholder: "oklch(0.5 0.2 250) or #3b82f6"
+    preset:
+      blue: Blue
+      green: Green
+      orange: LeihLokal orange
+      pink: Pink
+      red: Red
+      turquoise: Turquoise
+      violet: Violet
+      yellow: Yellow
+    presets: Presets
+  description: Customize branding, appearance and features of your installation.
+  features:
+    add-field: Add field
+    compression-description: Images are automatically resized and recompressed before uploading. Saves storage and speeds up loading in the front end.
+    compression-enabled: Enable compression
+    compression-enabled-description: Turns on client-side resizing for all image uploads.
+    compression-title: Image compression
+    field-added: Field 'image_compression' added
+    field-missing-after: " collection."
+    field-missing-before: This setting requires a new field in the
+    max-dimension: Maximum edge length (px)
+    max-dimension-hint: Longest edge. Smaller images are not enlarged.
+    migrating: Migrating...
+    migration-error: "Migration failed: {message}"
+    output-format: Output format
+    output-format-option:
+      jpeg: JPEG
+      jpeg-description: Best compatibility, no transparency.
+      keep: Keep original
+      keep-description: PNG stays PNG, JPEG stays JPEG. Recommended.
+      webp: WebP
+      webp-description: Smallest files. Requires WebP support in the target field.
+    preview:
+      after: "After compression:"
+      hint: Applies the current settings, including unsaved ones. Nothing is uploaded.
+      kept:
+        below_threshold: The file is below the minimum size – the original would be uploaded.
+        disabled: Compression is turned off – the original would be uploaded unchanged.
+        failed: Compression failed (e.g. image too large for this browser) – the original would be uploaded.
+        larger: The compressed file would not be smaller – the original would be uploaded.
+        unsupported: This format (e.g. SVG, GIF) is not compressed – the original would be uploaded.
+      label: Preview with test image
+      original: "Original:"
+      saved: "(−{percent} %)"
+    quality: Quality (1–100)
+    quality-hint: "Only relevant for JPEG/WebP. Recommended: 75–85."
+    reservations-description: The reservation system lets you set items aside for a specific time.
+    reservations-enabled: Enable reservations
+    reservations-enabled-description: When turned off, the menu item is grayed out and the feature is unavailable.
+    reservations-title: Reservations
+    reservations-warning: Turning this off does not delete existing reservations, but access to reservation management is restricted.
+    saved: Feature settings saved
+    skip-kb: Minimum size for compression (KB)
+    skip-kb-hint: Smaller files are uploaded unchanged.
+  missing-collection:
+    back: Back
+    create: Create collection
+    create-hint: You can have the collection created automatically now. This requires superuser rights in PocketBase.
+    creating: Creating collection...
+    error: "Collection could not be created: {message}"
+    exists-after: " collection does not exist in your PocketBase database yet."
+    exists-before: The
+    success: Settings collection created successfully
+    title: Settings collection not found
+    type-after: "to create the collection:"
+    type-before: Type
+    unknown-error: Unknown error
+  opening-hours:
+    closed: Closed
+    day:
+      fri: Friday
+      mon: Monday
+      sat: Saturday
+      sun: Sunday
+      thu: Thursday
+      tue: Tuesday
+      wed: Wednesday
+    description: Set when your leih.lokal is open. These hours are used to validate reservations and are shown publicly.
+    save-error: Error saving the opening hours
+    saved: Opening hours saved
+    title: Opening hours
+  save: Save changes
+  save-error: Error saving the settings
+  saving: Saving...
+  setup-restart: Restart setup wizard
+  setup-start: Start setup wizard
+  tab:
+    appearance: Appearance
+    branding: Branding
+    features: Features
+    opening-hours: Opening hours
+  title: Configuration
+setup:
+  appearance:
+    color: Accent color
+    color-hint: This color is used for buttons, links and highlights.
+    description: Choose an accent color for your application.
+    preview: Preview
+    primary-button: Primary button
+    secondary-button: Secondary button
+  back: Back
+  branding:
+    app-name: Application name
+    app-name-hint: Shown in the navigation and the browser tab.
+    app-name-placeholder: e.g. BiblioBorrow, Leihothek, ...
+    description: Give your application a name and a logo.
+    logo: Logo (optional)
+    logo-hint: PNG or SVG recommended, min. 40x40px
+    logo-preview: Logo preview
+    tagline: Tagline (optional)
+    tagline-placeholder: e.g. Management software
+    upload: Upload
+  complete:
+    color: "Accent color:"
+    default: Default
+    description: Your application is set up and ready to use.
+    hint: You can change these settings at any time under Configuration.
+    logo: "Logo:"
+    name: "Name:"
+    summary: "Summary:"
+    tagline: "Tagline:"
+    title: All set!
+    uploaded: Uploaded
+  error: Error saving the settings
+  finish: Finish setup
+  next: Next
+  saving: Saving...
+  skip: Skip setup
+  step:
+    appearance: Appearance
+    branding: Branding
+    complete: Done
+    welcome: Welcome
+  success: Setup complete!
+  welcome:
+    description: Set up your application in a few steps. You can adjust these settings later at any time in the configuration.
+    expect: "What to expect:"
+    expect-color: Customize the accent color
+    expect-logo: Optionally upload your own logo
+    expect-name: Choose a name for your application
+    logo-alt: Logo
+    title: Welcome to the setup
+status:
+  booking:
+    active: Active
+    overdue: Overdue
+    reserved: Reserved
+    returned: Returned
+  item:
+    deleted: Deleted
+    forsale: For sale
+    instock: Available
+    lost: Lost
+    onbackorder: On order
+    outofstock: Rented out
+    repairing: Being repaired
+    reserved: Reserved
+  rental:
+    active: Active
+    due_today: Due today
+    overdue: Overdue
+    partially_returned: Partially returned
+    returned: Returned
+    returned_today: Returned today
+system-check:
+  completed:
+    checked: Rentals checked
+    dashboard: ">> Dashboard"
+    integrity: "Integrity: OK"
+    restart: "<< Check again"
+    status: "Status: Complete"
+    success: Validation completed successfully
+    synced: All records synchronized
+    title-1: System Check
+    title-2: Complete
+    validation: "Validation: OK"
+    verified: All Systems Verified
+  customer-not-found: User not found
+  error:
+    connection-hint: Please check your PocketBase connection
+    retry: Try again
+    title: System Error
+  idle:
+    active-rentals: ACTIVE RENTALS
+    logo-alt: System Check Mode
+    return: "[ RETURN TO DASHBOARD ]"
+    start: "[ START SYSTEM CHECK ]"
+  item-count: "{count, plural, one {# item} other {# items}}"
+  load-error: Error loading the active rentals
+  running:
+    accept: Accept
+    customer: "> User"
+    deposit: "> Deposit"
+    expected-on: "> Due"
+    items: "> Items"
+    no-items: No items
+    queue: "> Processing Queue"
+    reject: Reject
+    remark: "> Remark"
+    rented-on: "> Rented"
+    status: "> Status"

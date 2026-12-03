@@ -3,20 +3,15 @@
  */
 
 import { BookingStatus, ItemStatus, RentalStatus } from '@/types';
+import { translatedOptions, translatedRecord } from '@/lib/i18n';
 
 /**
- * Item status labels (German)
+ * Item status labels (translations under `status.item`)
  */
-export const ITEM_STATUS_LABELS: Record<ItemStatus, string> = {
-  [ItemStatus.InStock]: 'Verfügbar',
-  [ItemStatus.OutOfStock]: 'Verliehen',
-  [ItemStatus.Reserved]: 'Reserviert',
-  [ItemStatus.OnBackorder]: 'Bestellt',
-  [ItemStatus.Lost]: 'Verloren',
-  [ItemStatus.Repairing]: 'In Reparatur',
-  [ItemStatus.ForSale]: 'Zu verkaufen',
-  [ItemStatus.Deleted]: 'Gelöscht',
-};
+export const ITEM_STATUS_LABELS = translatedRecord(
+  'status.item',
+  Object.values(ItemStatus),
+);
 
 /**
  * Item status colors (for badges)
@@ -40,24 +35,18 @@ export const ITEM_STATUS_COLORS: Record<
 /**
  * Item status options for selects/filters
  */
-export const ITEM_STATUS_OPTIONS = Object.entries(ITEM_STATUS_LABELS).map(
-  ([value, label]) => ({
-    value,
-    label,
-  }),
+export const ITEM_STATUS_OPTIONS = translatedOptions(
+  Object.values(ItemStatus),
+  (status) => `status.item.${status}`,
 );
 
 /**
- * Rental status labels (German)
+ * Rental status labels (translations under `status.rental`)
  */
-export const RENTAL_STATUS_LABELS: Record<RentalStatus, string> = {
-  [RentalStatus.Active]: 'Aktiv',
-  [RentalStatus.Returned]: 'Zurückgegeben',
-  [RentalStatus.PartiallyReturned]: 'Teilweise zurück',
-  [RentalStatus.Overdue]: 'Überfällig',
-  [RentalStatus.DueToday]: 'Heute fällig',
-  [RentalStatus.ReturnedToday]: 'Heute zurück',
-};
+export const RENTAL_STATUS_LABELS = translatedRecord(
+  'status.rental',
+  Object.values(RentalStatus),
+);
 
 /**
  * Rental status colors (for row highlighting)
@@ -72,14 +61,12 @@ export const RENTAL_STATUS_COLORS: Record<RentalStatus, string> = {
 };
 
 /**
- * Booking status labels (German)
+ * Booking status labels (translations under `status.booking`)
  */
-export const BOOKING_STATUS_LABELS: Record<BookingStatus, string> = {
-  [BookingStatus.Reserved]: 'Reserviert',
-  [BookingStatus.Active]: 'Aktiv',
-  [BookingStatus.Returned]: 'Zurückgegeben',
-  [BookingStatus.Overdue]: 'Überfällig',
-};
+export const BOOKING_STATUS_LABELS = translatedRecord(
+  'status.booking',
+  Object.values(BookingStatus),
+);
 
 /**
  * Booking status colors (for grid blocks)

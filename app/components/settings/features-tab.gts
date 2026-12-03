@@ -48,6 +48,7 @@ import AlertTriangle from '~icons/lucide/triangle-alert';
 import Calendar from '~icons/lucide/calendar';
 import ImageDown from '~icons/lucide/image-down';
 import Loader2 from '~icons/lucide/loader-circle';
+import { currentLocale } from '@/lib/i18n';
 
 const OUTPUT_FORMATS: ImageOutputFormat[] = ['keep', 'webp', 'jpeg'];
 
@@ -406,7 +407,7 @@ interface PreviewState {
 }
 
 const formatKb = (bytes: number) =>
-  `${(bytes / 1024).toLocaleString('de-DE', { maximumFractionDigits: 1 })} KB`;
+  `${(bytes / 1024).toLocaleString(currentLocale(), { maximumFractionDigits: 1 })} KB`;
 const formatDimensions = (d: Dimensions) =>
   d ? `${d.width} × ${d.height} px` : '–';
 

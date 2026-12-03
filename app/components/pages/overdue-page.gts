@@ -23,6 +23,7 @@ import type ToastService from '@/services/toast';
 import type { RentalExpanded } from '@/types';
 import AlertCircleIcon from '~icons/lucide/circle-alert';
 import RefreshCwIcon from '~icons/lucide/refresh-cw';
+import { currentLocale } from '@/lib/i18n';
 
 /** Unreturned rentals grouped by severity (thresholds: lib/utils/overdue.ts) */
 type CategorizedRentals = Record<OverdueSeverity, RentalExpanded[]>;
@@ -112,7 +113,7 @@ export class OverduePage extends Component {
   }
 
   get lastRefreshText() {
-    return this.lastRefresh.toLocaleTimeString('de-DE');
+    return this.lastRefresh.toLocaleTimeString(currentLocale());
   }
 
   get refreshIconClass() {

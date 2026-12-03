@@ -12,6 +12,7 @@ import {
 import { dateToLocalString, localStringToDate } from '@/lib/utils/formatting';
 import type { DateRange } from '@/components/ui/calendar';
 import CalendarIcon from '~icons/lucide/calendar';
+import { currentLocale } from '@/lib/i18n';
 
 const START_MONTH = new Date(2020, 0);
 const END_MONTH = new Date(2030, 11);
@@ -41,7 +42,7 @@ class DateField extends Component<DateFieldSignature> {
 
   get display() {
     return (
-      this.date?.toLocaleDateString('de-DE', {
+      this.date?.toLocaleDateString(currentLocale(), {
         day: '2-digit',
         month: 'long',
         year: 'numeric',

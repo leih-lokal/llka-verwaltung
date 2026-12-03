@@ -3,7 +3,6 @@
  */
 
 import { format, differenceInCalendarDays, parseISO } from 'date-fns';
-import { de } from 'date-fns/locale';
 import {
   parsePhoneNumberFromString,
   type CountryCode,
@@ -11,6 +10,7 @@ import {
 } from 'libphonenumber-js/min';
 import { RentalStatus, type Rental } from '@/types';
 import { getRentalReturnStatus } from './partial-returns';
+import { currentLocale, dateFnsLocale, type AppLocale } from '@/lib/i18n';
 
 const DEFAULT_PHONE_COUNTRY: CountryCode = 'DE';
 
@@ -55,33 +55,39 @@ function parsePhone(
   return trimmed ? parsePhoneNumberFromString(trimmed, country) : undefined;
 }
 
+/** Numeric date patterns per UI locale (date-fns tokens). */
+const DATE_PATTERNS: Record<AppLocale, { date: string; dateTime: string }> = {
+  'de-de': { date: 'dd.MM.yyyy', dateTime: 'dd.MM.yyyy HH:mm' },
+  'en-us': { date: 'MM/dd/yyyy', dateTime: 'MM/dd/yyyy h:mm a' },
+};
+
 /**
- * Format date to German locale
+ * Format a date in the UI locale (03.12.2026 / 12/03/2026), or with an
+ * explicit date-fns pattern.
  */
-export function formatDate(
-  date: string | Date,
-  formatStr: string = 'dd.MM.yyyy',
-): string {
+export function formatDate(date: string | Date, formatStr?: string): string {
   try {
     const dateObj = typeof date === 'string' ? parseISO(date) : date;
-    return format(dateObj, formatStr, { locale: de });
+    return format(dateObj, formatStr ?? DATE_PATTERNS[currentLocale()].date, {
+      locale: dateFnsLocale(),
+    });
   } catch {
     return '';
   }
 }
 
 /**
- * Format date with time
+ * Format date with time in the UI locale
  */
 export function formatDateTime(date: string | Date): string {
-  return formatDate(date, 'dd.MM.yyyy HH:mm');
+  return formatDate(date, DATE_PATTERNS[currentLocale()].dateTime);
 }
 
 /**
- * Format currency to EUR
+ * Format currency to EUR in the UI locale (12,50 € / €12.50)
  */
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('de-DE', {
+  return new Intl.NumberFormat(currentLocale(), {
     style: 'currency',
     currency: 'EUR',
   }).format(amount);

@@ -3,6 +3,7 @@
  * Allows operators to set their employee shortcode for auto-filling rental forms
  */
 
+import { t } from 'ember-intl';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
@@ -74,9 +75,9 @@ class IdentityPickerBody extends Component<{
   <template>
     <div class="space-y-3">
       <div class="space-y-1">
-        <h4 class="font-semibold text-sm">Identität</h4>
+        <h4 class="font-semibold text-sm">{{t "identity.title"}}</h4>
         <p class="text-xs text-muted-foreground">
-          Wähle dein Kürzel, um schnell Leihvorgänge zu verwalten.
+          {{t "identity.description"}}
         </p>
       </div>
 
@@ -84,8 +85,8 @@ class IdentityPickerBody extends Component<{
         <Input
           @type="text"
           @class="h-8 text-sm"
-          placeholder="Dein Kürzel..."
-          aria-label="Dein Kürzel"
+          placeholder={{t "identity.placeholder"}}
+          aria-label={{t "identity.input-label"}}
           value={{this.inputValue}}
           {{on "input" this.handleInput}}
           {{on "keydown" this.handleKeyDown}}
@@ -98,16 +99,16 @@ class IdentityPickerBody extends Component<{
             {{on "click" this.handleSubmitInput}}
           >
             <Check class="h-3 w-3 mr-1" />
-            Als
-            {{this.trimmedInput}}
-            festlegen
+            {{t "identity.set-as" name=this.trimmedInput}}
           </Button>
         {{/if}}
       </div>
 
       {{#if this.filteredHistory.length}}
         <div class="space-y-1.5">
-          <p class="text-xs font-medium text-muted-foreground">Zuletzt</p>
+          <p class="text-xs font-medium text-muted-foreground">{{t
+              "identity.recent"
+            }}</p>
           <div class="space-y-1">
             {{#each this.filteredHistory as |identity|}}
               <button
@@ -140,7 +141,7 @@ class IdentityPickerBody extends Component<{
           {{on "click" this.handleClear}}
         >
           <X class="h-3 w-3 mr-1" />
-          Identität zurücksetzen
+          {{t "identity.reset"}}
         </Button>
       {{/if}}
     </div>
@@ -174,7 +175,7 @@ export default class IdentityPicker extends Component {
               {{this.ui.currentIdentity}}
             </Badge>
           {{else}}
-            <span>Wer bist du?</span>
+            <span>{{t "identity.who-are-you"}}</span>
           {{/if}}
         </Button>
       </PopoverTrigger>

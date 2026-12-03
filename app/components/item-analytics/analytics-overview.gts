@@ -12,6 +12,7 @@ import ClipboardListIcon from '~icons/lucide/clipboard-list';
 import PackageIcon from '~icons/lucide/package';
 import StarIcon from '~icons/lucide/star';
 import TrendingUpIcon from '~icons/lucide/trending-up';
+import { currentLocale } from '@/lib/i18n';
 
 export interface AnalyticsOverviewSignature {
   Args: {
@@ -27,7 +28,7 @@ export class AnalyticsOverview extends Component<AnalyticsOverviewSignature> {
   }
 
   get totalRentals() {
-    return this.args.analytics.total_rentals.toLocaleString('de-DE');
+    return this.args.analytics.total_rentals.toLocaleString(currentLocale());
   }
 
   get averageUtilization() {

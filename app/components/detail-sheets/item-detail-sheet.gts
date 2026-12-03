@@ -39,7 +39,7 @@ import {
   calculateRentalStatus,
   dateToLocalString,
 } from '@/lib/utils/formatting';
-import { CATEGORY_OPTIONS } from '@/lib/constants/categories';
+import { CATEGORY_OPTIONS, getCategoryLabel } from '@/lib/constants/categories';
 import {
   ITEM_STATUS_OPTIONS,
   getItemStatusLabel,
@@ -80,6 +80,7 @@ import Tag from '~icons/lucide/tag';
 import Trash2Icon from '~icons/lucide/trash-2';
 import UploadIcon from '~icons/lucide/upload';
 import XIcon from '~icons/lucide/x';
+import { currentLocale } from '@/lib/i18n';
 
 export interface ItemDetailSheetSignature {
   Args: {
@@ -264,7 +265,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 
   get addedOnText() {
     return (
-      this.addedOnDate?.toLocaleDateString('de-DE', {
+      this.addedOnDate?.toLocaleDateString(currentLocale(), {
         day: '2-digit',
         month: 'long',
         year: 'numeric',
@@ -1255,7 +1256,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
                   <div class="flex flex-wrap gap-1.5">
                     {{#each @item.category as |cat|}}
                       <Badge @variant="secondary" @class="text-sm">
-                        {{cat}}
+                        {{getCategoryLabel cat}}
                       </Badge>
                     {{else}}
                       <span class="text-base text-muted-foreground">Keine</span>

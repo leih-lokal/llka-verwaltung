@@ -14,7 +14,15 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
+import { t } from 'ember-intl';
 import { cn } from '@/lib/utils';
+import {
+  LOCALES,
+  LOCALE_NAMES,
+  changeLocale,
+  currentLocale,
+  type AppLocale,
+} from '@/lib/i18n';
 import type SettingsService from '@/services/settings';
 import type UiService from '@/services/ui';
 import type AuthService from '@/services/auth';
@@ -22,6 +30,7 @@ import AlertCircle from '~icons/lucide/circle-alert';
 import ArrowRight from '~icons/lucide/arrow-right';
 import BarChart3 from '~icons/lucide/chart-column';
 import Calendar from '~icons/lucide/calendar';
+import Languages from '~icons/lucide/languages';
 import CalendarRange from '~icons/lucide/calendar-range';
 import ClipboardCheck from '~icons/lucide/clipboard-check';
 import ClipboardList from '~icons/lucide/clipboard-list';
@@ -43,16 +52,17 @@ type Icon = ComponentLike<{ Element: SVGElement }>;
 interface NavItem {
   route: string;
   icon: Icon;
+  /** Translation key of the link text */
   label: string;
 }
 
 const navigationItems: NavItem[] = [
-  { route: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { route: 'customers', icon: Users, label: 'Nutzer:innen' },
-  { route: 'items', icon: Package, label: 'Gegenstände' },
-  { route: 'rentals', icon: ClipboardList, label: 'Leihvorgänge' },
-  { route: 'reservations', icon: Calendar, label: 'Reservierungen' },
-  { route: 'bookings', icon: CalendarRange, label: 'Buchungen' },
+  { route: 'dashboard', icon: LayoutDashboard, label: 'nav.dashboard' },
+  { route: 'customers', icon: Users, label: 'nav.customers' },
+  { route: 'items', icon: Package, label: 'nav.items' },
+  { route: 'rentals', icon: ClipboardList, label: 'nav.rentals' },
+  { route: 'reservations', icon: Calendar, label: 'nav.reservations' },
+  { route: 'bookings', icon: CalendarRange, label: 'nav.bookings' },
 ];
 
 interface MenuTileSignature {
@@ -130,7 +140,7 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
   @tracked today = new Date();
 
   get dateText() {
-    return this.today.toLocaleDateString('de-DE', {
+    return this.today.toLocaleDateString(currentLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: '2-digit',
@@ -181,6 +191,10 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
     void this.router.transitionTo(route);
   };
 
+  isCurrentLocale = (locale: AppLocale) => locale === currentLocale();
+  localeName = (locale: AppLocale) => LOCALE_NAMES[locale];
+  selectLocale = (locale: AppLocale) => changeLocale(locale);
+
   openShortcuts = () => {
     this.menuOpen = false;
     this.ui.shortcutsOpen = true;
@@ -194,7 +208,7 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
         {{! template-lint-disable no-invalid-interactive }}
         <div
           class="flex items-center cursor-pointer"
-          title="Doppelklick für Sequential Mode"
+          title={{t "nav.sequential-mode-hint"}}
           {{on "dblclick" this.openSequentialMode}}
         >
           <LinkTo @route="dashboard" class="flex items-center">
@@ -213,15 +227,15 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
             {{#if (this.disabled item)}}
               <span
                 class="flex items-center gap-2 px-4 py-2 font-medium transition-colors border cursor-not-allowed border-transparent text-muted-foreground/50 text-base"
-                title="Reservierungen sind in den Einstellungen deaktiviert"
+                title={{t "nav.reservations-disabled"}}
               >
                 <item.icon class="flex-shrink-0 h-4 w-4" />
-                <span>{{item.label}}</span>
+                <span>{{t item.label}}</span>
               </span>
             {{else}}
               <LinkTo @route={{item.route}} class={{this.linkClass item}}>
                 <item.icon class="flex-shrink-0 h-4 w-4" />
-                <span>{{item.label}}</span>
+                <span>{{t item.label}}</span>
               </LinkTo>
             {{/if}}
           {{/each}}
@@ -242,7 +256,7 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
               <Button
                 @variant="ghost"
                 @size="icon"
-                aria-label="Mehr Optionen"
+                aria-label={{t "nav.menu.open"}}
                 {{trigger.modifiers}}
               >
                 <Menu class="h-5 w-5" />
@@ -252,35 +266,35 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
               @align="end"
               @sideOffset={{8}}
               @class="w-[calc(100vw-2rem)] max-w-[520px] p-0"
-              aria-label="Navigations-Menü"
+              aria-label={{t "nav.menu.label"}}
             >
               <div class="p-4 space-y-4">
                 <section>
                   <h3
                     class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 px-1"
-                  >Mehr Aktionen</h3>
+                  >{{t "nav.menu.actions"}}</h3>
                   <ul
                     role="list"
                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
                   >
                     <MenuTile
                       @icon={{Search}}
-                      @label="Suchen"
-                      @description="Suche nach Nutzer, Gegenstand, oder Leihvorgang."
+                      @label={{t "nav.menu.search.label"}}
+                      @description={{t "nav.menu.search.description"}}
                       @keys={{keysOS}}
                       @onClick={{this.openCommandMenu}}
                     />
                     <MenuTile
                       @icon={{Zap}}
-                      @label="Finden"
-                      @description="Finde eine ID-Nummer im System."
+                      @label={{t "nav.menu.find.label"}}
+                      @description={{t "nav.menu.find.description"}}
                       @keys={{keysOF}}
                       @onClick={{this.openQuickFind}}
                     />
                     <MenuTile
                       @icon={{Layers}}
-                      @label="Eintragen"
-                      @description="Trage einen neuen Leihvorgang schnell ein."
+                      @label={{t "nav.menu.sequential-mode.label"}}
+                      @description={{t "nav.menu.sequential-mode.description"}}
                       @keys={{keysOO}}
                       @onClick={{this.openSequentialMode}}
                     />
@@ -290,36 +304,36 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
                 <section>
                   <h3
                     class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 px-1"
-                  >Werkzeuge</h3>
+                  >{{t "nav.menu.tools"}}</h3>
                   <ul
                     role="list"
                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
                   >
                     <MenuTile
                       @icon={{AlertCircle}}
-                      @label="Überfällige Ausleihen"
-                      @description="Sieh dir schnell alle überfälligen Ausleihen an."
+                      @label={{t "nav.menu.overdue.label"}}
+                      @description={{t "nav.menu.overdue.description"}}
                       @keys={{keysGO}}
                       @onClick={{fn this.goTo "overdue"}}
                     />
                     <MenuTile
                       @icon={{BarChart3}}
-                      @label="Inventaranalyse"
-                      @description="Sieh dir an, welche Gegenstände beliebt sind, und welche nicht genutzt werden."
+                      @label={{t "nav.menu.analytics.label"}}
+                      @description={{t "nav.menu.analytics.description"}}
                       @keys={{keysGI}}
                       @onClick={{fn this.goTo "items-analytics"}}
                     />
                     <MenuTile
                       @icon={{ClipboardCheck}}
-                      @label="Systemcheck"
-                      @description="Prüfe die Leihumschläge gegen die Informationen in der Datenbank."
+                      @label={{t "nav.menu.system-check.label"}}
+                      @description={{t "nav.menu.system-check.description"}}
                       @keys={{keysGS}}
                       @onClick={{fn this.goTo "system-check"}}
                     />
                     <MenuTile
                       @icon={{Tag}}
-                      @label="Label Designer"
-                      @description="Erstelle und drucke Etiketten für Gegenstände."
+                      @label={{t "nav.menu.label-designer.label"}}
+                      @description={{t "nav.menu.label-designer.description"}}
                       @keys={{keysGP}}
                       @onClick={{fn this.goTo "label-designer"}}
                     />
@@ -329,29 +343,29 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
                 <section>
                   <h3
                     class="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-3 px-1"
-                  >System</h3>
+                  >{{t "nav.menu.system"}}</h3>
                   <ul
                     role="list"
                     class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
                   >
                     <MenuTile
                       @icon={{FileText}}
-                      @label="Logs"
-                      @description="Sieh dir alle Kommunikation mit dem Server an."
+                      @label={{t "nav.menu.logs.label"}}
+                      @description={{t "nav.menu.logs.description"}}
                       @keys={{keysGL}}
                       @onClick={{fn this.goTo "logs"}}
                     />
                     <MenuTile
                       @icon={{Keyboard}}
-                      @label="Tastaturkürzel"
-                      @description="Sieh eine Liste aller Kurzbefehle an."
+                      @label={{t "nav.menu.shortcuts.label"}}
+                      @description={{t "nav.menu.shortcuts.description"}}
                       @keys={{keysSlash}}
                       @onClick={{this.openShortcuts}}
                     />
                     <MenuTile
                       @icon={{LogOut}}
-                      @label="Trennen"
-                      @description="Trenne LLKA-V2 vom Server."
+                      @label={{t "nav.menu.disconnect.label"}}
+                      @description={{t "nav.menu.disconnect.description"}}
                       @onClick={{this.auth.logout}}
                     />
                   </ul>
@@ -369,8 +383,31 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
                     {{on "click" this.closeMenu}}
                   >
                     <Settings class="h-3 w-3" />
-                    Konfiguration
+                    {{t "nav.menu.configuration"}}
                   </LinkTo>
+                </div>
+                <div
+                  class="flex items-center justify-end gap-2 text-xs text-muted-foreground"
+                  role="group"
+                  aria-label={{t "nav.menu.language"}}
+                >
+                  <Languages class="h-3 w-3" aria-hidden="true" />
+                  {{#each LOCALES as |locale|}}
+                    <button
+                      type="button"
+                      class={{if
+                        (this.isCurrentLocale locale)
+                        "font-semibold text-foreground"
+                        "hover:text-foreground transition-colors cursor-pointer"
+                      }}
+                      aria-pressed={{if
+                        (this.isCurrentLocale locale)
+                        "true"
+                        "false"
+                      }}
+                      {{on "click" (fn this.selectLocale locale)}}
+                    >{{this.localeName locale}}</button>
+                  {{/each}}
                 </div>
               </div>
             </PopoverContent>

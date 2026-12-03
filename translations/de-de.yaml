@@ -1,3 +1,34 @@
+category:
+  diy: Heimwerken
+  garden: Garten
+  household: Haushalt
+  kids: Kinder
+  kitchen: Küche
+  leisure: Freizeit
+  other: Sonstige
+empty-state:
+  customers:
+    prompt: Erstelle einen neuen Kund:in, um loszulegen.
+    title: Noch keine Kund:innen
+  items:
+    prompt: Erstelle einen neuen Gegenstand, um loszulegen.
+    title: Noch keine Gegenstände
+  no-search-results: Keine Ergebnisse gefunden
+  rentals:
+    prompt: Erstelle eine neue Ausleihe, um loszulegen.
+    title: Noch keine Ausleihen
+  reservations:
+    prompt: Erstelle eine neue Reservierung, um loszulegen.
+    title: Noch keine Reservierungen
+identity:
+  description: Wähle dein Kürzel, um schnell Leihvorgänge zu verwalten.
+  input-label: Dein Kürzel
+  placeholder: Dein Kürzel...
+  recent: Zuletzt
+  reset: Identität zurücksetzen
+  set-as: "Als {name} festlegen"
+  title: Identität
+  who-are-you: Wer bist du?
 item-analytics:
   categories:
     distribution-description: Anzahl der Gegenstände pro Kategorie
@@ -157,6 +188,53 @@ logs:
   show-pretty: Formatierte Ansicht anzeigen
   show-raw: Rohe Nachricht anzeigen
   status: "Status:"
+nav:
+  bookings: Buchungen
+  customers: Nutzer:innen
+  dashboard: Dashboard
+  items: Gegenstände
+  menu:
+    actions: Mehr Aktionen
+    analytics:
+      description: Sieh dir an, welche Gegenstände beliebt sind, und welche nicht genutzt werden.
+      label: Inventaranalyse
+    configuration: Konfiguration
+    disconnect:
+      description: Trenne LLKA-V2 vom Server.
+      label: Trennen
+    find:
+      description: Finde eine ID-Nummer im System.
+      label: Finden
+    label: Navigations-Menü
+    label-designer:
+      description: Erstelle und drucke Etiketten für Gegenstände.
+      label: Label Designer
+    language: Sprache
+    logs:
+      description: Sieh dir alle Kommunikation mit dem Server an.
+      label: Logs
+    open: Mehr Optionen
+    overdue:
+      description: Sieh dir schnell alle überfälligen Ausleihen an.
+      label: Überfällige Ausleihen
+    search:
+      description: Suche nach Nutzer, Gegenstand, oder Leihvorgang.
+      label: Suchen
+    sequential-mode:
+      description: Trage einen neuen Leihvorgang schnell ein.
+      label: Eintragen
+    shortcuts:
+      description: Sieh eine Liste aller Kurzbefehle an.
+      label: Tastaturkürzel
+    system: System
+    system-check:
+      description: Prüfe die Leihumschläge gegen die Informationen in der Datenbank.
+      label: Systemcheck
+    tools: Werkzeuge
+  rentals: Leihvorgänge
+  reservations: Reservierungen
+  reservations-disabled: Reservierungen sind in den Einstellungen deaktiviert
+  sequential-mode-hint: Doppelklick für Sequential Mode
 overdue:
   card:
     days-overdue: "{count, plural, one {# Tag} other {# Tage}} überfällig"
@@ -414,6 +492,28 @@ setup:
     expect-name: Wähle einen Namen für deine Anwendung
     logo-alt: Logo
     title: Willkommen bei der Einrichtung
+status:
+  booking:
+    active: Aktiv
+    overdue: Überfällig
+    reserved: Reserviert
+    returned: Zurückgegeben
+  item:
+    deleted: Gelöscht
+    forsale: Zu verkaufen
+    instock: Verfügbar
+    lost: Verloren
+    onbackorder: Bestellt
+    outofstock: Verliehen
+    repairing: In Reparatur
+    reserved: Reserviert
+  rental:
+    active: Aktiv
+    due_today: Heute fällig
+    overdue: Überfällig
+    partially_returned: Teilweise zurück
+    returned: Zurückgegeben
+    returned_today: Heute zurück
 system-check:
   completed:
     checked: Leihvorgänge überprüft

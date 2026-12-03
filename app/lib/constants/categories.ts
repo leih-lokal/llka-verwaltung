@@ -3,6 +3,7 @@
  */
 
 import { ItemCategory } from '@/types';
+import { translate, translatedOptions } from '@/lib/i18n';
 
 /**
  * Category labels (German) - these are the actual values stored in the database
@@ -36,26 +37,33 @@ export const GERMAN_CATEGORIES = {
 export const GERMAN_CATEGORY_VALUES = Object.values(GERMAN_CATEGORIES);
 
 /**
- * Category options for selects/filters (using German values)
+ * English key of a category, from either the stored German value or the
+ * English key itself; undefined for unknown values.
  */
-export const CATEGORY_OPTIONS = [
-  { value: GERMAN_CATEGORIES.KITCHEN, label: GERMAN_CATEGORIES.KITCHEN },
-  { value: GERMAN_CATEGORIES.HOUSEHOLD, label: GERMAN_CATEGORIES.HOUSEHOLD },
-  { value: GERMAN_CATEGORIES.GARDEN, label: GERMAN_CATEGORIES.GARDEN },
-  { value: GERMAN_CATEGORIES.KIDS, label: GERMAN_CATEGORIES.KIDS },
-  { value: GERMAN_CATEGORIES.LEISURE, label: GERMAN_CATEGORIES.LEISURE },
-  { value: GERMAN_CATEGORIES.DIY, label: GERMAN_CATEGORIES.DIY },
-  { value: GERMAN_CATEGORIES.OTHER, label: GERMAN_CATEGORIES.OTHER },
-];
+function categoryKey(category: string): ItemCategory | undefined {
+  const fromGerman = (
+    Object.entries(CATEGORY_LABELS) as [ItemCategory, string][]
+  ).find(([, german]) => german === category)?.[0];
+  if (fromGerman) return fromGerman;
+  return (Object.values(ItemCategory) as string[]).includes(category)
+    ? (category as ItemCategory)
+    : undefined;
+}
 
 /**
- * Get category label by value (supports both English enum and German values)
+ * Category options for selects/filters. Values are the German strings stored
+ * in PocketBase; labels are translated (`category.<key>`) for display only.
+ */
+export const CATEGORY_OPTIONS = translatedOptions(
+  GERMAN_CATEGORY_VALUES,
+  (value) => `category.${categoryKey(value)}`,
+);
+
+/**
+ * Display label of a category (stored German value or English key), in the
+ * UI language. Unknown values are shown as stored.
  */
 export function getCategoryLabel(category: string): string {
-  // If it's already a German category, return it as is.
-  if ((GERMAN_CATEGORY_VALUES as readonly string[]).includes(category)) {
-    return category;
-  }
-  // Otherwise look it up in the labels map.
-  return CATEGORY_LABELS[category as ItemCategory] || category;
+  const key = categoryKey(category);
+  return key ? translate(`category.${key}`) : category;
 }

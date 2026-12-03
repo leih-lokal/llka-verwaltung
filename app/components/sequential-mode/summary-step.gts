@@ -17,6 +17,7 @@ import { formatCurrency } from '@/lib/utils/formatting';
 import type GlobalSequentialModeService from '@/services/global-sequential-mode';
 
 import CheckCircle2 from '~icons/lucide/circle-check';
+import { currentLocale } from '@/lib/i18n';
 
 function padIid(iid: number | undefined) {
   return String(iid).padStart(4, '0');
@@ -32,7 +33,7 @@ export default class SummaryStep extends Component {
   }
 
   get returnDate() {
-    return this.seq.expectedDate.toLocaleDateString('de-DE', {
+    return this.seq.expectedDate.toLocaleDateString(currentLocale(), {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',

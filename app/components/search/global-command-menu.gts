@@ -38,6 +38,7 @@ import Loader2 from '~icons/lucide/loader-circle';
 import Package from '~icons/lucide/package';
 import Search from '~icons/lucide/search';
 import User from '~icons/lucide/user';
+import { currentLocale } from '@/lib/i18n';
 
 type Icon = ComponentLike<{ Element: SVGElement }>;
 
@@ -79,7 +80,7 @@ const OPTION_CLASS =
 const padIid = (iid: number | undefined) => String(iid).padStart(4, '0');
 
 const localeDate = (value: string) =>
-  new Date(value).toLocaleDateString('de-DE');
+  new Date(value).toLocaleDateString(currentLocale());
 
 interface SearchResults {
   customers: Customer[];
