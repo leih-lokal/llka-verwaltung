@@ -1,4 +1,3 @@
-import { hash } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { getOwner } from '@ember/owner';
 import Component from '@glimmer/component';
@@ -99,7 +98,7 @@ class Sheet extends Component<SheetSignature> {
 }
 
 interface SheetTriggerSignature {
-  Element: HTMLButtonElement;
+  Element: HTMLElement;
   Args: {
     class?: string;
     asChild?: boolean;
@@ -127,7 +126,7 @@ class SheetTrigger extends Component<SheetTriggerSignature> {
         {{on "keydown" this.handleClick}}
         ...attributes
       >
-        {{yield (hash)}}
+        {{yield}}
       </span>
     {{else}}
       <button
@@ -144,7 +143,7 @@ class SheetTrigger extends Component<SheetTriggerSignature> {
 }
 
 interface SheetCloseSignature {
-  Element: HTMLButtonElement;
+  Element: HTMLElement;
   Args: {
     class?: string;
     asChild?: boolean;
@@ -172,7 +171,7 @@ class SheetClose extends Component<SheetCloseSignature> {
         {{on "keydown" this.handleClick}}
         ...attributes
       >
-        {{yield (hash)}}
+        {{yield}}
       </span>
     {{else}}
       <button

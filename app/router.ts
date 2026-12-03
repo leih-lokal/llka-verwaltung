@@ -17,5 +17,15 @@ Router.map(function () {
     this.route('rentals', { resetNamespace: true });
     this.route('reservations', { resetNamespace: true });
     this.route('bookings', { resetNamespace: true });
+    this.route('overdue', { resetNamespace: true });
+    this.route('system-check', { resetNamespace: true });
+    this.route('logs', { resetNamespace: true });
+    this.route('settings', { resetNamespace: true });
+    this.route('setup', { resetNamespace: true });
+    this.route('label-designer', { resetNamespace: true });
+    this.route('items-analytics', {
+      path: '/items/analytics',
+      resetNamespace: true,
+    });
   });
 });

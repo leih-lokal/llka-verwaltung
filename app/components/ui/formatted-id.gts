@@ -12,6 +12,10 @@ interface FormattedIdSignature {
     /** Default lg. */
     size?: IdSize;
     class?: string;
+    /** Override the format from settings (for previews) */
+    formatOverride?: string;
+    /** Override the padding from settings (for previews) */
+    paddingOverride?: number;
   };
 }
 
@@ -53,12 +57,18 @@ class FormattedId extends Component<FormattedIdSignature> {
     return sizeClasses[this.args.size ?? 'lg'];
   }
 
+  get format() {
+    return this.args.formatOverride ?? this.settings.id_format;
+  }
+
   get split() {
-    return this.settings.id_format === 'shit';
+    return this.format === 'shit';
   }
 
   get padded() {
-    const width = this.split ? 4 : this.settings.id_padding;
+    const width = this.split
+      ? 4
+      : (this.args.paddingOverride ?? this.settings.id_padding);
     return String(this.args.id).padStart(width, '0');
   }
 
@@ -94,7 +104,7 @@ class FormattedId extends Component<FormattedIdSignature> {
       <span
         class={{cn "font-mono" this.sizes.simple @class}}
         ...attributes
-      >{{this.settings.id_format}}{{this.padded}}</span>
+      >{{this.format}}{{this.padded}}</span>
     {{/if}}
   </template>
 }

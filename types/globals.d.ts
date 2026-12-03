@@ -6,3 +6,6 @@ declare module '~icons/*' {
   const IconComponent: ComponentLike<{ Element: SVGElement }>;
   export default IconComponent;
 }
+
+/** The version from package.json, set by vite.config.mjs. */
+declare const __APP_VERSION__: string;

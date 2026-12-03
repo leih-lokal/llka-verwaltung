@@ -198,7 +198,7 @@ class DialogOverlay extends Component<DialogOverlaySignature> {
 }
 
 interface DialogCloseSignature {
-  Element: HTMLButtonElement;
+  Element: HTMLElement;
   Args: {
     class?: string;
     asChild?: boolean;
@@ -226,7 +226,7 @@ class DialogClose extends Component<DialogCloseSignature> {
         {{on "keydown" this.handleClick}}
         ...attributes
       >
-        {{yield (hash)}}
+        {{yield}}
       </span>
     {{else}}
       <button

@@ -206,7 +206,10 @@ export class RentalsPage extends Component {
     } catch (err) {
       if (isStale()) return;
       console.error('Error fetching rentals:', err);
-      this.error = 'Fehler beim Laden der Leihvorgänge';
+      this.error =
+        err instanceof Error
+          ? err.message
+          : 'Fehler beim Laden der Leihvorgänge';
     } finally {
       if (!isStale()) {
         this.isLoading = false;

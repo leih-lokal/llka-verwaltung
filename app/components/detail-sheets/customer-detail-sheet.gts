@@ -56,6 +56,7 @@ import {
   toBusinessDay,
 } from '@/lib/utils/formatting';
 import { fetchNextIid } from '@/lib/utils/next-iid';
+import { generateCustomerPrintContent } from '@/lib/print/customer-print-content';
 import type ToastService from '@/services/toast';
 import {
   HighlightColor,
@@ -667,7 +668,36 @@ class CustomerSheetBody extends Component<SheetBodySignature> {
   };
 
   // ponytail: no-op, the Ember app has no print components yet
-  print = () => {};
+  print = () => {
+    const customer = this.customer;
+    if (!customer) return;
+
+    try {
+      const printContent = generateCustomerPrintContent({
+        customer,
+        rentals: this.rentals,
+        reservations: this.reservations,
+      });
+
+      const printWindow = window.open('', '_blank');
+      if (printWindow) {
+        printWindow.document.write(printContent);
+        printWindow.document.close();
+        printWindow.focus();
+
+        printWindow.onload = () => {
+          printWindow.print();
+        };
+      } else {
+        this.toast.error(
+          'Popup-Fenster wurde blockiert. Bitte erlauben Sie Pop-ups für diese Seite.',
+        );
+      }
+    } catch (err) {
+      console.error('Error generating print content:', err);
+      this.toast.error('Fehler beim Erstellen des Druckdokuments');
+    }
+  };
 
   <template>
     <Sheet @open={{true}} @onOpenChange={{this.handleSheetOpenChange}}>

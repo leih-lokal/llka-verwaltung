@@ -26,6 +26,7 @@ const labelClass =
 const markClass =
   'pointer-events-none absolute h-3 w-3 select-none text-primary-foreground/50 before:absolute before:left-1/2 before:top-0 before:h-full before:w-px before:bg-current after:absolute after:left-0 after:top-1/2 after:h-px after:w-full after:bg-current';
 const year = new Date().getFullYear();
+const version = __APP_VERSION__;
 
 /**
  * Login: server URL plus superuser credentials. A split screen: the brand
@@ -238,6 +239,7 @@ export default class LoginPage extends Component {
             &copy;
             {{year}}
             {{this.branding.copyright_holder}}
+            <span class="ml-3 tabular-nums">v{{version}}</span>
           </p>
         </form>
       </section>

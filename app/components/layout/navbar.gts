@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { service } from '@ember/service';
+import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
 import { modifier } from 'ember-modifier';
@@ -64,6 +65,7 @@ interface MenuTileSignature {
   };
 }
 
+const version = __APP_VERSION__;
 const isFirst = (index: number) => index === 0;
 const tileLabel = (label: string, description: string) =>
   `${label}: ${description}`;
@@ -138,7 +140,9 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
   linkClass = (item: NavItem) => {
     const current = this.router.currentRouteName ?? '';
     const active =
-      current === item.route || current.startsWith(`${item.route}.`);
+      current === item.route ||
+      current.startsWith(`${item.route}.`) ||
+      Boolean(this.router.currentURL?.startsWith(`/${item.route}/`));
     return cn(
       'flex items-center gap-2 px-4 py-2 font-medium transition-colors border',
       active
@@ -166,6 +170,15 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
   openSequentialMode = () => {
     this.menuOpen = false;
     this.ui.sequentialModeOpen = true;
+  };
+
+  closeMenu = () => {
+    this.menuOpen = false;
+  };
+
+  goTo = (route: string) => {
+    this.menuOpen = false;
+    void this.router.transitionTo(route);
   };
 
   openShortcuts = () => {
@@ -287,24 +300,28 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
                       @label="Überfällige Ausleihen"
                       @description="Sieh dir schnell alle überfälligen Ausleihen an."
                       @keys={{keysGO}}
+                      @onClick={{fn this.goTo "overdue"}}
                     />
                     <MenuTile
                       @icon={{BarChart3}}
                       @label="Inventaranalyse"
                       @description="Sieh dir an, welche Gegenstände beliebt sind, und welche nicht genutzt werden."
                       @keys={{keysGI}}
+                      @onClick={{fn this.goTo "items-analytics"}}
                     />
                     <MenuTile
                       @icon={{ClipboardCheck}}
                       @label="Systemcheck"
                       @description="Prüfe die Leihumschläge gegen die Informationen in der Datenbank."
                       @keys={{keysGS}}
+                      @onClick={{fn this.goTo "system-check"}}
                     />
                     <MenuTile
                       @icon={{Tag}}
                       @label="Label Designer"
                       @description="Erstelle und drucke Etiketten für Gegenstände."
                       @keys={{keysGP}}
+                      @onClick={{fn this.goTo "label-designer"}}
                     />
                   </ul>
                 </section>
@@ -322,6 +339,7 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
                       @label="Logs"
                       @description="Sieh dir alle Kommunikation mit dem Server an."
                       @keys={{keysGL}}
+                      @onClick={{fn this.goTo "logs"}}
                     />
                     <MenuTile
                       @icon={{Keyboard}}
@@ -344,13 +362,15 @@ export default class Navbar extends Component<{ Blocks: { default: [] } }> {
                 >
                   <span
                     class="text-[10px] font-mono text-muted-foreground/80 tabular-nums"
-                  >mock</span>
-                  <span
+                  >v{{version}}</span>
+                  <LinkTo
+                    @route="settings"
                     class="text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1"
+                    {{on "click" this.closeMenu}}
                   >
                     <Settings class="h-3 w-3" />
                     Konfiguration
-                  </span>
+                  </LinkTo>
                 </div>
               </div>
             </PopoverContent>

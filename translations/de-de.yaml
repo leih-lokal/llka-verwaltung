@@ -1,3 +1,127 @@
+item-analytics:
+  categories:
+    distribution-description: Anzahl der Gegenstände pro Kategorie
+    distribution-title: Bestandsverteilung
+    rentals-description: Gesamtanzahl der Ausleihen pro Kategorie
+    rentals-series: Ausleihen
+    rentals-title: Ausleihen nach Kategorie
+  last-refresh: "Zuletzt aktualisiert: {time}"
+  load-error: Fehler beim Laden der Analytik
+  loading: Analytik wird geladen...
+  no-data: Keine Daten verfügbar
+  overview:
+    all-time: Alle Zeiten
+    available: Verfügbar
+    avg-utilization: Ø Auslastung
+    avg-utilization-hint: Durchschnittliche Nutzung
+    category-rentals: "{count} Ausleihen"
+    in-stock: Im Bestand
+    in-stock-percent: "{percent}% auf Lager"
+    no-data: Keine Daten
+    popular-category: Beliebteste Kategorie
+    total-items: Gesamt Gegenstände
+    total-rentals: Gesamt Ausleihen
+  refresh: Aktualisieren
+  refreshed: Daten aktualisiert
+  retry: Erneut versuchen
+  subtitle: Leistungsmetriken und Erkenntnisse für Bestandsverwaltung
+  title: Gegenstands-Analytik
+  top:
+    column:
+      category: Kategorie
+      frequency: Frequenz
+      item: Gegenstand
+      performance: Leistung
+      rank: Rang
+      rentals: Ausleihen
+      utilization: Auslastung
+    description: Die 10 am häufigsten ausgeliehenen Gegenstände
+    per-year: "{value}/Jahr"
+    performance:
+      high: Hoch
+      low: Niedrig
+      medium: Mittel
+    title: Top-Performer
+  underutilized:
+    column:
+      category: Kategorie
+      item: Gegenstand
+      last-rented: Zuletzt ausgeliehen
+      recommendation: Empfehlung
+      rentals: Ausleihen
+      status: Status
+      utilization: Auslastung
+    days-ago: "vor {days} Tagen"
+    description: Gegenstände mit geringer Auslastung (<20%) oder über 90 Tage nicht ausgeliehen
+    empty: Keine wenig genutzten Gegenstände gefunden
+    empty-hint: Alle Gegenstände haben eine gute Auslastung! 🎉
+    idle: Inaktiv
+    low: Niedrig
+    never: Nie
+    recommendation:
+      check-demand: Nachfrage prüfen
+      delist: Auslistung erwägen
+      remarket: Re-Marketing oder Auslistung
+      too-new: Zu neu für Bewertung
+      watch: Beobachten
+    title: Wenig genutzte Gegenstände
+label-designer:
+  action:
+    download-error-jpg: Fehler beim Herunterladen der JPG-Dateien
+    download-error-pdf: Fehler beim Herunterladen der PDF-Datei
+    download-error-png: Fehler beim Herunterladen der PNG-Dateien
+    downloaded-jpg: "{count} JPG-Dateien heruntergeladen"
+    downloaded-pdf: "PDF mit {count} Etiketten heruntergeladen"
+    downloaded-png: "{count} PNG-Dateien heruntergeladen"
+    label-missing: Etikett konnte nicht gefunden werden
+    labels-missing: Label elements not found
+    print: Drucken
+  item-load-error: Fehler beim Laden des Artikels
+  label:
+    address-compact: leih.lokal Karlsruhe - Gerwigstr. 41 - D-76131 Karlsruhe
+    address-cord-city: leih.lokal Karlsruhe
+    address-cord-street: Gerwigstr. 41
+    address-vertical: leih.lokal GERWIGSTR. 41 KARLSRUHE
+  mode:
+    label: Auswahlmodus
+    multi: Bereichsauswahl
+    single: Einzelauswahl
+  preview:
+    count: "({count} Etiketten)"
+    label: Vorschau
+  range:
+    end: End-ID
+    end-placeholder: z.B. 126
+    error:
+      empty: Keine Artikel im angegebenen Bereich gefunden
+      invalid: Ungültige ID-Werte
+      load: Fehler beim Laden der Artikel
+      missing: Bitte Start- und End-ID eingeben
+      order: Start-ID muss kleiner oder gleich End-ID sein
+      too-large: "Bitte höchstens {max} IDs auf einmal auswählen"
+    found: "{count} Artikel gefunden"
+    label: ID-Bereich
+    load: Artikel laden
+    loading: Lädt...
+    selected: "{count} Artikel ausgewählt"
+    start: Start-ID
+    start-placeholder: z.B. 40
+  selector:
+    empty: Keine Gegenstände gefunden.
+    label: Gegenstand auswählen
+    load-error: Fehler beim Laden der Gegenstände
+    loading: Lädt...
+    placeholder: Gegenstand auswählen...
+    search: Gegenstand suchen...
+  title: Label Designer
+  type:
+    compact: Kompakt
+    compact-description: Kompaktes Etikett mit kleinerem QR-Code
+    cord: Kabel
+    cord-description: Schmales Etikett für Kabel und Schnüre
+    default: Standard
+    default-description: Standard-Etikett mit großem QR-Code
+    label: Etikett-Typ
 login:
   backend-docs: Backend-Dokumentation
   backend-note: Diese Anwendung benötigt einen PocketBase-Server als Backend.
@@ -12,3 +136,318 @@ login:
   submit: Anmelden
   success: Erfolgreich angemeldet
   username: Benutzername
+logs:
+  connection-hint: Bitte überprüfen Sie Ihre PocketBase-Verbindung
+  default-filter: "Request-Typ: Keine (Nicht-REST)"
+  empty: Keine Logs gefunden
+  endpoint: "Endpoint:"
+  error: "Fehler: {error}"
+  level:
+    error: Fehler
+    info: Info
+    warn: Warnung
+  load-error: Fehler beim Laden der Logs
+  loading: Lädt…
+  loading-more: Weitere Logs werden geladen...
+  no-results: Keine Ergebnisse gefunden
+  params: "Params:"
+  pretty: Formatiert
+  raw: Roh
+  search: Logs durchsuchen...
+  show-pretty: Formatierte Ansicht anzeigen
+  show-raw: Rohe Nachricht anzeigen
+  status: "Status:"
+overdue:
+  card:
+    days-overdue: "{count, plural, one {# Tag} other {# Tage}} überfällig"
+    details: Details
+    due-in: "in {count, plural, one {# Tag} other {# Tagen}}"
+    extend: Verlängern
+    item-count: "{count, plural, one {# Gegenstand} other {# Gegenstände}}"
+    open-rental: Zur Ausleihe
+    return-date: "Rückgabe:"
+    unknown-customer: Unbekannt
+  collapse: Einklappen
+  empty:
+    description: Keine überfälligen Ausleihen vorhanden.
+    title: Alles im grünen Bereich!
+  expand: Ausklappen
+  extend:
+    cancel: Abbrechen
+    choose-date: Datum wählen
+    current-due: "Aktuelle Frist:"
+    custom-date: Oder benutzerdefiniertes Datum
+    description: "Neue Rückgabefrist für {name} festlegen"
+    error: Fehler beim Verlängern
+    items: "Gegenstände:"
+    no-date: Bitte wählen Sie ein Datum
+    plus-days: "+{days} Tage"
+    quick: Schnellverlängerung
+    quick-hint: Ab der aktuellen Frist, bei überfälligen Ausleihen ab heute
+    submit: Verlängern
+    submitting: Verlängern...
+    success: "Neue Rückgabefrist: {date}"
+    title: Ausleihe verlängern
+  last-refresh: "Zuletzt aktualisiert: {time}"
+  loading: Lade Ausleihen...
+  refresh: Aktualisieren
+  refreshed: Daten aktualisiert
+  section:
+    critical: ⚠ KRITISCH
+    due-soon: 📆 BALD FÄLLIG
+    due-soon-description: Fällig in den nächsten 3 Tagen
+    due-today: 📅 HEUTE FÄLLIG
+    due-today-description: Rückgabe heute erwartet
+    level-description: "{days} überfällig"
+    overdue: 📌 ÜBERFÄLLIG
+    severely-critical: 🚨 EXTREM ÜBERFÄLLIG
+  stats:
+    all-good: Alles gut!
+    average: Durchschnitt
+    avg-days: Ø Tage überfällig
+    due-split: "{today} heute, {soon} bald"
+    due-today-soon: Heute & Bald fällig
+    last-30-days: Letzte 30 Tage
+    no-extreme: Keine extremen Fälle
+    on-time: Pünktliche Rückgabe
+    severely-critical: "{count} extrem überfällig"
+    total: Gesamt Überfällig
+  subtitle: Fokussierter Arbeitsbereich für das Management überfälliger Ausleihen
+  title: Überfällige Ausleihen
+settings:
+  appearance:
+    color-description: Die Hauptfarbe der Anwendung. Wird für Akzente, Buttons und Hervorhebungen verwendet.
+    color-hint: Unterstützt oklch (empfohlen), rgb, hsl oder hex Farben.
+    color-title: Primärfarbe
+    format: Format
+    format-option:
+      hash: "# (z.B. #42)"
+      id: ID- (z.B. ID-42)
+      ll: LL- (z.B. LL-42)
+      none: Ohne Präfix (z.B. 42)
+      nr: Nr. (z.B. Nr. 42)
+      shit: Regal-Notation (SH.IT)
+    id-description: Wie IDs für Gegenstände angezeigt werden.
+    id-title: ID-Formatierung
+    padding: Ziffern-Auffüllung
+    padding-option:
+      "0": Keine Auffüllung (42)
+      "3": 3 Stellen (042)
+      "4": 4 Stellen (0042)
+      "5": 5 Stellen (00042)
+    preview: Vorschau
+    preview-example: "(Beispiel-ID: 42)"
+    saved: Darstellungs-Einstellungen gespeichert
+    shit-padding: Regal-Notation verwendet immer 4 Stellen.
+  branding:
+    copyright: Copyright-Inhaber
+    copyright-fallback: "[Name]"
+    copyright-placeholder: z.B. Bürgerstiftung Karlsruhe
+    copyright-preview: Wird als "© {year} {holder}" angezeigt.
+    favicon-current: Aktuelles Favicon
+    favicon-description: Ein kleines Icon für Browser-Tabs (ICO, PNG oder SVG, 16x16 bis 64x64px).
+    favicon-new: Neues Favicon
+    favicon-remove: Favicon entfernen
+    favicon-title: Favicon
+    favicon-upload: Favicon hochladen
+    footer-description: Copyright-Informationen und Powered-by-Hinweis.
+    footer-title: Footer & Attribution
+    logo-current: Aktuelles Logo
+    logo-description: Ein quadratisches Logo (PNG oder SVG empfohlen, min. 40x40px).
+    logo-new: Neues Logo
+    logo-remove: Logo entfernen
+    logo-title: Logo
+    logo-upload: Logo hochladen
+    name: Name
+    name-description: Der Name, der in der Navigation und im Browser-Tab angezeigt wird.
+    name-placeholder: z.B. BiblioBorrow
+    name-title: Anwendungsname
+    powered-by: '"Powered by LLKA-V" anzeigen'
+    powered-by-description: Zeigt einen dezenten Hinweis auf die zugrundeliegende Software.
+    saved: Branding-Einstellungen gespeichert
+    selected: "Ausgewählt: {name}"
+    tagline: Untertitel
+    tagline-placeholder: z.B. Verwaltungssoftware
+  color-picker:
+    choose: Farbe auswählen
+    invalid: Ungültiges Farbformat
+    placeholder: "oklch(0.5 0.2 250) oder #3b82f6"
+    preset:
+      blue: Blau
+      green: Grün
+      orange: LeihLokal Orange
+      pink: Pink
+      red: Rot
+      turquoise: Türkis
+      violet: Violett
+      yellow: Gelb
+    presets: Voreinstellungen
+  description: Passe Branding, Darstellung und Funktionen deiner Installation an.
+  features:
+    add-field: Feld hinzufügen
+    compression-description: Bilder werden vor dem Hochladen automatisch verkleinert und neu komprimiert. Spart Speicherplatz und beschleunigt das Laden im Frontend.
+    compression-enabled: Komprimierung aktivieren
+    compression-enabled-description: Schaltet die client-seitige Verkleinerung für alle Bild-Uploads ein.
+    compression-title: Bildkomprimierung
+    field-added: Feld 'image_compression' hinzugefügt
+    field-missing-after: -Collection.
+    field-missing-before: Diese Einstellung erfordert ein neues Feld in der
+    max-dimension: Maximale Kantenlänge (px)
+    max-dimension-hint: Längste Kante. Kleinere Bilder werden nicht vergrößert.
+    migrating: Migriere...
+    migration-error: "Migration fehlgeschlagen: {message}"
+    output-format: Ausgabeformat
+    output-format-option:
+      jpeg: JPEG
+      jpeg-description: Beste Kompatibilität, keine Transparenz.
+      keep: Original beibehalten
+      keep-description: PNG bleibt PNG, JPEG bleibt JPEG. Empfohlen.
+      webp: WebP
+      webp-description: Kleinste Dateien. Erfordert WebP-Unterstützung im Zielfeld.
+    preview:
+      after: "Nach Komprimierung:"
+      hint: Wendet die aktuellen, auch ungespeicherten Einstellungen an. Es wird nichts hochgeladen.
+      kept:
+        below_threshold: Die Datei liegt unter der Mindestgröße – das Original würde hochgeladen.
+        disabled: Komprimierung ist deaktiviert – das Original würde unverändert hochgeladen.
+        failed: Komprimierung fehlgeschlagen (z. B. Bild zu groß für diesen Browser) – das Original würde hochgeladen.
+        larger: Die komprimierte Datei wäre nicht kleiner – das Original würde hochgeladen.
+        unsupported: Dieses Format (z. B. SVG, GIF) wird nicht komprimiert – das Original würde hochgeladen.
+      label: Vorschau mit Testbild
+      original: "Original:"
+      saved: "(−{percent} %)"
+    quality: Qualität (1–100)
+    quality-hint: "Nur für JPEG/WebP relevant. Empfohlen: 75–85."
+    reservations-description: Das Reservierungssystem ermöglicht es, Gegenstände für einen bestimmten Zeitpunkt vorzumerken.
+    reservations-enabled: Reservierungen aktivieren
+    reservations-enabled-description: Wenn deaktiviert, wird der Menüpunkt ausgegraut und die Funktion ist nicht verfügbar.
+    reservations-title: Reservierungen
+    reservations-warning: Bei Deaktivierung werden bestehende Reservierungen nicht gelöscht, aber der Zugriff auf die Reservierungsverwaltung wird eingeschränkt.
+    saved: Funktionseinstellungen gespeichert
+    skip-kb: Mindestgröße zum Komprimieren (KB)
+    skip-kb-hint: Kleinere Dateien werden unverändert hochgeladen.
+  missing-collection:
+    back: Zurück
+    create: Collection erstellen
+    create-hint: Du kannst die Collection jetzt automatisch erstellen lassen. Dafür benötigst du Superuser-Rechte in PocketBase.
+    creating: Erstelle Collection...
+    error: "Collection konnte nicht erstellt werden: {message}"
+    exists-after: -Collection existiert noch nicht in deiner PocketBase-Datenbank.
+    exists-before: Die
+    success: Settings-Collection wurde erfolgreich erstellt
+    title: Settings-Collection nicht gefunden
+    type-after: "ein, um die Collection zu erstellen:"
+    type-before: Tippe
+    unknown-error: Unbekannter Fehler
+  opening-hours:
+    closed: Geschlossen
+    day:
+      fri: Freitag
+      mon: Montag
+      sat: Samstag
+      sun: Sonntag
+      thu: Donnerstag
+      tue: Dienstag
+      wed: Mittwoch
+    description: Lege fest, wann dein leih.lokal geöffnet ist. Diese Zeiten werden für die Reservierungsvalidierung und die öffentliche Anzeige verwendet.
+    save-error: Fehler beim Speichern der Öffnungszeiten
+    saved: Öffnungszeiten gespeichert
+    title: Öffnungszeiten
+  save: Änderungen speichern
+  save-error: Fehler beim Speichern der Einstellungen
+  saving: Speichert...
+  setup-restart: Setup-Assistent erneut starten
+  setup-start: Setup-Assistent starten
+  tab:
+    appearance: Darstellung
+    branding: Branding
+    features: Funktionen
+    opening-hours: Öffnungszeiten
+  title: Konfiguration
+setup:
+  appearance:
+    color: Akzentfarbe
+    color-hint: Diese Farbe wird für Buttons, Links und Hervorhebungen verwendet.
+    description: Wähle eine Akzentfarbe für deine Anwendung.
+    preview: Vorschau
+    primary-button: Primärer Button
+    secondary-button: Sekundärer Button
+  back: Zurück
+  branding:
+    app-name: Anwendungsname
+    app-name-hint: Wird in der Navigation und im Browser-Tab angezeigt.
+    app-name-placeholder: z.B. BiblioBorrow, Leihothek, ...
+    description: Gib deiner Anwendung einen Namen und ein Logo.
+    logo: Logo (optional)
+    logo-hint: PNG oder SVG empfohlen, min. 40x40px
+    logo-preview: Logo Vorschau
+    tagline: Untertitel (optional)
+    tagline-placeholder: z.B. Verwaltungssoftware
+    upload: Hochladen
+  complete:
+    color: "Akzentfarbe:"
+    default: Standard
+    description: Deine Anwendung ist eingerichtet und einsatzbereit.
+    hint: Du kannst diese Einstellungen jederzeit unter Konfiguration ändern.
+    logo: "Logo:"
+    name: "Name:"
+    summary: "Zusammenfassung:"
+    tagline: "Untertitel:"
+    title: Alles bereit!
+    uploaded: Hochgeladen
+  error: Fehler beim Speichern der Einstellungen
+  finish: Einrichtung abschließen
+  next: Weiter
+  saving: Speichert...
+  skip: Einrichtung überspringen
+  step:
+    appearance: Darstellung
+    branding: Branding
+    complete: Fertig
+    welcome: Willkommen
+  success: Einrichtung abgeschlossen!
+  welcome:
+    description: Richte deine Anwendung in wenigen Schritten ein. Du kannst diese Einstellungen später jederzeit in der Konfiguration anpassen.
+    expect: "Was erwartet dich:"
+    expect-color: Passe die Akzentfarbe an
+    expect-logo: Lade optional ein eigenes Logo hoch
+    expect-name: Wähle einen Namen für deine Anwendung
+    logo-alt: Logo
+    title: Willkommen bei der Einrichtung
+system-check:
+  completed:
+    checked: Leihvorgänge überprüft
+    dashboard: ">> Dashboard"
+    integrity: "Integrity: OK"
+    restart: "<< Erneut prüfen"
+    status: "Status: Complete"
+    success: Validierung erfolgreich abgeschlossen
+    synced: Alle Datensätze synchronisiert
+    title-1: System Check
+    title-2: Complete
+    validation: "Validation: OK"
+    verified: All Systems Verified
+  customer-not-found: Nutzer nicht gefunden
+  error:
+    connection-hint: Bitte überprüfen Sie Ihre PocketBase-Verbindung
+    retry: Erneut versuchen
+    title: System Error
+  idle:
+    active-rentals: ACTIVE RENTALS
+    logo-alt: System Check Mode
+    return: "[ RETURN TO DASHBOARD ]"
+    start: "[ START SYSTEM CHECK ]"
+  item-count: "{count, plural, one {# Gegenstand} other {# Gegenstände}}"
+  load-error: Fehler beim Laden der aktiven Leihvorgänge
+  running:
+    accept: Accept
+    customer: "> Nutzer"
+    deposit: "> Pfand"
+    expected-on: "> Erwartet"
+    items: "> Gegenstände"
+    no-items: Keine Gegenstände
+    queue: "> Processing Queue"
+    reject: Reject
+    remark: "> Bemerkung"
+    rented-on: "> Ausgeliehen"
+    status: "> Status"

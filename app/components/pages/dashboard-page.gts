@@ -7,6 +7,7 @@ import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { service } from '@ember/service';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { LinkTo } from '@ember/routing';
 import { and, gt } from 'ember-truth-helpers';
 import { ActiveRentalsSection } from '@/components/dashboard/active-rentals-section';
 import { CollapsibleSection } from '@/components/dashboard/collapsible-section';
@@ -31,6 +32,7 @@ import {
 import { collections, pb } from '@/lib/pocketbase/client';
 import { createRentalTemplate } from '@/lib/utils/rental-template';
 import type SettingsService from '@/services/settings';
+import { generateReservationPrintContent } from '@/lib/print/reservation-print-content';
 import type ToastService from '@/services/toast';
 import { endOfDay, startOfDay } from 'date-fns';
 import type Owner from '@ember/owner';
@@ -136,6 +138,16 @@ export default class DashboardPage extends Component {
   newRental = () => this.openRental(null);
   viewRental = (rental: RentalExpanded) => this.openRental(rental);
 
+  printReservations = () => {
+    const htmlContent = generateReservationPrintContent(this.reservations);
+    const printWindow = window.open('', '', 'width=800,height=600');
+    if (printWindow) {
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+      printWindow.print();
+    }
+  };
+
   completeReservation = async (reservation: ReservationExpanded) => {
     const template = await createRentalTemplate({
       customerIid: reservation.customer_iid || undefined,
@@ -234,22 +246,29 @@ export default class DashboardPage extends Component {
 
           <div class="w-px bg-border self-stretch mx-1"></div>
 
-          {{! the /overdue and /items/analytics pages are not ported; no target }}
           <Button
             @variant="outline"
             @size="lg"
+            @asChild={{true}}
             @class="flex-2 shadow-sm transition-shadow border-red-200 hover:border-red-300 hover:bg-red-500"
+            as |b|
           >
-            <AlertCircle class="mr-2 h-4 w-4 hover:text-white text-red-500" />
-            Überfälliges
+            <LinkTo @route="overdue" class={{b.classes}}>
+              <AlertCircle class="mr-2 h-4 w-4 hover:text-white text-red-500" />
+              Überfälliges
+            </LinkTo>
           </Button>
           <Button
             @variant="outline"
             @size="lg"
+            @asChild={{true}}
             @class="flex-2 shadow-sm transition-shadow border-red-200 hover:border-red-300 hover:bg-red-500"
+            as |b|
           >
-            <BarChart3 class="mr-2 h-4 w-4 hover:text-white text-red-500" />
-            Inventaranalyse
+            <LinkTo @route="items-analytics" class={{b.classes}}>
+              <BarChart3 class="mr-2 h-4 w-4 hover:text-white text-red-500" />
+              Inventaranalyse
+            </LinkTo>
           </Button>
         </div>
 
@@ -330,8 +349,11 @@ export default class DashboardPage extends Component {
                 </:titleIcon>
                 <:headerActions>
                   {{#if (gt this.reservations.length 0)}}
-                    {{! printing is left out of the mock app }}
-                    <Button @size="sm" @variant="outline">
+                    <Button
+                      @size="sm"
+                      @variant="outline"
+                      {{on "click" this.printReservations}}
+                    >
                       <Printer class="h-4 w-4 mr-2" />
                       Drucken
                     </Button>

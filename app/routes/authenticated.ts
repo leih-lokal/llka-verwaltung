@@ -15,17 +15,8 @@ export default class AuthenticatedRoute extends Route {
       this.router.replaceWith('login');
       return;
     }
-    // not awaited: the template shows the loading state meanwhile
-    void this.settings.load().then(this.checkSetup);
+    // not awaited: the template shows the loading state meanwhile and
+    // redirects to /setup when setup is not complete
+    void this.settings.load();
   }
-
-  // without the collection there is no redirect (older installations)
-  private checkSetup = () => {
-    const { isLoading, collectionExists, setup_complete } = this.settings;
-    if (isLoading || this.router.currentURL?.startsWith('/setup')) return;
-    if (collectionExists && !setup_complete) {
-      // TODO: this.router.replaceWith('/setup') once the setup page is ported
-      console.log('[Setup] setup is not complete; /setup is not ported yet');
-    }
-  };
 }

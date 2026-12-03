@@ -3,6 +3,7 @@
  * Shows critical alert with breakdown of overdue rentals by severity
  */
 import Component from '@glimmer/component';
+import { LinkTo } from '@ember/routing';
 import { eq } from 'ember-truth-helpers';
 import { Button } from '@/components/ui/button';
 import { UnreturnedRentals } from '@/lib/dashboard/unreturned-rentals';
@@ -98,10 +99,17 @@ export class OverdueAlertSection extends Component {
           </div>
         </div>
 
-        {{! the /overdue page is not ported; the button has no target }}
-        <Button @variant="outline" @class="w-full" @size="sm">
-          <ExternalLink class="h-4 w-4 mr-2" />
-          Details anzeigen
+        <Button
+          @asChild={{true}}
+          @variant="outline"
+          @class="w-full"
+          @size="sm"
+          as |b|
+        >
+          <LinkTo @route="overdue" class={{b.classes}}>
+            <ExternalLink class="h-4 w-4 mr-2" />
+            Details anzeigen
+          </LinkTo>
         </Button>
       </div>
     {{/if}}

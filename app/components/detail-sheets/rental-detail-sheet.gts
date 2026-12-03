@@ -69,6 +69,7 @@ import {
   type Rental,
   type RentalExpanded,
 } from '@/types';
+import { generateRentalPrintContent } from '@/lib/print/rental-print-content';
 import type ToastService from '@/services/toast';
 import type UiService from '@/services/ui';
 import { CustomerPicker, padIid } from './rental/customer-picker';
@@ -316,6 +317,32 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
   get canPrint() {
     return !this.isNewRental && this.selectedCustomer;
   }
+
+  print = () => {
+    if (!this.currentRental || !this.selectedCustomer) return;
+
+    const printContent = generateRentalPrintContent({
+      rental: this.currentRental,
+      customer: this.selectedCustomer,
+      items: this.selectedItems,
+      instanceData: this.instanceData,
+      deposit: toNumber(this.form.deposit),
+    });
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(printContent);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.print();
+      }, 250);
+    } else {
+      this.toast.error(
+        'Druckfenster konnte nicht geöffnet werden. Bitte Popup-Blocker überprüfen.',
+      );
+    }
+  };
 
   copies = (item: Item) => getCopyCount(this.instanceData, item.id);
 
@@ -715,7 +742,16 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
       this.args.onOpenChange(false);
     } catch (err) {
       console.error('Error saving rental:', err);
-      this.toast.error('Fehler beim Speichern des Leihvorgangs');
+      // the server's own text (a hook's reason, in English) where there is one
+      const response = (err as { response?: { message?: unknown } } | null)
+        ?.response;
+      this.toast.error(
+        err instanceof Error && err.message
+          ? err.message
+          : typeof response?.message === 'string'
+            ? response.message
+            : 'Fehler beim Speichern des Leihvorgangs',
+      );
     } finally {
       this.isSaving = false;
       if (!this.isGone) this.isLoading = false;
@@ -1336,6 +1372,7 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
                   @class="w-10 h-10 p-0"
                   title="Drucken"
                   aria-label="Drucken"
+                  {{on "click" this.print}}
                 >
                   <PrinterIcon class="size-5" />
                 </Button>

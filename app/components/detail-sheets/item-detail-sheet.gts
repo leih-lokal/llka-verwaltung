@@ -64,6 +64,7 @@ import type {
 } from '@/types';
 import { DEFAULT_IMAGE_COMPRESSION, ItemStatus } from '@/types';
 import type SettingsService from '@/services/settings';
+import type RouterService from '@ember/routing/router-service';
 import type ToastService from '@/services/toast';
 import { RentalDetailSheet } from './rental-detail-sheet';
 import { FormHelpPanel, HelpCollapsed } from './form-help-panel';
@@ -170,6 +171,7 @@ const VIEW_TH_CLASS =
 class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
   @service declare settings: SettingsService;
   @service declare toast: ToastService;
+  @service declare router: RouterService;
 
   @tracked isEditMode = false;
   @tracked isLoading = false;
@@ -585,6 +587,12 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
   };
 
   close = () => this.args.onOpenChange(false);
+
+  openLabelDesigner = () => {
+    void this.router.transitionTo(
+      `/label-designer?itemId=${this.args.item?.id}`,
+    );
+  };
 
   handleRentalSaved = () => {
     this.isRentalSheetOpen = false;
@@ -1485,7 +1493,10 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
                 </Button>
               </div>
               <div class="flex gap-2">
-                <Button @variant="outline">
+                <Button
+                  @variant="outline"
+                  {{on "click" this.openLabelDesigner}}
+                >
                   <Tag class="size-4 mr-2" />
                   Etikett drucken
                 </Button>
