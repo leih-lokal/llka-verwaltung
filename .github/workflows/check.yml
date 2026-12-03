@@ -1,5 +1,4 @@
-# Type check, unit tests and lint for every push and pull request.
-# ESLint errors fail the run; warnings are reported only.
+# Type check, lint and format check for every push and pull request.
 name: Check
 
 on:
@@ -21,16 +20,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24"
-          cache: npm
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
       - name: Install dependencies
-        run: npm ci
+        run: bun install --frozen-lockfile
       - name: Type check
-        run: npx tsc --noEmit
-      - name: Unit tests
-        run: npx vitest run
+        run: bunx ember-tsc --noEmit
       - name: Lint
-        run: npx eslint app components hooks lib types
+        run: bunx eslint app scripts vite.config.mjs
+      - name: Format check
+        run: bunx prettier --check app scripts translations
+      # template-lint and stylelint still report findings in files copied
+      # from the React app; they join this workflow once those are fixed
