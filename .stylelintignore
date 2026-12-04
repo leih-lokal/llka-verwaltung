@@ -3,3 +3,8 @@
 
 # compiled output
 /dist/
+
+# local-only scratch and server copies
+/wheelybin/
+/!server-mirror/
+/tmp/

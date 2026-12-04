@@ -1,6 +1,6 @@
 # leih.lokal Verwaltung
 
-![Screenshot](sshot.png)
+![Screenshot](docs/sshot.png)
 
 Staff front-end for the leih.lokal lending library (customers, items, rentals, reservations, bookings), built with Next.js 16, React 19, and PocketBase.
 
@@ -66,14 +66,15 @@ PocketBase runs on `http://localhost:8090` by default.
 
 - Open the app at `http://localhost:3000`
 - You'll see the login page with three fields:
-  - **PocketBase Server-URL**: Enter your PocketBase URL (e.g., `http://localhost:8090`)
-  - **Benutzername**: Your admin email
-  - **Passwort**: Your admin password
+     - **PocketBase Server-URL**: Enter your PocketBase URL (e.g., `http://localhost:8090`)
+     - **Benutzername**: Your admin email
+     - **Passwort**: Your admin password
 - The server URL is stored in your browser and remembered after a successful login
 
 ## Deployment
 
 ### Static files
+
 `npm run build` produces a static export in `out/`. To deploy under a subpath:
 
 ```bash
@@ -83,6 +84,7 @@ BASE_PATH=/backend NEXT_PUBLIC_POCKETBASE_URL=https://leihlokal-ka.de npm run bu
 Then serve `out/` with any static file server. Pushes to `main` are deployed to GitHub Pages this way (`.github/workflows/nextjs.yml`).
 
 ### Docker
+
 See [DOCKER.md](DOCKER.md). The image uses Next.js standalone output.
 
 ## Project Structure
@@ -170,10 +172,10 @@ export function Component({ ...props }: ComponentProps) {
 Use path aliases for clean imports:
 
 ```tsx
-import { Customer } from '@/types';
-import { pb } from '@/lib/pocketbase/client';
-import { Button } from '@/components/ui/button';
-import { formatDate } from '@/lib/utils/formatting';
+import { Customer } from "@/types";
+import { pb } from "@/lib/pocketbase/client";
+import { Button } from "@/components/ui/button";
+import { formatDate } from "@/lib/utils/formatting";
 ```
 
 ## Contributing

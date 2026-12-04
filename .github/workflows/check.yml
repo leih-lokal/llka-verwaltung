@@ -26,9 +26,11 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Type check
         run: bunx ember-tsc --noEmit
-      - name: Lint
-        run: bunx eslint app scripts vite.config.mjs
+      - name: Lint scripts
+        run: bun run lint:js
+      - name: Lint styles
+        run: bun run lint:css
       - name: Format check
-        run: bunx prettier --check app scripts translations
-      # template-lint and stylelint still report findings in files copied
-      # from the React app; they join this workflow once those are fixed
+        run: bun run lint:format
+      # template-lint still reports accessibility findings in ported
+      # components; it joins this workflow once those are fixed
