@@ -15,33 +15,39 @@
  * @returns true if an input is focused, false otherwise
  */
 export function isInputFocused(): boolean {
-  const activeElement = document.activeElement;
+	const activeElement = document.activeElement;
 
-  if (!activeElement) {
-    return false;
-  }
+	if (!activeElement) {
+		return false;
+	}
 
-  const tagName = activeElement.tagName;
+	const tagName = activeElement.tagName;
 
-  // Check for standard input/textarea/select elements (select has type-ahead)
-  if (tagName === 'INPUT' || tagName === 'TEXTAREA' || tagName === 'SELECT') {
-    return true;
-  }
+	// Check for standard input/textarea/select elements (select has type-ahead)
+	if (
+		tagName === 'INPUT' ||
+		tagName === 'TEXTAREA' ||
+		tagName === 'SELECT'
+	) {
+		return true;
+	}
 
-  // Check for contenteditable elements (and anything inside one).
-  // contenteditable can be "true", "" (empty string), or "plaintext-only"
-  if (
-    activeElement.closest('[contenteditable]:not([contenteditable="false"])')
-  ) {
-    return true;
-  }
+	// Check for contenteditable elements (and anything inside one).
+	// contenteditable can be "true", "" (empty string), or "plaintext-only"
+	if (
+		activeElement.closest(
+			'[contenteditable]:not([contenteditable="false"])',
+		)
+	) {
+		return true;
+	}
 
-  // Check for ARIA textbox role
-  if (activeElement.getAttribute('role') === 'textbox') {
-    return true;
-  }
+	// Check for ARIA textbox role
+	if (activeElement.getAttribute('role') === 'textbox') {
+		return true;
+	}
 
-  return false;
+	return false;
 }
 
 /**
@@ -50,14 +56,14 @@ export function isInputFocused(): boolean {
  * navigation in grids and trees.
  */
 const KEY_CONSUMING_WIDGET_SELECTOR = [
-  '[role="listbox"]',
-  '[role="option"]',
-  '[role="menu"]',
-  '[role="menubar"]',
-  '[role="combobox"]',
-  '[role="grid"]',
-  '[role="treegrid"]',
-  '[role="tree"]',
+	'[role="listbox"]',
+	'[role="option"]',
+	'[role="menu"]',
+	'[role="menubar"]',
+	'[role="combobox"]',
+	'[role="grid"]',
+	'[role="treegrid"]',
+	'[role="tree"]',
 ].join(', ');
 
 /**
@@ -66,25 +72,25 @@ const KEY_CONSUMING_WIDGET_SELECTOR = [
  * (Radix unmounts the content once it has closed).
  */
 const OPEN_MODAL_SELECTOR = [
-  '[aria-modal="true"]',
-  '[role="alertdialog"]',
-  '[data-slot="dialog-content"]',
-  '[data-slot="sheet-content"]',
+	'[aria-modal="true"]',
+	'[role="alertdialog"]',
+	'[data-slot="dialog-content"]',
+	'[data-slot="sheet-content"]',
 ].join(', ');
 
 /**
  * True if focus is inside a widget that uses printable keys itself.
  */
 export function isKeyConsumingWidgetFocused(): boolean {
-  const activeElement = document.activeElement;
-  return !!activeElement?.closest(KEY_CONSUMING_WIDGET_SELECTOR);
+	const activeElement = document.activeElement;
+	return !!activeElement?.closest(KEY_CONSUMING_WIDGET_SELECTOR);
 }
 
 /**
  * True if a modal dialog or sheet is currently open.
  */
 export function isModalOpen(): boolean {
-  return document.querySelector(OPEN_MODAL_SELECTOR) !== null;
+	return document.querySelector(OPEN_MODAL_SELECTOR) !== null;
 }
 
 /**
@@ -94,12 +100,12 @@ export function isModalOpen(): boolean {
  * with its own key handling, or a modal dialog/sheet is open.
  */
 export function shouldIgnoreShortcutKey(event: KeyboardEvent): boolean {
-  return (
-    event.defaultPrevented ||
-    event.repeat ||
-    event.isComposing ||
-    isInputFocused() ||
-    isKeyConsumingWidgetFocused() ||
-    isModalOpen()
-  );
+	return (
+		event.defaultPrevented ||
+		event.repeat ||
+		event.isComposing ||
+		isInputFocused() ||
+		isKeyConsumingWidgetFocused() ||
+		isModalOpen()
+	);
 }

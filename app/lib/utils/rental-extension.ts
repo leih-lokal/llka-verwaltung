@@ -4,9 +4,9 @@
 
 import { addDays } from 'date-fns';
 import {
-  dateToLocalString,
-  localStringToDate,
-  toBusinessDay,
+	dateToLocalString,
+	localStringToDate,
+	toBusinessDay,
 } from './formatting';
 
 /**
@@ -18,13 +18,13 @@ import {
  * status.
  */
 export function extendedDueDate(
-  expectedOn: string | null | undefined,
-  days: number,
-  now: Date = new Date(),
+	expectedOn: string | null | undefined,
+	days: number,
+	now: Date = new Date(),
 ): string {
-  const today = toBusinessDay(now);
-  const due = toBusinessDay(expectedOn);
-  // YYYY-MM-DD strings compare chronologically
-  const base = due > today ? due : today;
-  return dateToLocalString(addDays(localStringToDate(base), days));
+	const today = toBusinessDay(now);
+	const due = toBusinessDay(expectedOn);
+	// YYYY-MM-DD strings compare chronologically
+	const base = due > today ? due : today;
+	return dateToLocalString(addDays(localStringToDate(base), days));
 }

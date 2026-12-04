@@ -51,684 +51,1006 @@ import Wallet from '~icons/lucide/wallet';
 const OPEN_BUTTON_COLUMNS = ['customer', 'rented_on'];
 
 const HEADER_LABELS: Record<string, string> = {
-  customer: 'Nutzer',
-  items: 'Gegenstände',
-  rented_on: 'Ausgeliehen',
-  expected_on: 'Erwartet',
-  returned_on: 'Zurück',
-  extended_on: 'Verlängert',
-  remark: 'Bemerkung',
+	customer: 'Nutzer',
+	items: 'Gegenstände',
+	rented_on: 'Ausgeliehen',
+	expected_on: 'Erwartet',
+	returned_on: 'Zurück',
+	extended_on: 'Verlängert',
+	remark: 'Bemerkung',
 };
 
 const SEARCH_DEBOUNCE_MS = 500;
 const PER_PAGE = 50;
 
 function dateOrDash(value?: string) {
-  return value ? formatDate(value) : '—';
+	return value ? formatDate(value) : '—';
 }
 
 function euroOrDash(amount: number) {
-  return amount > 0 ? `${amount} €` : '—';
+	return amount > 0 ? `${amount} €` : '—';
 }
 
 interface OpenableSignature {
-  Args: { active: boolean; label: string; onOpen: () => void };
-  Blocks: { default: [] };
+	Args: { active: boolean; label: string; onOpen: () => void };
+	Blocks: { default: [] };
 }
 
 const Openable: TOC<OpenableSignature> = <template>
-  {{#if @active}}
-    <RowOpenButton @label={{@label}} @onOpen={{@onOpen}}>
-      {{yield}}
-    </RowOpenButton>
-  {{else}}
-    {{yield}}
-  {{/if}}
+	{{#if @active}}
+		<RowOpenButton @label={{@label}} @onOpen={{@onOpen}}>
+			{{yield}}
+		</RowOpenButton>
+	{{else}}
+		{{yield}}
+	{{/if}}
 </template>;
 
 export class RentalsPage extends Component {
-  @service declare router: RouterService;
-  @service declare toast: ToastService;
+	@service declare router: RouterService;
+	@service declare toast: ToastService;
 
-  @tracked rentals: RentalExpanded[] = [];
-  @tracked isLoading = true;
-  @tracked isLoadingMore = false;
-  @tracked error: string | null = null;
-  @tracked currentPage = 1;
-  @tracked hasMore = true;
-  @tracked searchQuery = '';
-  @tracked debouncedSearch = '';
-  @tracked selectedRental: RentalExpanded | null = null;
-  @tracked isSheetOpen = false;
-  @tracked sourceReservationId: string | undefined = undefined;
+	@tracked rentals: RentalExpanded[] = [];
+	@tracked isLoading = true;
+	@tracked isLoadingMore = false;
+	@tracked error: string | null = null;
+	@tracked currentPage = 1;
+	@tracked hasMore = true;
+	@tracked searchQuery = '';
+	@tracked debouncedSearch = '';
+	@tracked selectedRental: RentalExpanded | null = null;
+	@tracked isSheetOpen = false;
+	@tracked sourceReservationId: string | undefined = undefined;
 
-  filters = new ListFilters({
-    entity: 'rentals',
-    config: rentalsFilterConfig,
-  });
-  columns = new ColumnVisibility({
-    entity: 'rentals',
-    config: rentalsColumnConfig,
-  });
-  sort = new ListSort(rentalsColumnConfig);
+	filters = new ListFilters({
+		entity: 'rentals',
+		config: rentalsFilterConfig,
+	});
+	columns = new ColumnVisibility({
+		entity: 'rentals',
+		config: rentalsColumnConfig,
+	});
+	sort = new ListSort(rentalsColumnConfig);
 
-  private searchTimer?: ReturnType<typeof setTimeout>;
-  // bumped by every list request; responses of superseded requests are dropped
-  private requestId = 0;
+	private searchTimer?: ReturnType<typeof setTimeout>;
+	// bumped by every list request; responses of superseded requests are dropped
+	private requestId = 0;
 
-  constructor(owner: Owner, args: object) {
-    super(owner, args);
+	constructor(owner: Owner, args: object) {
+		super(owner, args);
 
-    subscribeRealtime<Rental>(this, 'rental', {
-      onCreated: async (rental) => {
-        try {
-          const expandedRental = await this.fetchIfListed(rental.id);
-          if (!expandedRental || this.isGone) return;
-          if (this.rentals.some((r) => r.id === rental.id)) return;
-          this.rentals = [expandedRental, ...this.rentals];
-        } catch (err) {
-          console.error('Error fetching expanded rental:', err);
-        }
-      },
-      onUpdated: async (rental) => {
-        try {
-          const expandedRental = await this.fetchIfListed(rental.id);
-          if (this.isGone) return;
-          this.rentals = expandedRental
-            ? this.rentals.map((r) => (r.id === rental.id ? expandedRental : r))
-            : this.rentals.filter((r) => r.id !== rental.id);
-        } catch (err) {
-          console.error('Error fetching expanded rental:', err);
-        }
-      },
-      onDeleted: (rental) => {
-        this.rentals = this.rentals.filter((r) => r.id !== rental.id);
-      },
-      onResubscribe: () => this.reloadFirstPage(),
-    });
+		subscribeRealtime<Rental>(this, 'rental', {
+			onCreated: async (rental) => {
+				try {
+					const expandedRental =
+						await this.fetchIfListed(
+							rental.id,
+						);
+					if (!expandedRental || this.isGone)
+						return;
+					if (
+						this.rentals.some(
+							(r) =>
+								r.id ===
+								rental.id,
+						)
+					)
+						return;
+					this.rentals = [
+						expandedRental,
+						...this.rentals,
+					];
+				} catch (err) {
+					console.error(
+						'Error fetching expanded rental:',
+						err,
+					);
+				}
+			},
+			onUpdated: async (rental) => {
+				try {
+					const expandedRental =
+						await this.fetchIfListed(
+							rental.id,
+						);
+					if (this.isGone) return;
+					this.rentals = expandedRental
+						? this.rentals.map((r) =>
+								r.id ===
+								rental.id
+									? expandedRental
+									: r,
+							)
+						: this.rentals.filter(
+								(r) =>
+									r.id !==
+									rental.id,
+							);
+				} catch (err) {
+					console.error(
+						'Error fetching expanded rental:',
+						err,
+					);
+				}
+			},
+			onDeleted: (rental) => {
+				this.rentals = this.rentals.filter(
+					(r) => r.id !== rental.id,
+				);
+			},
+			onResubscribe: () => this.reloadFirstPage(),
+		});
 
-    watchListQueryParams(this, this.router, 'rentals', {
-      onNew: () => void this.newRentalFromQuery(),
-      onOpen: (id) => void this.openRentalById(id),
-    });
-  }
+		watchListQueryParams(this, this.router, 'rentals', {
+			onNew: () => void this.newRentalFromQuery(),
+			onOpen: (id) => void this.openRentalById(id),
+		});
+	}
 
-  willDestroy() {
-    super.willDestroy();
-    clearTimeout(this.searchTimer);
-  }
+	willDestroy() {
+		super.willDestroy();
+		clearTimeout(this.searchTimer);
+	}
 
-  get isGone() {
-    return isDestroying(this) || isDestroyed(this);
-  }
+	get isGone() {
+		return isDestroying(this) || isDestroyed(this);
+	}
 
-  get listFilter() {
-    return buildRentalsListFilter(
-      this.filters.activeFilters,
-      this.debouncedSearch,
-      rentalsFilterConfig,
-    );
-  }
+	get listFilter() {
+		return buildRentalsListFilter(
+			this.filters.activeFilters,
+			this.debouncedSearch,
+			rentalsFilterConfig,
+		);
+	}
 
-  // null when the rental does not match the current search and filters
-  async fetchIfListed(id: string) {
-    const result = await collections.rentals().getList<RentalExpanded>(1, 1, {
-      filter: buildRecordInListFilter(id, this.listFilter),
-      expand: 'customer,items',
-      skipTotal: true,
-    });
-    return result.items[0] ?? null;
-  }
+	// null when the rental does not match the current search and filters
+	async fetchIfListed(id: string) {
+		const result = await collections
+			.rentals()
+			.getList<RentalExpanded>(1, 1, {
+				filter: buildRecordInListFilter(
+					id,
+					this.listFilter,
+				),
+				expand: 'customer,items',
+				skipTotal: true,
+			});
+		return result.items[0] ?? null;
+	}
 
-  fetchRentals = async (page: number) => {
-    const requestId = ++this.requestId;
-    const isStale = () => requestId !== this.requestId || this.isGone;
+	fetchRentals = async (page: number) => {
+		const requestId = ++this.requestId;
+		const isStale = () =>
+			requestId !== this.requestId || this.isGone;
 
-    try {
-      if (page === 1) this.isLoading = true;
-      else this.isLoadingMore = true;
+		try {
+			if (page === 1) this.isLoading = true;
+			else this.isLoadingMore = true;
 
-      const result = await collections
-        .rentals()
-        .getList<RentalExpanded>(page, PER_PAGE, {
-          sort: this.sort.sortField,
-          expand: 'customer,items',
-          filter: this.listFilter,
-          skipTotal: true,
-        });
-      if (isStale()) return;
+			const result = await collections
+				.rentals()
+				.getList<RentalExpanded>(page, PER_PAGE, {
+					sort: this.sort.sortField,
+					expand: 'customer,items',
+					filter: this.listFilter,
+					skipTotal: true,
+				});
+			if (isStale()) return;
 
-      this.rentals =
-        page === 1 ? result.items : [...this.rentals, ...result.items];
-      this.hasMore = result.items.length === PER_PAGE;
-      this.currentPage = page + 1;
-      this.error = null;
-    } catch (err) {
-      if (isStale()) return;
-      console.error('Error fetching rentals:', err);
-      this.error =
-        err instanceof Error
-          ? err.message
-          : 'Fehler beim Laden der Leihvorgänge';
-    } finally {
-      if (!isStale()) {
-        this.isLoading = false;
-        this.isLoadingMore = false;
-      }
-    }
-  };
+			this.rentals =
+				page === 1
+					? result.items
+					: [...this.rentals, ...result.items];
+			this.hasMore = result.items.length === PER_PAGE;
+			this.currentPage = page + 1;
+			this.error = null;
+		} catch (err) {
+			if (isStale()) return;
+			console.error('Error fetching rentals:', err);
+			this.error =
+				err instanceof Error
+					? err.message
+					: 'Fehler beim Laden der Leihvorgänge';
+		} finally {
+			if (!isStale()) {
+				this.isLoading = false;
+				this.isLoadingMore = false;
+			}
+		}
+	};
 
-  reloadFirstPage = () => {
-    this.rentals = [];
-    this.currentPage = 1;
-    this.hasMore = true;
-    return this.fetchRentals(1);
-  };
+	reloadFirstPage = () => {
+		this.rentals = [];
+		this.currentPage = 1;
+		this.hasMore = true;
+		return this.fetchRentals(1);
+	};
 
-  // runs on insert and whenever search, filters or sort change
-  reloadOn = modifier((_element: Element, inputs: unknown[]) => {
-    // reading the arguments makes the modifier depend on them
-    void [...inputs];
-    // deferred: the request must not make the modifier depend on what it reads
-    void Promise.resolve().then(this.reloadFirstPage);
-  });
+	// runs on insert and whenever search, filters or sort change
+	reloadOn = modifier((_element: Element, inputs: unknown[]) => {
+		// reading the arguments makes the modifier depend on them
+		void [...inputs];
+		// deferred: the request must not make the modifier depend on what it reads
+		void Promise.resolve().then(this.reloadFirstPage);
+	});
 
-  // re-created when the paging state changes, so a trigger that is still
-  // in view after a page arrived loads the next one
-  loadMoreWhenVisible = modifier(
-    (
-      element: Element,
-      [page, hasMore, isLoading, isLoadingMore]: [
-        number,
-        boolean,
-        boolean,
-        boolean,
-      ],
-    ) => {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          if (
-            entries[0]?.isIntersecting &&
-            hasMore &&
-            !isLoading &&
-            !isLoadingMore
-          ) {
-            void this.fetchRentals(page);
-          }
-        },
-        { threshold: 0.1 },
-      );
-      observer.observe(element);
-      return () => observer.disconnect();
-    },
-  );
+	// re-created when the paging state changes, so a trigger that is still
+	// in view after a page arrived loads the next one
+	loadMoreWhenVisible = modifier(
+		(
+			element: Element,
+			[page, hasMore, isLoading, isLoadingMore]: [
+				number,
+				boolean,
+				boolean,
+				boolean,
+			],
+		) => {
+			const observer = new IntersectionObserver(
+				(entries) => {
+					if (
+						entries[0]?.isIntersecting &&
+						hasMore &&
+						!isLoading &&
+						!isLoadingMore
+					) {
+						void this.fetchRentals(page);
+					}
+				},
+				{ threshold: 0.1 },
+			);
+			observer.observe(element);
+			return () => observer.disconnect();
+		},
+	);
 
-  @cached
-  get rows(): RentalRow[] {
-    return this.rentals.map(buildRentalRow);
-  }
+	@cached
+	get rows(): RentalRow[] {
+		return this.rentals.map(buildRentalRow);
+	}
 
-  get headerCells() {
-    return this.columns.orderedVisibleColumns.map((id) => {
-      const direction = this.sort.direction(id);
-      return {
-        id,
-        label: HEADER_LABELS[id],
-        direction,
-        ariaSort: ariaSort(direction),
-      };
-    });
-  }
+	get headerCells() {
+		return this.columns.orderedVisibleColumns.map((id) => {
+			const direction = this.sort.direction(id);
+			return {
+				id,
+				label: HEADER_LABELS[id],
+				direction,
+				ariaSort: ariaSort(direction),
+			};
+		});
+	}
 
-  // The row's open button goes into the first of these columns that is shown
-  get openColumnId() {
-    return OPEN_BUTTON_COLUMNS.find((id) =>
-      this.columns.visibleColumns.includes(id),
-    );
-  }
+	// The row's open button goes into the first of these columns that is shown
+	get openColumnId() {
+		return OPEN_BUTTON_COLUMNS.find((id) =>
+			this.columns.visibleColumns.includes(id),
+		);
+	}
 
-  get headerCellClass() {
-    return cn('px-4 py-2 text-left', this.columns.dividerClass);
-  }
+	get headerCellClass() {
+		return cn('px-4 py-2 text-left', this.columns.dividerClass);
+	}
 
-  get allLoaded() {
-    return !this.hasMore && this.rentals.length > 0;
-  }
+	get allLoaded() {
+		return !this.hasMore && this.rentals.length > 0;
+	}
 
-  cellClass = (classes: string) => cn(classes, this.columns.dividerClass);
+	cellClass = (classes: string) => cn(classes, this.columns.dividerClass);
 
-  setSearchQuery = (value: string) => {
-    this.searchQuery = value;
-    clearTimeout(this.searchTimer);
-    this.searchTimer = setTimeout(() => {
-      this.debouncedSearch = value;
-    }, SEARCH_DEBOUNCE_MS);
-  };
+	setSearchQuery = (value: string) => {
+		this.searchQuery = value;
+		clearTimeout(this.searchTimer);
+		this.searchTimer = setTimeout(() => {
+			this.debouncedSearch = value;
+		}, SEARCH_DEBOUNCE_MS);
+	};
 
-  openRental = (rental: RentalExpanded) => {
-    this.selectedRental = rental;
-    this.sourceReservationId = undefined;
-    this.isSheetOpen = true;
-  };
+	openRental = (rental: RentalExpanded) => {
+		this.selectedRental = rental;
+		this.sourceReservationId = undefined;
+		this.isSheetOpen = true;
+	};
 
-  newRental = () => {
-    this.selectedRental = null;
-    this.sourceReservationId = undefined;
-    this.isSheetOpen = true;
-  };
+	newRental = () => {
+		this.selectedRental = null;
+		this.sourceReservationId = undefined;
+		this.isSheetOpen = true;
+	};
 
-  async openRentalById(id: string) {
-    try {
-      const rental = await collections
-        .rentals()
-        .getOne<RentalExpanded>(id, { expand: 'customer,items' });
-      if (!this.isGone) this.openRental(rental);
-    } catch (err) {
-      console.error('Failed to load rental:', err);
-    }
-  }
+	async openRentalById(id: string) {
+		try {
+			const rental = await collections
+				.rentals()
+				.getOne<RentalExpanded>(id, {
+					expand: 'customer,items',
+				});
+			if (!this.isGone) this.openRental(rental);
+		} catch (err) {
+			console.error('Failed to load rental:', err);
+		}
+	}
 
-  // ?action=new, with optional pre-fill parameters of a reservation conversion
-  async newRentalFromQuery() {
-    const params = (this.router.currentRoute?.queryParams ?? {}) as Record<
-      string,
-      string | undefined
-    >;
-    const customerIid = params['customer_iid'];
-    const itemIds = params['item_ids'];
-    if (!customerIid && !itemIds) {
-      this.newRental();
-      return;
-    }
+	// ?action=new, with optional pre-fill parameters of a reservation conversion
+	async newRentalFromQuery() {
+		const params = (this.router.currentRoute?.queryParams ??
+			{}) as Record<string, string | undefined>;
+		const customerIid = params['customer_iid'];
+		const itemIds = params['item_ids'];
+		if (!customerIid && !itemIds) {
+			this.newRental();
+			return;
+		}
 
-    const fromReservationId = params['from_reservation'] || undefined;
-    const template = await createRentalTemplate({
-      customerIid: customerIid ? parseInt(customerIid, 10) : undefined,
-      itemIids: itemIds?.split(',').map((id) => parseInt(id, 10)),
-      reservationId: fromReservationId,
-      pickup: params['pickup'] || undefined,
-    });
-    if (this.isGone) return;
+		const fromReservationId =
+			params['from_reservation'] || undefined;
+		const template = await createRentalTemplate({
+			customerIid: customerIid
+				? parseInt(customerIid, 10)
+				: undefined,
+			itemIids: itemIds
+				?.split(',')
+				.map((id) => parseInt(id, 10)),
+			reservationId: fromReservationId,
+			pickup: params['pickup'] || undefined,
+		});
+		if (this.isGone) return;
 
-    if (template) {
-      this.selectedRental = template;
-      this.sourceReservationId = fromReservationId;
-    } else {
-      this.selectedRental = null;
-      this.sourceReservationId = undefined;
-      this.toast.warning('Daten konnten nicht vorausgefüllt werden');
-    }
-    this.isSheetOpen = true;
-  }
+		if (template) {
+			this.selectedRental = template;
+			this.sourceReservationId = fromReservationId;
+		} else {
+			this.selectedRental = null;
+			this.sourceReservationId = undefined;
+			this.toast.warning(
+				'Daten konnten nicht vorausgefüllt werden',
+			);
+		}
+		this.isSheetOpen = true;
+	}
 
-  // A closed sheet forgets the reservation being converted, so a later,
-  // unrelated rental can't mark it done
-  setSheetOpen = (open: boolean) => {
-    this.isSheetOpen = open;
-    if (!open) this.sourceReservationId = undefined;
-  };
+	// A closed sheet forgets the reservation being converted, so a later,
+	// unrelated rental can't mark it done
+	setSheetOpen = (open: boolean) => {
+		this.isSheetOpen = open;
+		if (!open) this.sourceReservationId = undefined;
+	};
 
-  handleRentalSave = () => {
-    void this.reloadFirstPage();
-    this.sourceReservationId = undefined;
-  };
+	handleRentalSave = () => {
+		void this.reloadFirstPage();
+		this.sourceReservationId = undefined;
+	};
 
-  <template>
-    <div
-      class="h-full flex flex-col"
-      {{this.reloadOn
-        this.debouncedSearch
-        this.filters.activeFilters
-        this.sort.sortField
-      }}
-    >
-      <div class="border-b-2 border-primary bg-background p-4">
-        <div class="flex gap-2">
-          <Button @size="sm" @class="h-10" {{on "click" this.newRental}}>
-            <Plus class="size-4 mr-2" />
-            Neu
-          </Button>
-          <FilterPopover
-            @open={{this.filters.isFilterPopoverOpen}}
-            @onOpenChange={{this.filters.setIsFilterPopoverOpen}}
-            @statusFilters={{rentalsFilterConfig.statusFilters}}
-            @dateFilters={{rentalsFilterConfig.dateFilters}}
-            @numericFilters={{rentalsFilterConfig.numericFilters}}
-            @textFilters={{rentalsFilterConfig.textFilters}}
-            @activeFilters={{this.filters.activeFilters}}
-            @onAddFilter={{this.filters.addFilter}}
-            @onRemoveFilter={{this.filters.removeFilter}}
-            @onClearAll={{this.filters.clearAllFilters}}
-          >
-            <div class="flex-1">
-              <SearchBar
-                @value={{this.searchQuery}}
-                @onChange={{this.setSearchQuery}}
-                @placeholder="Leihvorgänge suchen..."
-                @disabled={{this.isLoading}}
-                @filters={{this.filters.activeFilters}}
-                @onRemoveFilter={{this.filters.removeFilter}}
-                @onFilterClick={{this.filters.toggleFilterPopover}}
-                @filterCount={{this.filters.filterCount}}
-              />
-            </div>
-          </FilterPopover>
-          <ColumnSelector
-            @columns={{rentalsColumnConfig.columns}}
-            @visibleColumns={{this.columns.visibleColumns}}
-            @columnOrder={{this.columns.columnOrder}}
-            @onToggle={{this.columns.toggleColumn}}
-            @onReset={{this.columns.resetColumns}}
-            @onResetOrder={{this.columns.resetOrder}}
-            @onReorderColumns={{this.columns.reorderColumns}}
-            @hiddenCount={{this.columns.hiddenCount}}
-            @verticalDividers={{this.columns.verticalDividers}}
-            @onToggleVerticalDividers={{this.columns.toggleVerticalDividers}}
-          />
-        </div>
-      </div>
+	<template>
+		<div
+			class="h-full flex flex-col"
+			{{this.reloadOn
+				this.debouncedSearch
+				this.filters.activeFilters
+				this.sort.sortField
+			}}
+		>
+			<div
+				class="border-b-2 border-primary bg-background p-4"
+			>
+				<div class="flex gap-2">
+					<Button
+						@size="sm"
+						@class="h-10"
+						{{on "click" this.newRental}}
+					>
+						<Plus class="size-4 mr-2" />
+						Neu
+					</Button>
+					<FilterPopover
+						@open={{this.filters.isFilterPopoverOpen}}
+						@onOpenChange={{this.filters.setIsFilterPopoverOpen}}
+						@statusFilters={{rentalsFilterConfig.statusFilters}}
+						@dateFilters={{rentalsFilterConfig.dateFilters}}
+						@numericFilters={{rentalsFilterConfig.numericFilters}}
+						@textFilters={{rentalsFilterConfig.textFilters}}
+						@activeFilters={{this.filters.activeFilters}}
+						@onAddFilter={{this.filters.addFilter}}
+						@onRemoveFilter={{this.filters.removeFilter}}
+						@onClearAll={{this.filters.clearAllFilters}}
+					>
+						<div class="flex-1">
+							<SearchBar
+								@value={{this.searchQuery}}
+								@onChange={{this.setSearchQuery}}
+								@placeholder="Leihvorgänge suchen..."
+								@disabled={{this.isLoading}}
+								@filters={{this.filters.activeFilters}}
+								@onRemoveFilter={{this.filters.removeFilter}}
+								@onFilterClick={{this.filters.toggleFilterPopover}}
+								@filterCount={{this.filters.filterCount}}
+							/>
+						</div>
+					</FilterPopover>
+					<ColumnSelector
+						@columns={{rentalsColumnConfig.columns}}
+						@visibleColumns={{this.columns.visibleColumns}}
+						@columnOrder={{this.columns.columnOrder}}
+						@onToggle={{this.columns.toggleColumn}}
+						@onReset={{this.columns.resetColumns}}
+						@onResetOrder={{this.columns.resetOrder}}
+						@onReorderColumns={{this.columns.reorderColumns}}
+						@hiddenCount={{this.columns.hiddenCount}}
+						@verticalDividers={{this.columns.verticalDividers}}
+						@onToggleVerticalDividers={{this.columns.toggleVerticalDividers}}
+					/>
+				</div>
+			</div>
 
-      <div class="flex-1 overflow-auto p-4">
-        {{#if this.isLoading}}
-          <div role="status" class="flex items-center justify-center py-8">
-            <div
-              aria-hidden="true"
-              class="h-8 w-8 animate-spin border-4 border-primary border-t-transparent"
-            ></div>
-            <span class="sr-only">Lädt…</span>
-          </div>
-        {{else if this.error}}
-          <div class="text-center py-8">
-            <p class="text-destructive font-medium">Fehler: {{this.error}}</p>
-            <p class="text-sm text-muted-foreground mt-2">
-              Bitte überprüfen Sie Ihre PocketBase-Verbindung
-            </p>
-          </div>
-        {{else if this.rows.length}}
-          <table class="w-full">
-            <thead>
-              <tr class="border-b-2 border-primary">
-                {{#each this.headerCells key="id" as |cell|}}
-                  {{#if (eq cell.id "status")}}
-                    <th class={{this.headerCellClass}} title="Status">
-                      <BadgeCheck class="size-4" />
-                    </th>
-                  {{else if (eq cell.id "deposit")}}
-                    <th
-                      class={{this.headerCellClass}}
-                      aria-sort={{cell.ariaSort}}
-                    >
-                      <button
-                        type="button"
-                        disabled={{this.isLoading}}
-                        class="flex items-center gap-1 hover:text-primary transition-colors"
-                        title="Kaution"
-                        {{on "click" (fn this.sort.toggle cell.id)}}
-                      >
-                        <Coins class="size-4" />
-                      </button>
-                    </th>
-                  {{else if (eq cell.id "deposit_back")}}
-                    <th
-                      class={{this.headerCellClass}}
-                      aria-sort={{cell.ariaSort}}
-                    >
-                      <button
-                        type="button"
-                        disabled={{this.isLoading}}
-                        class="flex items-center gap-1 hover:text-primary transition-colors"
-                        title="Kaution zurück"
-                        {{on "click" (fn this.sort.toggle cell.id)}}
-                      >
-                        <Wallet class="size-4" />
-                      </button>
-                    </th>
-                  {{else if (eq cell.id "employee")}}
-                    <th
-                      class={{this.headerCellClass}}
-                      aria-sort={{cell.ariaSort}}
-                    >
-                      <SortableHeader
-                        @ariaLabel="Mitarbeiter Ausgabe"
-                        @sortDirection={{cell.direction}}
-                        @onSort={{fn this.sort.toggle cell.id}}
-                        @disabled={{this.isLoading}}
-                      >
-                        <div class="flex items-center gap-1">
-                          <Smile class="size-4" />
-                          <ChevronRight class="size-4" />
-                        </div>
-                      </SortableHeader>
-                    </th>
-                  {{else if (eq cell.id "employee_back")}}
-                    <th
-                      class={{this.headerCellClass}}
-                      aria-sort={{cell.ariaSort}}
-                    >
-                      <SortableHeader
-                        @ariaLabel="Mitarbeiter Rücknahme"
-                        @sortDirection={{cell.direction}}
-                        @onSort={{fn this.sort.toggle cell.id}}
-                        @disabled={{this.isLoading}}
-                      >
-                        <div class="flex items-center gap-1">
-                          <Smile class="size-4" />
-                          <ChevronLeft class="size-4" />
-                        </div>
-                      </SortableHeader>
-                    </th>
-                  {{else if cell.label}}
-                    <th
-                      class={{this.headerCellClass}}
-                      aria-sort={{cell.ariaSort}}
-                    >
-                      <SortableHeader
-                        @label={{cell.label}}
-                        @sortDirection={{cell.direction}}
-                        @onSort={{fn this.sort.toggle cell.id}}
-                        @disabled={{this.isLoading}}
-                      />
-                    </th>
-                  {{/if}}
-                {{/each}}
-              </tr>
-            </thead>
-            <tbody>
-              {{#each this.rows key="rental.id" as |row|}}
-                {{! template-lint-disable no-invalid-interactive }}
-                <tr
-                  class="border-b hover:bg-muted/50 transition-colors cursor-pointer"
-                  style={{row.style}}
-                  {{on "click" (fn this.openRental row.rental)}}
-                >
-                  {{#each this.columns.orderedVisibleColumns as |columnId|}}
-                    {{#if (eq columnId "customer")}}
-                      <td class={{this.cellClass "px-4 py-3"}}>
-                        <Openable
-                          @active={{eq this.openColumnId "customer"}}
-                          @label={{row.openLabel}}
-                          @onOpen={{fn this.openRental row.rental}}
-                        >
-                          {{#if row.customer}}
-                            <span class="font-medium">
-                              <span
-                                class="font-mono text-primary font-semibold mr-2"
-                              >
-                                {{~row.customerIid~}}
-                              </span>
-                              {{~row.customer.firstname}}
-                              {{row.customer.lastname}}
-                            </span>
-                          {{else}}
-                            <span class="text-muted-foreground">—</span>
-                          {{/if}}
-                        </Openable>
-                      </td>
-                    {{else if (eq columnId "items")}}
-                      <td class={{this.cellClass "px-4 py-3 text-sm"}}>
-                        {{#if row.items.length}}
-                          <div class="space-y-1">
-                            {{#each row.items key="item.id" as |entry|}}
-                              <span class="inline-block mr-2">
-                                <FormattedId
-                                  @id={{entry.item.iid}}
-                                  @size="md"
-                                  @class="mr-2"
-                                />
-                                {{~entry.item.name~}}
-                                {{#if (gt entry.copyCount 1)~}}
-                                  <span
-                                    class="ml-1 text-xs text-neutral-600 font-medium"
-                                  >
-                                    {{~! ~}}(×{{entry.copyCount}}){{~! ~}}
-                                  </span>
-                                {{~/if~}}
-                                {{#if entry.hasPartialReturn~}}
-                                  <span
-                                    class="ml-1 text-xs font-semibold text-green-800"
-                                  >
-                                    {{~entry.returnedCount}}/{{entry.copyCount}}
-                                    zurück{{~! ~}}
-                                  </span>
-                                {{~/if~}}
-                                {{#if entry.isReturned~}}
-                                  <Check
-                                    stroke-width="4"
-                                    class="inline-block ml-1 size-3.5 text-green-700"
-                                  />
-                                  <span class="sr-only">zurückgegeben</span>
-                                {{~/if~}}
-                              </span>
-                            {{/each}}
-                          </div>
-                        {{else}}
-                          {{row.rental.items.length}}
-                          Gegenstände
-                        {{/if}}
-                      </td>
-                    {{else if (eq columnId "rented_on")}}
-                      <td
-                        class={{this.cellClass
-                          "px-4 py-3 text-sm text-neutral-600"
-                        }}
-                      >
-                        <Openable
-                          @active={{eq this.openColumnId "rented_on"}}
-                          @label={{row.openLabel}}
-                          @onOpen={{fn this.openRental row.rental}}
-                        >
-                          {{formatDate row.rental.rented_on}}
-                        </Openable>
-                      </td>
-                    {{else if (eq columnId "expected_on")}}
-                      <td
-                        class={{this.cellClass
-                          "px-4 py-3 text-sm text-neutral-600"
-                        }}
-                      >
-                        {{formatDate row.rental.expected_on}}
-                      </td>
-                    {{else if (eq columnId "returned_on")}}
-                      <td class={{this.cellClass "px-4 py-3 text-sm"}}>
-                        {{dateOrDash row.rental.returned_on}}
-                      </td>
-                    {{else if (eq columnId "status")}}
-                      <td class={{this.cellClass "px-4 py-3"}}>
-                        <Badge
-                          @variant="outline"
-                          @class={{if
-                            row.isActive
-                            "bg-red-600 text-white border-red-600"
-                          }}
-                        >
-                          {{row.statusLabel}}
-                        </Badge>
-                      </td>
-                    {{else if (eq columnId "extended_on")}}
-                      <td
-                        class={{this.cellClass
-                          "px-4 py-3 text-sm text-neutral-600"
-                        }}
-                      >
-                        {{dateOrDash row.rental.extended_on}}
-                      </td>
-                    {{else if (eq columnId "deposit")}}
-                      <td class={{this.cellClass "px-4 py-3 text-sm"}}>
-                        {{euroOrDash row.rental.deposit}}
-                      </td>
-                    {{else if (eq columnId "deposit_back")}}
-                      <td class={{this.cellClass "px-4 py-3 text-sm"}}>
-                        {{euroOrDash row.rental.deposit_back}}
-                      </td>
-                    {{else if (eq columnId "remark")}}
-                      <td class={{this.cellClass "px-4 py-3 text-sm"}}>
-                        {{if row.rental.remark row.rental.remark "—"}}
-                      </td>
-                    {{else if (eq columnId "employee")}}
-                      <td class={{this.cellClass "px-4 py-3 text-sm"}}>
-                        {{if row.rental.employee row.rental.employee "—"}}
-                      </td>
-                    {{else if (eq columnId "employee_back")}}
-                      <td class={{this.cellClass "px-4 py-3 text-sm"}}>
-                        {{if
-                          row.rental.employee_back
-                          row.rental.employee_back
-                          "—"
-                        }}
-                      </td>
-                    {{/if}}
-                  {{/each}}
-                </tr>
-              {{/each}}
-            </tbody>
-          </table>
+			<div class="flex-1 overflow-auto p-4">
+				{{#if this.isLoading}}
+					<div
+						role="status"
+						class="flex items-center justify-center py-8"
+					>
+						<div
+							aria-hidden="true"
+							class="h-8 w-8 animate-spin border-4 border-primary border-t-transparent"
+						></div>
+						<span
+							class="sr-only"
+						>Lädt…</span>
+					</div>
+				{{else if this.error}}
+					<div class="text-center py-8">
+						<p
+							class="text-destructive font-medium"
+						>Fehler: {{this.error}}</p>
+						<p
+							class="text-sm text-muted-foreground mt-2"
+						>
+							Bitte überprüfen Sie
+							Ihre
+							PocketBase-Verbindung
+						</p>
+					</div>
+				{{else if this.rows.length}}
+					<table class="w-full">
+						<thead>
+							<tr
+								class="border-b-2 border-primary"
+							>
+								{{#each
+									this.headerCells
+									key="id"
+									as |cell|
+								}}
+									{{#if
+										(eq
+											cell.id
+											"status"
+										)
+									}}
+										<th
+											class={{this.headerCellClass}}
+											title="Status"
+										>
+											<BadgeCheck
+												class="size-4"
+											/>
+										</th>
+									{{else if
+										(eq
+											cell.id
+											"deposit"
+										)
+									}}
+										<th
+											class={{this.headerCellClass}}
+											aria-sort={{cell.ariaSort}}
+										>
+											<button
+												type="button"
+												disabled={{this.isLoading}}
+												class="flex items-center gap-1 hover:text-primary transition-colors"
+												title="Kaution"
+												{{on
+													"click"
+													(fn
+														this.sort.toggle
+														cell.id
+													)
+												}}
+											>
+												<Coins
+													class="size-4"
+												/>
+											</button>
+										</th>
+									{{else if
+										(eq
+											cell.id
+											"deposit_back"
+										)
+									}}
+										<th
+											class={{this.headerCellClass}}
+											aria-sort={{cell.ariaSort}}
+										>
+											<button
+												type="button"
+												disabled={{this.isLoading}}
+												class="flex items-center gap-1 hover:text-primary transition-colors"
+												title="Kaution zurück"
+												{{on
+													"click"
+													(fn
+														this.sort.toggle
+														cell.id
+													)
+												}}
+											>
+												<Wallet
+													class="size-4"
+												/>
+											</button>
+										</th>
+									{{else if
+										(eq
+											cell.id
+											"employee"
+										)
+									}}
+										<th
+											class={{this.headerCellClass}}
+											aria-sort={{cell.ariaSort}}
+										>
+											<SortableHeader
+												@ariaLabel="Mitarbeiter Ausgabe"
+												@sortDirection={{cell.direction}}
+												@onSort={{fn
+													this.sort.toggle
+													cell.id
+												}}
+												@disabled={{this.isLoading}}
+											>
+												<div
+													class="flex items-center gap-1"
+												>
+													<Smile
+														class="size-4"
+													/>
+													<ChevronRight
+														class="size-4"
+													/>
+												</div>
+											</SortableHeader>
+										</th>
+									{{else if
+										(eq
+											cell.id
+											"employee_back"
+										)
+									}}
+										<th
+											class={{this.headerCellClass}}
+											aria-sort={{cell.ariaSort}}
+										>
+											<SortableHeader
+												@ariaLabel="Mitarbeiter Rücknahme"
+												@sortDirection={{cell.direction}}
+												@onSort={{fn
+													this.sort.toggle
+													cell.id
+												}}
+												@disabled={{this.isLoading}}
+											>
+												<div
+													class="flex items-center gap-1"
+												>
+													<Smile
+														class="size-4"
+													/>
+													<ChevronLeft
+														class="size-4"
+													/>
+												</div>
+											</SortableHeader>
+										</th>
+									{{else if
+										cell.label
+									}}
+										<th
+											class={{this.headerCellClass}}
+											aria-sort={{cell.ariaSort}}
+										>
+											<SortableHeader
+												@label={{cell.label}}
+												@sortDirection={{cell.direction}}
+												@onSort={{fn
+													this.sort.toggle
+													cell.id
+												}}
+												@disabled={{this.isLoading}}
+											/>
+										</th>
+									{{/if}}
+								{{/each}}
+							</tr>
+						</thead>
+						<tbody>
+							{{#each
+								this.rows
+								key="rental.id"
+								as |row|
+							}}
+								{{! template-lint-disable no-invalid-interactive }}
+								<tr
+									class="border-b hover:bg-muted/50 transition-colors cursor-pointer"
+									style={{row.style}}
+									{{on
+										"click"
+										(fn
+											this.openRental
+											row.rental
+										)
+									}}
+								>
+									{{#each
+										this.columns.orderedVisibleColumns
+										as |columnId|
+									}}
+										{{#if
+											(eq
+												columnId
+												"customer"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3"
+												}}
+											>
+												<Openable
+													@active={{eq
+														this.openColumnId
+														"customer"
+													}}
+													@label={{row.openLabel}}
+													@onOpen={{fn
+														this.openRental
+														row.rental
+													}}
+												>
+													{{#if
+														row.customer
+													}}
+														<span
+															class="font-medium"
+														>
+															<span
+																class="font-mono text-primary font-semibold mr-2"
+															>
+																{{~row.customerIid~}}
+															</span>
+															{{~row.customer.firstname}}
+															{{row.customer.lastname}}
+														</span>
+													{{else}}
+														<span
+															class="text-muted-foreground"
+														>—</span>
+													{{/if}}
+												</Openable>
+											</td>
+										{{else if
+											(eq
+												columnId
+												"items"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3 text-sm"
+												}}
+											>
+												{{#if
+													row.items.length
+												}}
+													<div
+														class="space-y-1"
+													>
+														{{#each
+															row.items
+															key="item.id"
+															as |entry|
+														}}
+															<span
+																class="inline-block mr-2"
+															>
+																<FormattedId
+																	@id={{entry.item.iid}}
+																	@size="md"
+																	@class="mr-2"
+																/>
+																{{~entry.item.name~}}
+																{{#if
+																	(gt
+																		entry.copyCount
+																		1
+																	)
+																~}}
+																	<span
+																		class="ml-1 text-xs text-neutral-600 font-medium"
+																	>
+																		{{~! ~}}(×{{entry.copyCount}}){{~! ~}}
+																	</span>
+																{{~/if~}}
+																{{#if
+																	entry.hasPartialReturn
+																~}}
+																	<span
+																		class="ml-1 text-xs font-semibold text-green-800"
+																	>
+																		{{~entry.returnedCount}}/{{entry.copyCount}}
+																		zurück{{~! ~}}
+																	</span>
+																{{~/if~}}
+																{{#if
+																	entry.isReturned
+																~}}
+																	<Check
+																		stroke-width="4"
+																		class="inline-block ml-1 size-3.5 text-green-700"
+																	/>
+																	<span
+																		class="sr-only"
+																	>zurückgegeben</span>
+																{{~/if~}}
+															</span>
+														{{/each}}
+													</div>
+												{{else}}
+													{{row.rental.items.length}}
+													Gegenstände
+												{{/if}}
+											</td>
+										{{else if
+											(eq
+												columnId
+												"rented_on"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3 text-sm text-neutral-600"
+												}}
+											>
+												<Openable
+													@active={{eq
+														this.openColumnId
+														"rented_on"
+													}}
+													@label={{row.openLabel}}
+													@onOpen={{fn
+														this.openRental
+														row.rental
+													}}
+												>
+													{{formatDate
+														row.rental.rented_on
+													}}
+												</Openable>
+											</td>
+										{{else if
+											(eq
+												columnId
+												"expected_on"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3 text-sm text-neutral-600"
+												}}
+											>
+												{{formatDate
+													row.rental.expected_on
+												}}
+											</td>
+										{{else if
+											(eq
+												columnId
+												"returned_on"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3 text-sm"
+												}}
+											>
+												{{dateOrDash
+													row.rental.returned_on
+												}}
+											</td>
+										{{else if
+											(eq
+												columnId
+												"status"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3"
+												}}
+											>
+												<Badge
+													@variant="outline"
+													@class={{if
+														row.isActive
+														"bg-red-600 text-white border-red-600"
+													}}
+												>
+													{{row.statusLabel}}
+												</Badge>
+											</td>
+										{{else if
+											(eq
+												columnId
+												"extended_on"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3 text-sm text-neutral-600"
+												}}
+											>
+												{{dateOrDash
+													row.rental.extended_on
+												}}
+											</td>
+										{{else if
+											(eq
+												columnId
+												"deposit"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3 text-sm"
+												}}
+											>
+												{{euroOrDash
+													row.rental.deposit
+												}}
+											</td>
+										{{else if
+											(eq
+												columnId
+												"deposit_back"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3 text-sm"
+												}}
+											>
+												{{euroOrDash
+													row.rental.deposit_back
+												}}
+											</td>
+										{{else if
+											(eq
+												columnId
+												"remark"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3 text-sm"
+												}}
+											>
+												{{if
+													row.rental.remark
+													row.rental.remark
+													"—"
+												}}
+											</td>
+										{{else if
+											(eq
+												columnId
+												"employee"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3 text-sm"
+												}}
+											>
+												{{if
+													row.rental.employee
+													row.rental.employee
+													"—"
+												}}
+											</td>
+										{{else if
+											(eq
+												columnId
+												"employee_back"
+											)
+										}}
+											<td
+												class={{this.cellClass
+													"px-4 py-3 text-sm"
+												}}
+											>
+												{{if
+													row.rental.employee_back
+													row.rental.employee_back
+													"—"
+												}}
+											</td>
+										{{/if}}
+									{{/each}}
+								</tr>
+							{{/each}}
+						</tbody>
+					</table>
 
-          <div
-            class="h-4"
-            {{this.loadMoreWhenVisible
-              this.currentPage
-              this.hasMore
-              this.isLoading
-              this.isLoadingMore
-            }}
-          ></div>
+					<div
+						class="h-4"
+						{{this.loadMoreWhenVisible
+							this.currentPage
+							this.hasMore
+							this.isLoading
+							this.isLoadingMore
+						}}
+					></div>
 
-          <div role="status">
-            {{#if this.isLoadingMore}}
-              <div class="flex items-center justify-center py-4">
-                <div
-                  aria-hidden="true"
-                  class="h-6 w-6 animate-spin border-4 border-primary border-t-transparent"
-                ></div>
-                <span class="ml-2 text-sm text-muted-foreground">
-                  Lädt mehr...
-                </span>
-              </div>
-            {{/if}}
-          </div>
+					<div role="status">
+						{{#if this.isLoadingMore}}
+							<div
+								class="flex items-center justify-center py-4"
+							>
+								<div
+									aria-hidden="true"
+									class="h-6 w-6 animate-spin border-4 border-primary border-t-transparent"
+								></div>
+								<span
+									class="ml-2 text-sm text-muted-foreground"
+								>
+									Lädt
+									mehr...
+								</span>
+							</div>
+						{{/if}}
+					</div>
 
-          {{#if this.allLoaded}}
-            <div class="text-center py-4">
-              <p class="text-sm text-muted-foreground">
-                Alle Leihvorgänge geladen
-              </p>
-            </div>
-          {{/if}}
-        {{else}}
-          <EmptyState
-            @entity="rentals"
-            @hasSearch={{if this.debouncedSearch true false}}
-          />
-        {{/if}}
-      </div>
+					{{#if this.allLoaded}}
+						<div class="text-center py-4">
+							<p
+								class="text-sm text-muted-foreground"
+							>
+								Alle
+								Leihvorgänge
+								geladen
+							</p>
+						</div>
+					{{/if}}
+				{{else}}
+					<EmptyState
+						@entity="rentals"
+						@hasSearch={{if
+							this.debouncedSearch
+							true
+							false
+						}}
+					/>
+				{{/if}}
+			</div>
 
-      <RentalDetailSheet
-        @rental={{this.selectedRental}}
-        @open={{this.isSheetOpen}}
-        @onOpenChange={{this.setSheetOpen}}
-        @onSave={{this.handleRentalSave}}
-        @sourceReservationId={{this.sourceReservationId}}
-      />
-    </div>
-  </template>
+			<RentalDetailSheet
+				@rental={{this.selectedRental}}
+				@open={{this.isSheetOpen}}
+				@onOpenChange={{this.setSheetOpen}}
+				@onSave={{this.handleRentalSave}}
+				@sourceReservationId={{this.sourceReservationId}}
+			/>
+		</div>
+	</template>
 }

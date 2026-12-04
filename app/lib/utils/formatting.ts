@@ -4,9 +4,9 @@
 
 import { format, differenceInCalendarDays, parseISO } from 'date-fns';
 import {
-  parsePhoneNumberFromString,
-  type CountryCode,
-  type PhoneNumber,
+	parsePhoneNumberFromString,
+	type CountryCode,
+	type PhoneNumber,
 } from 'libphonenumber-js/min';
 import { RentalStatus, type Rental } from '@/types';
 import { getRentalReturnStatus } from './partial-returns';
@@ -22,10 +22,10 @@ const DEFAULT_PHONE_COUNTRY: CountryCode = 'DE';
 export const BUSINESS_TIME_ZONE = 'Europe/Berlin';
 
 const businessDayFormatter = new Intl.DateTimeFormat('en-US', {
-  timeZone: BUSINESS_TIME_ZONE,
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
+	timeZone: BUSINESS_TIME_ZONE,
+	year: 'numeric',
+	month: '2-digit',
+	day: '2-digit',
 });
 
 /**
@@ -36,29 +36,33 @@ const businessDayFormatter = new Intl.DateTimeFormat('en-US', {
  * strings are returned as-is. Returns '' for empty or unparseable input.
  */
 export function toBusinessDay(value: string | Date | null | undefined): string {
-  if (!value) return '';
-  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
-    return value;
-  const date = typeof value === 'string' ? parseISO(value) : value;
-  if (isNaN(date.getTime())) return '';
-  const parts = Object.fromEntries(
-    businessDayFormatter.formatToParts(date).map((p) => [p.type, p.value]),
-  );
-  return `${parts.year}-${parts.month}-${parts.day}`;
+	if (!value) return '';
+	if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value))
+		return value;
+	const date = typeof value === 'string' ? parseISO(value) : value;
+	if (isNaN(date.getTime())) return '';
+	const parts = Object.fromEntries(
+		businessDayFormatter
+			.formatToParts(date)
+			.map((p) => [p.type, p.value]),
+	);
+	return `${parts.year}-${parts.month}-${parts.day}`;
 }
 
 function parsePhone(
-  phone: string,
-  country: CountryCode,
+	phone: string,
+	country: CountryCode,
 ): PhoneNumber | undefined {
-  const trimmed = phone?.trim();
-  return trimmed ? parsePhoneNumberFromString(trimmed, country) : undefined;
+	const trimmed = phone?.trim();
+	return trimmed
+		? parsePhoneNumberFromString(trimmed, country)
+		: undefined;
 }
 
 /** Numeric date patterns per UI locale (date-fns tokens). */
 const DATE_PATTERNS: Record<AppLocale, { date: string; dateTime: string }> = {
-  'de-de': { date: 'dd.MM.yyyy', dateTime: 'dd.MM.yyyy HH:mm' },
-  'en-us': { date: 'MM/dd/yyyy', dateTime: 'MM/dd/yyyy h:mm a' },
+	'de-de': { date: 'dd.MM.yyyy', dateTime: 'dd.MM.yyyy HH:mm' },
+	'en-us': { date: 'MM/dd/yyyy', dateTime: 'MM/dd/yyyy h:mm a' },
 };
 
 /**
@@ -66,142 +70,150 @@ const DATE_PATTERNS: Record<AppLocale, { date: string; dateTime: string }> = {
  * explicit date-fns pattern.
  */
 export function formatDate(date: string | Date, formatStr?: string): string {
-  try {
-    const dateObj = typeof date === 'string' ? parseISO(date) : date;
-    return format(dateObj, formatStr ?? DATE_PATTERNS[currentLocale()].date, {
-      locale: dateFnsLocale(),
-    });
-  } catch {
-    return '';
-  }
+	try {
+		const dateObj =
+			typeof date === 'string' ? parseISO(date) : date;
+		return format(
+			dateObj,
+			formatStr ?? DATE_PATTERNS[currentLocale()].date,
+			{
+				locale: dateFnsLocale(),
+			},
+		);
+	} catch {
+		return '';
+	}
 }
 
 /**
  * Format date with time in the UI locale
  */
 export function formatDateTime(date: string | Date): string {
-  return formatDate(date, DATE_PATTERNS[currentLocale()].dateTime);
+	return formatDate(date, DATE_PATTERNS[currentLocale()].dateTime);
 }
 
 /**
  * Format currency to EUR in the UI locale (12,50 € / €12.50)
  */
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat(currentLocale(), {
-    style: 'currency',
-    currency: 'EUR',
-  }).format(amount);
+	return new Intl.NumberFormat(currentLocale(), {
+		style: 'currency',
+		currency: 'EUR',
+	}).format(amount);
 }
 
 /**
  * Calculate rental status based on dates and partial returns
  */
 export function calculateRentalStatus(rental: Rental): RentalStatus {
-  const { returned_on: returnedOn, expected_on: expectedOn } = rental;
-  const today = toBusinessDay(new Date());
+	const { returned_on: returnedOn, expected_on: expectedOn } = rental;
+	const today = toBusinessDay(new Date());
 
-  // Already returned
-  if (returnedOn) {
-    if (toBusinessDay(returnedOn) === today) {
-      return RentalStatus.ReturnedToday;
-    }
-    return RentalStatus.Returned;
-  }
+	// Already returned
+	if (returnedOn) {
+		if (toBusinessDay(returnedOn) === today) {
+			return RentalStatus.ReturnedToday;
+		}
+		return RentalStatus.Returned;
+	}
 
-  // Use expected_on as the due date
-  // Note: extended_on now represents when the extension was made, not the new deadline
-  // The new deadline is stored in expected_on (which gets updated when extending)
-  const dueDay = toBusinessDay(expectedOn);
+	// Use expected_on as the due date
+	// Note: extended_on now represents when the extension was made, not the new deadline
+	// The new deadline is stored in expected_on (which gets updated when extending)
+	const dueDay = toBusinessDay(expectedOn);
 
-  // YYYY-MM-DD strings compare chronologically
-  if (dueDay && dueDay < today) {
-    return RentalStatus.Overdue;
-  }
+	// YYYY-MM-DD strings compare chronologically
+	if (dueDay && dueDay < today) {
+		return RentalStatus.Overdue;
+	}
 
-  if (dueDay && dueDay === today) {
-    return RentalStatus.DueToday;
-  }
+	if (dueDay && dueDay === today) {
+		return RentalStatus.DueToday;
+	}
 
-  // Partial returns replace "active" only: an overdue or due-today rental
-  // stays overdue / due today even if some items are back, so overdue lists
-  // and counters keep it.
-  return getRentalReturnStatus(rental).isPartiallyReturned
-    ? RentalStatus.PartiallyReturned
-    : RentalStatus.Active;
+	// Partial returns replace "active" only: an overdue or due-today rental
+	// stays overdue / due today even if some items are back, so overdue lists
+	// and counters keep it.
+	return getRentalReturnStatus(rental).isPartiallyReturned
+		? RentalStatus.PartiallyReturned
+		: RentalStatus.Active;
 }
 
 /**
  * Calculate days overdue (negative if not yet due)
  */
 export function calculateDaysOverdue(
-  returned_on: string | null | undefined,
-  expected_on: string,
+	returned_on: string | null | undefined,
+	expected_on: string,
 ): number {
-  // If already returned, no overdue
-  if (returned_on) {
-    return 0;
-  }
+	// If already returned, no overdue
+	if (returned_on) {
+		return 0;
+	}
 
-  // Use expected_on as the due date (extended_on is now just a timestamp)
-  const dueDay = toBusinessDay(expected_on);
-  if (!dueDay) {
-    return 0;
-  }
+	// Use expected_on as the due date (extended_on is now just a timestamp)
+	const dueDay = toBusinessDay(expected_on);
+	if (!dueDay) {
+		return 0;
+	}
 
-  return differenceInCalendarDays(
-    localStringToDate(toBusinessDay(new Date())),
-    localStringToDate(dueDay),
-  );
+	return differenceInCalendarDays(
+		localStringToDate(toBusinessDay(new Date())),
+		localStringToDate(dueDay),
+	);
 }
 
 /**
  * Format a phone number for display. Falls back to the raw input if unparseable.
  */
 export function formatPhoneNumber(
-  phone: string,
-  defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY,
+	phone: string,
+	defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY,
 ): string {
-  if (!phone?.trim()) return '';
-  return parsePhone(phone, defaultCountry)?.formatInternational() ?? phone;
+	if (!phone?.trim()) return '';
+	return (
+		parsePhone(phone, defaultCountry)?.formatInternational() ??
+		phone
+	);
 }
 
 /**
  * E.164 form for use in `tel:` hrefs. Falls back to the raw input if unparseable.
  */
 export function formatPhoneNumberForTel(
-  phone: string,
-  defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY,
+	phone: string,
+	defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY,
 ): string {
-  if (!phone?.trim()) return '';
-  return parsePhone(phone, defaultCountry)?.number ?? phone;
+	if (!phone?.trim()) return '';
+	return parsePhone(phone, defaultCountry)?.number ?? phone;
 }
 
 /**
  * Empty input is treated as valid (the field is optional).
  */
 export function isValidPhoneNumber(
-  phone: string,
-  defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY,
+	phone: string,
+	defaultCountry: CountryCode = DEFAULT_PHONE_COUNTRY,
 ): boolean {
-  if (!phone?.trim()) return true;
-  return parsePhone(phone, defaultCountry)?.isValid() ?? false;
+	if (!phone?.trim()) return true;
+	return parsePhone(phone, defaultCountry)?.isValid() ?? false;
 }
 
 /**
  * Truncate text with ellipsis
  */
 export function truncate(text: string, maxLength: number): string {
-  if (text.length <= maxLength) {
-    return text;
-  }
-  return text.slice(0, maxLength - 3) + '...';
+	if (text.length <= maxLength) {
+		return text;
+	}
+	return text.slice(0, maxLength - 3) + '...';
 }
 
 /**
  * Format full name
  */
 export function formatFullName(firstname: string, lastname: string): string {
-  return `${firstname} ${lastname}`;
+	return `${firstname} ${lastname}`;
 }
 
 /**
@@ -209,10 +221,10 @@ export function formatFullName(firstname: string, lastname: string): string {
  * Avoids timezone offset issues with toISOString()
  */
 export function dateToLocalString(date: Date): string {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-  return `${year}-${month}-${day}`;
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, '0');
+	const day = String(date.getDate()).padStart(2, '0');
+	return `${year}-${month}-${day}`;
 }
 
 /**
@@ -220,6 +232,6 @@ export function dateToLocalString(date: Date): string {
  * Avoids timezone offset issues with Date constructor
  */
 export function localStringToDate(dateString: string): Date {
-  const [year, month, day] = dateString.split('-').map(Number);
-  return new Date(year, month - 1, day);
+	const [year, month, day] = dateString.split('-').map(Number);
+	return new Date(year, month - 1, day);
 }

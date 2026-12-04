@@ -9,48 +9,48 @@ import { translate, translatedOptions } from '@/lib/i18n';
 import { CATEGORY_OPTIONS } from '@/lib/constants/categories';
 
 export interface FilterOption {
-  value: string;
-  label: string;
+	value: string;
+	label: string;
 }
 
 export interface FilterConfig {
-  id: string;
-  label: string;
-  type: 'status' | 'date' | 'category' | 'numeric' | 'boolean' | 'text';
-  field: string;
-  options?: FilterOption[];
-  placeholder?: string;
-  min?: number;
-  max?: number;
+	id: string;
+	label: string;
+	type: 'status' | 'date' | 'category' | 'numeric' | 'boolean' | 'text';
+	field: string;
+	options?: FilterOption[];
+	placeholder?: string;
+	min?: number;
+	max?: number;
 }
 
 export interface EntityFilterConfig {
-  /** Search fields for text search */
-  searchFields: string[];
+	/** Search fields for text search */
+	searchFields: string[];
 
-  /**
-   * Fields and relation paths that hold several values: multi-select fields
-   * and paths through multi-relations (e.g. `items.name`). On relation paths
-   * PocketBase applies plain operators to ALL related records, so search and
-   * filters use the any-of forms (`?=`, `?~`). A bare multi-select resolves to
-   * its raw JSON text, so category filters compare element-wise via `:each`.
-   */
-  multiValueFields?: string[];
+	/**
+	 * Fields and relation paths that hold several values: multi-select fields
+	 * and paths through multi-relations (e.g. `items.name`). On relation paths
+	 * PocketBase applies plain operators to ALL related records, so search and
+	 * filters use the any-of forms (`?=`, `?~`). A bare multi-select resolves to
+	 * its raw JSON text, so category filters compare element-wise via `:each`.
+	 */
+	multiValueFields?: string[];
 
-  /** Available status filters */
-  statusFilters?: FilterConfig[];
+	/** Available status filters */
+	statusFilters?: FilterConfig[];
 
-  /** Available date filters */
-  dateFilters?: FilterConfig[];
+	/** Available date filters */
+	dateFilters?: FilterConfig[];
 
-  /** Available category filters */
-  categoryFilters?: FilterConfig[];
+	/** Available category filters */
+	categoryFilters?: FilterConfig[];
 
-  /** Available numeric filters */
-  numericFilters?: FilterConfig[];
+	/** Available numeric filters */
+	numericFilters?: FilterConfig[];
 
-  /** Available text filters */
-  textFilters?: FilterConfig[];
+	/** Available text filters */
+	textFilters?: FilterConfig[];
 }
 
 // ============================================================================
@@ -58,58 +58,69 @@ export interface EntityFilterConfig {
 // ============================================================================
 
 export const customersFilterConfig: EntityFilterConfig = {
-  searchFields: ['firstname', 'lastname', 'iid'],
+	searchFields: ['firstname', 'lastname', 'iid'],
 
-  // Labels are getters: translated when shown, not when the module loads
-  dateFilters: [
-    {
-      id: 'registered_on',
-      get label() {
-        return translate('customers.filter.registered-on');
-      },
-      type: 'date',
-      field: 'registered_on',
-      get placeholder() {
-        return translate('customers.filter.choose-date');
-      },
-    },
-    {
-      id: 'renewed_on',
-      get label() {
-        return translate('customers.filter.renewed-on');
-      },
-      type: 'date',
-      field: 'renewed_on',
-      get placeholder() {
-        return translate('customers.filter.choose-date');
-      },
-    },
-  ],
+	// Labels are getters: translated when shown, not when the module loads
+	dateFilters: [
+		{
+			id: 'registered_on',
+			get label() {
+				return translate(
+					'customers.filter.registered-on',
+				);
+			},
+			type: 'date',
+			field: 'registered_on',
+			get placeholder() {
+				return translate(
+					'customers.filter.choose-date',
+				);
+			},
+		},
+		{
+			id: 'renewed_on',
+			get label() {
+				return translate('customers.filter.renewed-on');
+			},
+			type: 'date',
+			field: 'renewed_on',
+			get placeholder() {
+				return translate(
+					'customers.filter.choose-date',
+				);
+			},
+		},
+	],
 
-  categoryFilters: [
-    {
-      id: 'newsletter',
-      get label() {
-        return translate('customers.filter.newsletter');
-      },
-      type: 'boolean',
-      field: 'newsletter',
-      options: translatedOptions(['true', 'false'], (value) =>
-        value === 'true' ? 'common.yes' : 'common.no',
-      ),
-    },
-    {
-      id: 'highlight_color',
-      get label() {
-        return translate('customers.filter.highlight');
-      },
-      type: 'category',
-      field: 'highlight_color',
-      options: getHighlightColorFilterOptions({
-        [HighlightColor.Green]: 'customers.filter.highlight-green',
-      }),
-    },
-  ],
+	categoryFilters: [
+		{
+			id: 'newsletter',
+			get label() {
+				return translate('customers.filter.newsletter');
+			},
+			type: 'boolean',
+			field: 'newsletter',
+			options: translatedOptions(
+				['true', 'false'],
+				(value) =>
+					value === 'true'
+						? 'common.yes'
+						: 'common.no',
+			),
+		},
+		{
+			id: 'highlight_color',
+			get label() {
+				return translate('customers.filter.highlight');
+			},
+			type: 'category',
+			field: 'highlight_color',
+			options: getHighlightColorFilterOptions({
+				[HighlightColor.Green]:
+					'customers.filter.highlight-green',
+			}),
+		},
+	],
 };
 
 // ============================================================================
@@ -117,67 +128,67 @@ export const customersFilterConfig: EntityFilterConfig = {
 // ============================================================================
 
 export const itemsFilterConfig: EntityFilterConfig = {
-  searchFields: ['name', 'brand', 'iid', 'synonyms'],
+	searchFields: ['name', 'brand', 'iid', 'synonyms'],
 
-  multiValueFields: ['category'],
+	multiValueFields: ['category'],
 
-  statusFilters: [
-    {
-      id: 'status',
-      label: 'Status',
-      type: 'status',
-      field: 'status',
-      options: ITEM_STATUS_OPTIONS,
-    },
-  ],
+	statusFilters: [
+		{
+			id: 'status',
+			label: 'Status',
+			type: 'status',
+			field: 'status',
+			options: ITEM_STATUS_OPTIONS,
+		},
+	],
 
-  categoryFilters: [
-    {
-      id: 'category',
-      label: 'Kategorie',
-      type: 'category',
-      field: 'category',
-      options: CATEGORY_OPTIONS, // Uses German category names as stored in PocketBase
-    },
-    {
-      id: 'highlight_color',
-      label: 'Markierung',
-      type: 'category',
-      field: 'highlight_color',
-      options: getHighlightColorFilterOptions(),
-    },
-  ],
+	categoryFilters: [
+		{
+			id: 'category',
+			label: 'Kategorie',
+			type: 'category',
+			field: 'category',
+			options: CATEGORY_OPTIONS, // Uses German category names as stored in PocketBase
+		},
+		{
+			id: 'highlight_color',
+			label: 'Markierung',
+			type: 'category',
+			field: 'highlight_color',
+			options: getHighlightColorFilterOptions(),
+		},
+	],
 
-  dateFilters: [
-    {
-      id: 'added_on',
-      label: 'Hinzugefügt',
-      type: 'date',
-      field: 'added_on',
-      placeholder: 'Datum auswählen',
-    },
-  ],
+	dateFilters: [
+		{
+			id: 'added_on',
+			label: 'Hinzugefügt',
+			type: 'date',
+			field: 'added_on',
+			placeholder: 'Datum auswählen',
+		},
+	],
 
-  numericFilters: [
-    {
-      id: 'deposit',
-      label: 'Kaution',
-      type: 'numeric',
-      field: 'deposit',
-      placeholder: 'Betrag',
-      min: 0,
-      max: 1000,
-    },
-    {
-      id: 'copies',
-      label: 'Anzahl Exemplare',
-      type: 'numeric',
-      field: 'copies',
-      placeholder: 'Anzahl',
-      min: 0,
-      max: 100,
-    },
-  ],
+	numericFilters: [
+		{
+			id: 'deposit',
+			label: 'Kaution',
+			type: 'numeric',
+			field: 'deposit',
+			placeholder: 'Betrag',
+			min: 0,
+			max: 1000,
+		},
+		{
+			id: 'copies',
+			label: 'Anzahl Exemplare',
+			type: 'numeric',
+			field: 'copies',
+			placeholder: 'Anzahl',
+			min: 0,
+			max: 100,
+		},
+	],
 };
 
 // ============================================================================
@@ -185,86 +196,88 @@ export const itemsFilterConfig: EntityFilterConfig = {
 // ============================================================================
 
 export const rentalsFilterConfig: EntityFilterConfig = {
-  searchFields: [
-    'customer.firstname',
-    'customer.lastname',
-    'customer.iid',
-    'items.iid',
-    'items.name',
-  ],
+	searchFields: [
+		'customer.firstname',
+		'customer.lastname',
+		'customer.iid',
+		'items.iid',
+		'items.name',
+	],
 
-  multiValueFields: ['items.iid', 'items.name'],
+	multiValueFields: ['items.iid', 'items.name'],
 
-  statusFilters: [
-    {
-      id: 'status',
-      label: 'Status',
-      type: 'status',
-      field: '__computed_status__', // Translated to date conditions in buildPocketBaseFilter
-      // "Teilweise zurück" depends on returned_items (a JSON object) compared
-      // with requested_copies per item, which has no reliable PocketBase filter
-      // equivalent, so it isn't offered as a filter.
-      options: translatedOptions(
-        Object.values(RentalStatus).filter(
-          (status) => status !== RentalStatus.PartiallyReturned,
-        ),
-        (status) => `status.rental.${status}`,
-      ),
-    },
-  ],
+	statusFilters: [
+		{
+			id: 'status',
+			label: 'Status',
+			type: 'status',
+			field: '__computed_status__', // Translated to date conditions in buildPocketBaseFilter
+			// "Teilweise zurück" depends on returned_items (a JSON object) compared
+			// with requested_copies per item, which has no reliable PocketBase filter
+			// equivalent, so it isn't offered as a filter.
+			options: translatedOptions(
+				Object.values(RentalStatus).filter(
+					(status) =>
+						status !==
+						RentalStatus.PartiallyReturned,
+				),
+				(status) => `status.rental.${status}`,
+			),
+		},
+	],
 
-  dateFilters: [
-    {
-      id: 'rented_on',
-      label: 'Ausgeliehen',
-      type: 'date',
-      field: 'rented_on',
-      placeholder: 'Datum auswählen',
-    },
-    {
-      id: 'expected_on',
-      label: 'Erwartet',
-      type: 'date',
-      field: 'expected_on',
-      placeholder: 'Datum auswählen',
-    },
-    {
-      id: 'returned_on',
-      label: 'Zurückgegeben',
-      type: 'date',
-      field: 'returned_on',
-      placeholder: 'Datum auswählen',
-    },
-  ],
+	dateFilters: [
+		{
+			id: 'rented_on',
+			label: 'Ausgeliehen',
+			type: 'date',
+			field: 'rented_on',
+			placeholder: 'Datum auswählen',
+		},
+		{
+			id: 'expected_on',
+			label: 'Erwartet',
+			type: 'date',
+			field: 'expected_on',
+			placeholder: 'Datum auswählen',
+		},
+		{
+			id: 'returned_on',
+			label: 'Zurückgegeben',
+			type: 'date',
+			field: 'returned_on',
+			placeholder: 'Datum auswählen',
+		},
+	],
 
-  numericFilters: [
-    {
-      id: 'deposit',
-      label: 'Kaution',
-      type: 'numeric',
-      field: 'deposit',
-      placeholder: 'Betrag',
-      min: 0,
-      max: 1000,
-    },
-  ],
+	numericFilters: [
+		{
+			id: 'deposit',
+			label: 'Kaution',
+			type: 'numeric',
+			field: 'deposit',
+			placeholder: 'Betrag',
+			min: 0,
+			max: 1000,
+		},
+	],
 
-  textFilters: [
-    {
-      id: 'employee',
-      label: 'Mitarbeiter (Ausgabe)',
-      type: 'text',
-      field: 'employee',
-      placeholder: 'Name eingeben',
-    },
-    {
-      id: 'employee_back',
-      label: 'Mitarbeiter (Rücknahme)',
-      type: 'text',
-      field: 'employee_back',
-      placeholder: 'Name eingeben',
-    },
-  ],
+	textFilters: [
+		{
+			id: 'employee',
+			label: 'Mitarbeiter (Ausgabe)',
+			type: 'text',
+			field: 'employee',
+			placeholder: 'Name eingeben',
+		},
+		{
+			id: 'employee_back',
+			label: 'Mitarbeiter (Rücknahme)',
+			type: 'text',
+			field: 'employee_back',
+			placeholder: 'Name eingeben',
+		},
+	],
 };
 
 // ============================================================================
@@ -272,51 +285,51 @@ export const rentalsFilterConfig: EntityFilterConfig = {
 // ============================================================================
 
 export const reservationsFilterConfig: EntityFilterConfig = {
-  searchFields: [
-    'customer_name',
-    'customer_iid',
-    'otp',
-    'items.iid',
-    'items.name',
-  ],
+	searchFields: [
+		'customer_name',
+		'customer_iid',
+		'otp',
+		'items.iid',
+		'items.name',
+	],
 
-  multiValueFields: ['items.iid', 'items.name'],
+	multiValueFields: ['items.iid', 'items.name'],
 
-  statusFilters: [
-    {
-      id: 'done',
-      label: 'Status',
-      type: 'boolean',
-      field: 'done',
-      options: [
-        { value: 'false', label: 'Offen' },
-        { value: 'true', label: 'Erledigt' },
-      ],
-    },
-  ],
+	statusFilters: [
+		{
+			id: 'done',
+			label: 'Status',
+			type: 'boolean',
+			field: 'done',
+			options: [
+				{ value: 'false', label: 'Offen' },
+				{ value: 'true', label: 'Erledigt' },
+			],
+		},
+	],
 
-  categoryFilters: [
-    {
-      id: 'is_new_customer',
-      label: 'Nutzertyp',
-      type: 'boolean',
-      field: 'is_new_customer',
-      options: [
-        { value: 'true', label: 'Townie' },
-        { value: 'false', label: 'Bestandsnutzer' },
-      ],
-    },
-  ],
+	categoryFilters: [
+		{
+			id: 'is_new_customer',
+			label: 'Nutzertyp',
+			type: 'boolean',
+			field: 'is_new_customer',
+			options: [
+				{ value: 'true', label: 'Townie' },
+				{ value: 'false', label: 'Bestandsnutzer' },
+			],
+		},
+	],
 
-  dateFilters: [
-    {
-      id: 'pickup',
-      label: 'Abholung',
-      type: 'date',
-      field: 'pickup',
-      placeholder: 'Datum auswählen',
-    },
-  ],
+	dateFilters: [
+		{
+			id: 'pickup',
+			label: 'Abholung',
+			type: 'date',
+			field: 'pickup',
+			placeholder: 'Datum auswählen',
+		},
+	],
 };
 
 // ============================================================================
@@ -324,48 +337,51 @@ export const reservationsFilterConfig: EntityFilterConfig = {
 // ============================================================================
 
 export const logsFilterConfig: EntityFilterConfig = {
-  searchFields: ['message'],
+	searchFields: ['message'],
 
-  statusFilters: [
-    {
-      id: 'level',
-      label: 'Level',
-      type: 'status',
-      field: 'level',
-      options: [
-        { value: '0', label: 'Info' },
-        { value: '4', label: 'Warnung' },
-        { value: '8', label: 'Fehler' },
-      ],
-    },
-  ],
+	statusFilters: [
+		{
+			id: 'level',
+			label: 'Level',
+			type: 'status',
+			field: 'level',
+			options: [
+				{ value: '0', label: 'Info' },
+				{ value: '4', label: 'Warnung' },
+				{ value: '8', label: 'Fehler' },
+			],
+		},
+	],
 
-  categoryFilters: [
-    {
-      id: 'request_method',
-      label: 'Request-Typ',
-      type: 'category',
-      field: 'data.method',
-      options: [
-        { value: 'GET', label: 'GET' },
-        { value: 'POST', label: 'POST' },
-        { value: 'PATCH', label: 'PATCH' },
-        { value: 'PUT', label: 'PUT' },
-        { value: 'DELETE', label: 'DELETE' },
-        { value: '__none__', label: 'Keine (Nicht-REST)' },
-      ],
-    },
-  ],
+	categoryFilters: [
+		{
+			id: 'request_method',
+			label: 'Request-Typ',
+			type: 'category',
+			field: 'data.method',
+			options: [
+				{ value: 'GET', label: 'GET' },
+				{ value: 'POST', label: 'POST' },
+				{ value: 'PATCH', label: 'PATCH' },
+				{ value: 'PUT', label: 'PUT' },
+				{ value: 'DELETE', label: 'DELETE' },
+				{
+					value: '__none__',
+					label: 'Keine (Nicht-REST)',
+				},
+			],
+		},
+	],
 
-  dateFilters: [
-    {
-      id: 'created',
-      label: 'Erstellt',
-      type: 'date',
-      field: 'created',
-      placeholder: 'Datum auswählen',
-    },
-  ],
+	dateFilters: [
+		{
+			id: 'created',
+			label: 'Erstellt',
+			type: 'date',
+			field: 'created',
+			placeholder: 'Datum auswählen',
+		},
+	],
 };
 
 // ============================================================================

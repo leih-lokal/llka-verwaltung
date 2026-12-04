@@ -4,34 +4,37 @@
  */
 
 import {
-  CUSTOMER_HIGHLIGHT_MEANINGS,
-  HIGHLIGHT_COLORS,
-  HIGHLIGHT_COLOR_LABELS,
-  ITEM_HIGHLIGHT_MEANINGS,
+	CUSTOMER_HIGHLIGHT_MEANINGS,
+	HIGHLIGHT_COLORS,
+	HIGHLIGHT_COLOR_LABELS,
+	ITEM_HIGHLIGHT_MEANINGS,
 } from './colors';
 import type { HighlightColor } from '@/types';
 import { translate } from '@/lib/i18n';
 
 /** Markdown list of the colours that have a meaning */
 function highlightMeaningList(
-  meanings: Partial<Record<HighlightColor, string>>,
+	meanings: Partial<Record<HighlightColor, string>>,
 ): string {
-  return HIGHLIGHT_COLORS.filter((color) => meanings[color])
-    .map(
-      (color) => `- **${HIGHLIGHT_COLOR_LABELS[color]}**: ${meanings[color]}`,
-    )
-    .join('\n');
+	return HIGHLIGHT_COLORS.filter((color) => meanings[color])
+		.map(
+			(color) =>
+				`- **${HIGHLIGHT_COLOR_LABELS[color]}**: ${meanings[color]}`,
+		)
+		.join('\n');
 }
 
 export const DOCUMENTATION = {
-  // Translated (docs.customer-form); a getter so it follows the UI locale
-  get customerForm() {
-    return translate('docs.customer-form', {
-      colors: highlightMeaningList(CUSTOMER_HIGHLIGHT_MEANINGS),
-    });
-  },
+	// Translated (docs.customer-form); a getter so it follows the UI locale
+	get customerForm() {
+		return translate('docs.customer-form', {
+			colors: highlightMeaningList(
+				CUSTOMER_HIGHLIGHT_MEANINGS,
+			),
+		});
+	},
 
-  rentalForm: `
+	rentalForm: `
 
 ## Nutzer auswählen
 
@@ -81,7 +84,7 @@ Die Software erlaubt es dir, einzelne Gegenstände eines Leihvorgangs als zurüc
 In der Praxis stellt dies selten ein Problem dar, da Nutzer ihre Gegenstände meist gesammelt zurückbringen oder für parallele Ausleihen separate Vorgänge nutzen. Die Einschränkung ist bekannt und wird in einem zukünftigen Update behoben.
 `,
 
-  reservationForm: `
+	reservationForm: `
   
 ## Abholcode
 
@@ -99,9 +102,9 @@ Suche nach Artikel-ID, Name oder Kategorie. **Mehrfachauswahl**: Mehrere Artikel
 Das geplante Datum der Abholung. **Muss in der Zukunft und während den Öffnungszeiten liegen.**
 `,
 
-  // A getter: the colour list is translated, so build it after boot
-  get itemForm() {
-    return `
+	// A getter: the colour list is translated, so build it after boot
+	get itemForm() {
+		return `
 
 ### ID
 Eindeutige Gegenstands-ID. Die ersten zwei Ziffern bestimmen das Regal, in dem sich der Gegenstand befindet.
@@ -229,7 +232,7 @@ Visuelle Hervorhebung in der Artikelliste.
 
 ${highlightMeaningList(ITEM_HIGHLIGHT_MEANINGS)}
 `;
-  },
+	},
 } as const;
 
 export type DocumentationKey = keyof typeof DOCUMENTATION;

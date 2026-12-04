@@ -6,10 +6,10 @@
 
 import { formatDate } from '@/lib/utils/formatting';
 import {
-  RentalStatus,
-  type Customer,
-  type RentalExpanded,
-  type ReservationExpanded,
+	RentalStatus,
+	type Customer,
+	type RentalExpanded,
+	type ReservationExpanded,
 } from '@/types';
 import { calculateRentalStatus } from '@/lib/utils/formatting';
 import { getRentalStatusLabel } from '@/lib/constants/statuses';
@@ -17,35 +17,40 @@ import { escapeHtml } from '@/lib/utils/html-escape';
 import { currentLocale, translate } from '@/lib/i18n';
 
 const tr = (key: string, values?: Record<string, string | number>) =>
-  translate(`customers.print.${key}`, values);
+	translate(`customers.print.${key}`, values);
 
 interface CustomerPrintContentProps {
-  customer: Customer;
-  rentals: RentalExpanded[];
-  reservations: ReservationExpanded[];
+	customer: Customer;
+	rentals: RentalExpanded[];
+	reservations: ReservationExpanded[];
 }
 
 export function generateCustomerPrintContent({
-  customer,
-  rentals,
-  reservations,
+	customer,
+	rentals,
+	reservations,
 }: CustomerPrintContentProps): string {
-  const activeRentals = rentals.filter((r) => !r.returned_on);
-  const overdueRentals = activeRentals.filter((r) => {
-    const status = calculateRentalStatus(r);
-    return status === RentalStatus.Overdue;
-  });
-  const openReservations = reservations.filter((r) => !r.done);
+	const activeRentals = rentals.filter((r) => !r.returned_on);
+	const overdueRentals = activeRentals.filter((r) => {
+		const status = calculateRentalStatus(r);
+		return status === RentalStatus.Overdue;
+	});
+	const openReservations = reservations.filter((r) => !r.done);
 
-  // Generate active rentals HTML
-  const activeRentalsHtml =
-    activeRentals.length > 0
-      ? activeRentals
-          .map((rental) => {
-            const status = calculateRentalStatus(rental);
-            const itemCount = rental.expand?.items?.length || 0;
+	// Generate active rentals HTML
+	const activeRentalsHtml =
+		activeRentals.length > 0
+			? activeRentals
+					.map((rental) => {
+						const status =
+							calculateRentalStatus(
+								rental,
+							);
+						const itemCount =
+							rental.expand?.items
+								?.length || 0;
 
-            return `
+						return `
       <tr>
         <td style="padding: 8px 10px; border-bottom: 1px solid #333;">
           ${formatDate(rental.rented_on)}
@@ -61,58 +66,66 @@ export function generateCustomerPrintContent({
         </td>
       </tr>
     `;
-          })
-          .join('')
-      : '<tr><td colspan="4" style="padding: 12px; text-align: center; color: #666;">' +
-        tr('no-active-rentals') +
-        '</td></tr>';
+					})
+					.join('')
+			: '<tr><td colspan="4" style="padding: 12px; text-align: center; color: #666;">' +
+				tr('no-active-rentals') +
+				'</td></tr>';
 
-  // Generate open reservations HTML
-  const openReservationsHtml =
-    openReservations.length > 0
-      ? openReservations
-          .map((reservation) => {
-            const items = reservation.expand?.items || [];
-            const firstItem = items[0];
-            const additionalCount = items.length - 1;
+	// Generate open reservations HTML
+	const openReservationsHtml =
+		openReservations.length > 0
+			? openReservations
+					.map((reservation) => {
+						const items =
+							reservation.expand
+								?.items || [];
+						const firstItem = items[0];
+						const additionalCount =
+							items.length - 1;
 
-            return `
+						return `
       <tr>
         <td style="padding: 8px 10px; border-bottom: 1px solid #333;">
           ${formatDate(reservation.pickup)}
         </td>
         <td style="padding: 8px 10px; border-bottom: 1px solid #333;">
           ${
-            firstItem
-              ? `
+			firstItem
+				? `
             <span style="font-family: monospace; font-weight: 600;">#${String(firstItem.iid).padStart(4, '0')}</span>
             ${escapeHtml(firstItem.name)}
             ${additionalCount > 0 ? `<span style="font-size: 0.9em;"> +${additionalCount}</span>` : ''}
           `
-              : '—'
-          }
+				: '—'
+		}
         </td>
         <td style="padding: 8px 10px; border-bottom: 1px solid #333;">
           ${reservation.comments ? escapeHtml(reservation.comments) : '—'}
         </td>
       </tr>
     `;
-          })
-          .join('')
-      : '<tr><td colspan="3" style="padding: 12px; text-align: center; color: #666;">' +
-        tr('no-open-reservations') +
-        '</td></tr>';
+					})
+					.join('')
+			: '<tr><td colspan="3" style="padding: 12px; text-align: center; color: #666;">' +
+				tr('no-open-reservations') +
+				'</td></tr>';
 
-  // Generate rental history HTML
-  const rentalHistoryHtml =
-    rentals.length > 0
-      ? rentals
-          .slice(0, 10)
-          .map((rental) => {
-            const status = calculateRentalStatus(rental);
-            const itemCount = rental.expand?.items?.length || 0;
+	// Generate rental history HTML
+	const rentalHistoryHtml =
+		rentals.length > 0
+			? rentals
+					.slice(0, 10)
+					.map((rental) => {
+						const status =
+							calculateRentalStatus(
+								rental,
+							);
+						const itemCount =
+							rental.expand?.items
+								?.length || 0;
 
-            return `
+						return `
       <tr>
         <td style="padding: 6px 10px; border-bottom: 1px solid #ddd; font-size: 10pt;">
           ${formatDate(rental.rented_on)}
@@ -128,13 +141,13 @@ export function generateCustomerPrintContent({
         </td>
       </tr>
     `;
-          })
-          .join('')
-      : '<tr><td colspan="4" style="padding: 12px; text-align: center; color: #666; font-size: 10pt;">' +
-        tr('no-rentals') +
-        '</td></tr>';
+					})
+					.join('')
+			: '<tr><td colspan="4" style="padding: 12px; text-align: center; color: #666; font-size: 10pt;">' +
+				tr('no-rentals') +
+				'</td></tr>';
 
-  return `
+	return `
     <!DOCTYPE html>
     <html lang="${currentLocale()}">
     <head>
@@ -355,8 +368,8 @@ export function generateCustomerPrintContent({
       </div>
 
       ${
-        overdueRentals.length > 0
-          ? `
+		overdueRentals.length > 0
+			? `
         <div class="section">
           <div class="alert-box">
             <div class="alert-title">⚠️ ${tr('overdue-title', { count: overdueRentals.length })}</div>
@@ -364,12 +377,12 @@ export function generateCustomerPrintContent({
           </div>
         </div>
       `
-          : ''
+			: ''
       }
 
       ${
-        customer.remark
-          ? `
+		customer.remark
+			? `
         <div class="section">
           <div class="note-box">
             <div class="note-label">⚠️ ${tr('remark')}</div>
@@ -377,7 +390,7 @@ export function generateCustomerPrintContent({
           </div>
         </div>
       `
-          : ''
+			: ''
       }
 
       <div class="section">
@@ -388,15 +401,15 @@ export function generateCustomerPrintContent({
             <span class="info-value">${formatDate(customer.registered_on)}</span>
           </div>
           ${
-            customer.renewed_on
-              ? `
+			customer.renewed_on
+				? `
             <div class="info-item">
               <span class="info-label">${tr('renewed-on')}</span>
               <span class="info-value">${formatDate(customer.renewed_on)}</span>
             </div>
           `
-              : ''
-          }
+				: ''
+		}
           <div class="info-item">
             <span class="info-label">${tr('newsletter')}</span>
             <span class="info-value">${translate(customer.newsletter ? 'common.yes' : 'common.no')}</span>
@@ -405,8 +418,8 @@ export function generateCustomerPrintContent({
       </div>
 
       ${
-        activeRentals.length > 0
-          ? `
+		activeRentals.length > 0
+			? `
         <div class="section">
           <div class="section-title">${tr('active-rentals')} (${activeRentals.length})</div>
           <table>
@@ -424,12 +437,12 @@ export function generateCustomerPrintContent({
           </table>
         </div>
       `
-          : ''
+			: ''
       }
 
       ${
-        openReservations.length > 0
-          ? `
+		openReservations.length > 0
+			? `
         <div class="section">
           <div class="section-title">${tr('open-reservations')} (${openReservations.length})</div>
           <table>
@@ -446,12 +459,12 @@ export function generateCustomerPrintContent({
           </table>
         </div>
       `
-          : ''
+			: ''
       }
 
       ${
-        rentals.length > 0
-          ? `
+		rentals.length > 0
+			? `
         <div class="section">
           <div class="section-title">${tr('history-title')}</div>
           <table>
@@ -470,7 +483,7 @@ export function generateCustomerPrintContent({
           ${rentals.length > 10 ? `<p style="font-size: 9pt; text-align: center; margin-top: 8px;">${tr('history-limited', { count: rentals.length })}</p>` : ''}
         </div>
       `
-          : ''
+			: ''
       }
 
       <div class="footer">

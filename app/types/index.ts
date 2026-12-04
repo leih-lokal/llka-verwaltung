@@ -17,75 +17,75 @@
  * use the `GermanCategory` type.
  */
 export enum ItemCategory {
-  Kitchen = 'kitchen',
-  Household = 'household',
-  Garden = 'garden',
-  Kids = 'kids',
-  Leisure = 'leisure',
-  DIY = 'diy',
-  Other = 'other',
+	Kitchen = 'kitchen',
+	Household = 'household',
+	Garden = 'garden',
+	Kids = 'kids',
+	Leisure = 'leisure',
+	DIY = 'diy',
+	Other = 'other',
 }
 
 /**
  * Actual category values persisted in PocketBase.
  */
 export type GermanCategory =
-  | 'Küche'
-  | 'Haushalt'
-  | 'Garten'
-  | 'Kinder'
-  | 'Freizeit'
-  | 'Heimwerken'
-  | 'Sonstige';
+	| 'Küche'
+	| 'Haushalt'
+	| 'Garten'
+	| 'Kinder'
+	| 'Freizeit'
+	| 'Heimwerken'
+	| 'Sonstige';
 
 /**
  * Item status values
  */
 export enum ItemStatus {
-  InStock = 'instock',
-  OutOfStock = 'outofstock',
-  Reserved = 'reserved',
-  OnBackorder = 'onbackorder',
-  Lost = 'lost',
-  Repairing = 'repairing',
-  ForSale = 'forsale',
-  Deleted = 'deleted',
+	InStock = 'instock',
+	OutOfStock = 'outofstock',
+	Reserved = 'reserved',
+	OnBackorder = 'onbackorder',
+	Lost = 'lost',
+	Repairing = 'repairing',
+	ForSale = 'forsale',
+	Deleted = 'deleted',
 }
 
 /**
  * Booking status values
  */
 export enum BookingStatus {
-  Reserved = 'reserved',
-  Active = 'active',
-  Returned = 'returned',
-  Overdue = 'overdue',
+	Reserved = 'reserved',
+	Active = 'active',
+	Returned = 'returned',
+	Overdue = 'overdue',
 }
 
 /**
  * Rental status values (computed from dates)
  */
 export enum RentalStatus {
-  Active = 'active',
-  Returned = 'returned',
-  PartiallyReturned = 'partially_returned',
-  Overdue = 'overdue',
-  DueToday = 'due_today',
-  ReturnedToday = 'returned_today',
+	Active = 'active',
+	Returned = 'returned',
+	PartiallyReturned = 'partially_returned',
+	Overdue = 'overdue',
+	DueToday = 'due_today',
+	ReturnedToday = 'returned_today',
 }
 
 /**
  * Highlight colors for items and customers
  */
 export enum HighlightColor {
-  Green = 'green',
-  Blue = 'blue',
-  Yellow = 'yellow',
-  Red = 'red',
-  Purple = 'purple',
-  Orange = 'orange',
-  Pink = 'pink',
-  Teal = 'teal',
+	Green = 'green',
+	Blue = 'blue',
+	Yellow = 'yellow',
+	Red = 'red',
+	Purple = 'purple',
+	Orange = 'orange',
+	Pink = 'pink',
+	Teal = 'teal',
 }
 
 // ============================================================================
@@ -96,9 +96,9 @@ export enum HighlightColor {
  * Base PocketBase record with common fields
  */
 export interface BaseRecord {
-  id: string;
-  created: string;
-  updated: string;
+	id: string;
+	created: string;
+	updated: string;
 }
 
 /**
@@ -106,9 +106,9 @@ export interface BaseRecord {
  * Narrow shape — PocketBase's own SDK types this as `unknown`.
  */
 export interface AuthUser extends BaseRecord {
-  email: string;
-  verified?: boolean;
-  emailVisibility?: boolean;
+	email: string;
+	verified?: boolean;
+	emailVisibility?: boolean;
 }
 
 // ============================================================================
@@ -119,67 +119,67 @@ export interface AuthUser extends BaseRecord {
  * Customer record from database
  */
 export interface Customer extends BaseRecord {
-  /** Customer ID (auto-increment, user-facing) */
-  iid: number;
+	/** Customer ID (auto-increment, user-facing) */
+	iid: number;
 
-  /** First name */
-  firstname: string;
+	/** First name */
+	firstname: string;
 
-  /** Last name */
-  lastname: string;
+	/** Last name */
+	lastname: string;
 
-  /** Email address */
-  email?: string;
+	/** Email address */
+	email?: string;
 
-  /** Phone number */
-  phone?: string;
+	/** Phone number */
+	phone?: string;
 
-  /** Street address */
-  street?: string;
+	/** Street address */
+	street?: string;
 
-  /** Postal code */
-  postal_code?: string;
+	/** Postal code */
+	postal_code?: string;
 
-  /** City */
-  city?: string;
+	/** City */
+	city?: string;
 
-  /** Registration date */
-  registered_on: string;
+	/** Registration date */
+	registered_on: string;
 
-  /** Last renewal date */
-  renewed_on?: string;
+	/** Last renewal date */
+	renewed_on?: string;
 
-  /** How they heard about the library */
-  heard?: string;
+	/** How they heard about the library */
+	heard?: string;
 
-  /** Newsletter subscription */
-  newsletter: boolean;
+	/** Newsletter subscription */
+	newsletter: boolean;
 
-  /** Additional remarks */
-  remark?: string;
+	/** Additional remarks */
+	remark?: string;
 
-  /** Highlight color for special attention ('' = none; sending '' clears it) */
-  highlight_color?: HighlightColor | '';
+	/** Highlight color for special attention ('' = none; sending '' clears it) */
+	highlight_color?: HighlightColor | '';
 }
 
 /**
  * Customer with computed rental statistics (from customer_rentals view)
  */
 export interface CustomerWithStats extends Customer {
-  /** Number of currently active rentals */
-  active_rentals: number;
+	/** Number of currently active rentals */
+	active_rentals: number;
 
-  /** Total number of rentals (all time) */
-  total_rentals: number;
+	/** Total number of rentals (all time) */
+	total_rentals: number;
 }
 
 /**
  * Customer rentals view record
  */
 export interface CustomerRentals {
-  id: string;
-  num_active_rentals: number;
-  num_rentals: number;
+	id: string;
+	num_active_rentals: number;
+	num_rentals: number;
 }
 
 // ============================================================================
@@ -190,76 +190,76 @@ export interface CustomerRentals {
  * Item record from database
  */
 export interface Item extends BaseRecord {
-  /** Item ID (auto-increment, user-facing) */
-  iid: number;
+	/** Item ID (auto-increment, user-facing) */
+	iid: number;
 
-  /** Item name */
-  name: string;
+	/** Item name */
+	name: string;
 
-  /** Brand */
-  brand?: string;
+	/** Brand */
+	brand?: string;
 
-  /** Model */
-  model?: string;
+	/** Model */
+	model?: string;
 
-  /** Description */
-  description?: string;
+	/** Description */
+	description?: string;
 
-  /** Categories (can be multiple). Stored as German strings. */
-  category: GermanCategory[];
+	/** Categories (can be multiple). Stored as German strings. */
+	category: GermanCategory[];
 
-  /** Deposit amount in EUR */
-  deposit: number;
+	/** Deposit amount in EUR */
+	deposit: number;
 
-  /** Synonyms for search */
-  synonyms: string[];
+	/** Synonyms for search */
+	synonyms: string[];
 
-  /** Packaging details */
-  packaging?: string;
+	/** Packaging details */
+	packaging?: string;
 
-  /** Manual included? */
-  manual?: string;
+	/** Manual included? */
+	manual?: string;
 
-  /** Number of parts/accessories */
-  parts?: number;
+	/** Number of parts/accessories */
+	parts?: number;
 
-  /** Number of copies available */
-  copies: number;
+	/** Number of copies available */
+	copies: number;
 
-  /** Current status */
-  status: ItemStatus;
+	/** Current status */
+	status: ItemStatus;
 
-  /** Image file names */
-  images: string[];
+	/** Image file names */
+	images: string[];
 
-  /** Highlight color ('' = none; sending '' clears it) */
-  highlight_color?: HighlightColor | '';
+	/** Highlight color ('' = none; sending '' clears it) */
+	highlight_color?: HighlightColor | '';
 
-  /** Internal staff note (not visible to customers) */
-  internal_note?: string;
+	/** Internal staff note (not visible to customers) */
+	internal_note?: string;
 
-  /** Date added to inventory */
-  added_on: string;
+	/** Date added to inventory */
+	added_on: string;
 
-  /** Manufacturer suggested retail price */
-  msrp?: number;
+	/** Manufacturer suggested retail price */
+	msrp?: number;
 
-  /** Protected items cannot be reserved */
-  is_protected?: boolean;
+	/** Protected items cannot be reserved */
+	is_protected?: boolean;
 }
 
 /**
  * Item with computed rental statistics
  */
 export interface ItemWithStats extends Item {
-  /** Total number of times rented (all time) */
-  total_rentals: number;
+	/** Total number of times rented (all time) */
+	total_rentals: number;
 
-  /** Number of currently active rentals */
-  active_rentals: number;
+	/** Number of currently active rentals */
+	active_rentals: number;
 
-  /** Days since last rental (null if never rented) */
-  days_since_last_rental: number | null;
+	/** Days since last rental (null if never rented) */
+	days_since_last_rental: number | null;
 }
 
 // ============================================================================
@@ -270,98 +270,98 @@ export interface ItemWithStats extends Item {
  * Rental record from database
  */
 export interface Rental extends BaseRecord {
-  /** Customer ID reference */
-  customer: string;
+	/** Customer ID reference */
+	customer: string;
 
-  /** Item ID references (multiple items per rental) */
-  items: string[];
+	/** Item ID references (multiple items per rental) */
+	items: string[];
 
-  /** Number of copies requested for each item (JSON object: {item_id: count}) */
-  requested_copies?: Record<string, number>;
+	/** Number of copies requested for each item (JSON object: {item_id: count}) */
+	requested_copies?: Record<string, number>;
 
-  /** Number of copies returned for each item (JSON object: {item_id: count}) */
-  returned_items?: Record<string, number>;
+	/** Number of copies returned for each item (JSON object: {item_id: count}) */
+	returned_items?: Record<string, number>;
 
-  /** Deposit amount given */
-  deposit: number;
+	/** Deposit amount given */
+	deposit: number;
 
-  /** Deposit amount returned */
-  deposit_back: number;
+	/** Deposit amount returned */
+	deposit_back: number;
 
-  /** Date rented */
-  rented_on: string;
+	/** Date rented */
+	rented_on: string;
 
-  /** Date returned (null if still active) */
-  returned_on?: string;
+	/** Date returned (null if still active) */
+	returned_on?: string;
 
-  /** Expected return date */
-  expected_on: string;
+	/** Expected return date */
+	expected_on: string;
 
-  /** Extended return date */
-  extended_on?: string;
+	/** Extended return date */
+	extended_on?: string;
 
-  /** Remarks */
-  remark?: string;
+	/** Remarks */
+	remark?: string;
 
-  /** Employee who checked out */
-  employee?: string;
+	/** Employee who checked out */
+	employee?: string;
 
-  /** Employee who checked in */
-  employee_back?: string;
+	/** Employee who checked in */
+	employee_back?: string;
 }
 
 /**
  * Rental with expanded customer and item details
  */
 export interface RentalExpanded extends Rental {
-  /** Full customer details */
-  expand: {
-    customer: Customer;
-    items: Item[];
-  };
+	/** Full customer details */
+	expand: {
+		customer: Customer;
+		items: Item[];
+	};
 }
 
 /**
  * Return status for individual items in a rental
  */
 export interface ItemReturnStatus {
-  /** Item ID */
-  itemId: string;
+	/** Item ID */
+	itemId: string;
 
-  /** Number of copies requested */
-  requestedCopies: number;
+	/** Number of copies requested */
+	requestedCopies: number;
 
-  /** Number of copies returned */
-  returnedCopies: number;
+	/** Number of copies returned */
+	returnedCopies: number;
 
-  /** Number of copies still out */
-  remainingCopies: number;
+	/** Number of copies still out */
+	remainingCopies: number;
 
-  /** Whether all copies of this item are returned */
-  isFullyReturned: boolean;
+	/** Whether all copies of this item are returned */
+	isFullyReturned: boolean;
 }
 
 /**
  * Overall return status for a rental
  */
 export interface RentalReturnStatus {
-  /** Whether all items in the rental are fully returned */
-  isFullyReturned: boolean;
+	/** Whether all items in the rental are fully returned */
+	isFullyReturned: boolean;
 
-  /** Whether some (but not all) items/copies are returned */
-  isPartiallyReturned: boolean;
+	/** Whether some (but not all) items/copies are returned */
+	isPartiallyReturned: boolean;
 
-  /** Whether there are any unreturned items/copies */
-  hasUnreturnedItems: boolean;
+	/** Whether there are any unreturned items/copies */
+	hasUnreturnedItems: boolean;
 
-  /** Total number of item copies requested */
-  totalItemsRequested: number;
+	/** Total number of item copies requested */
+	totalItemsRequested: number;
 
-  /** Total number of item copies returned */
-  totalItemsReturned: number;
+	/** Total number of item copies returned */
+	totalItemsReturned: number;
 
-  /** Return status for each individual item */
-  itemStatuses: ItemReturnStatus[];
+	/** Return status for each individual item */
+	itemStatuses: ItemReturnStatus[];
 }
 
 // ============================================================================
@@ -372,47 +372,47 @@ export interface RentalReturnStatus {
  * Reservation record from database
  */
 export interface Reservation extends BaseRecord {
-  /** Customer ID (if existing customer) */
-  customer_iid?: number;
+	/** Customer ID (if existing customer) */
+	customer_iid?: number;
 
-  /** Customer name (if new customer) */
-  customer_name: string;
+	/** Customer name (if new customer) */
+	customer_name: string;
 
-  /** Customer phone */
-  customer_phone?: string;
+	/** Customer phone */
+	customer_phone?: string;
 
-  /** Customer email */
-  customer_email?: string;
+	/** Customer email */
+	customer_email?: string;
 
-  /** Is this a new customer (not yet registered)? */
-  is_new_customer: boolean;
+	/** Is this a new customer (not yet registered)? */
+	is_new_customer: boolean;
 
-  /** Comments */
-  comments?: string;
+	/** Comments */
+	comments?: string;
 
-  /** Is reservation completed? */
-  done: boolean;
+	/** Is reservation completed? */
+	done: boolean;
 
-  /** Item ID references */
-  items: string[];
+	/** Item ID references */
+	items: string[];
 
-  /** Pickup date/time */
-  pickup: string;
+	/** Pickup date/time */
+	pickup: string;
 
-  /** Server-generated 6-digit OTP (read-only) */
-  otp?: string;
+	/** Server-generated 6-digit OTP (read-only) */
+	otp?: string;
 
-  /** Whether customer is picking up on premises */
-  on_premises: boolean;
+	/** Whether customer is picking up on premises */
+	on_premises: boolean;
 }
 
 /**
  * Reservation with expanded item details
  */
 export interface ReservationExpanded extends Reservation {
-  expand: {
-    items: Item[];
-  };
+	expand: {
+		items: Item[];
+	};
 }
 
 // ============================================================================
@@ -423,45 +423,45 @@ export interface ReservationExpanded extends Reservation {
  * Booking record from database
  */
 export interface Booking extends BaseRecord {
-  /** Item ID reference (single protected item) */
-  item: string;
+	/** Item ID reference (single protected item) */
+	item: string;
 
-  /** Customer ID reference (optional for walk-ins) */
-  customer?: string;
+	/** Customer ID reference (optional for walk-ins) */
+	customer?: string;
 
-  /** Customer name (always required) */
-  customer_name: string;
+	/** Customer name (always required) */
+	customer_name: string;
 
-  /** Customer phone */
-  customer_phone?: string;
+	/** Customer phone */
+	customer_phone?: string;
 
-  /** Customer email */
-  customer_email?: string;
+	/** Customer email */
+	customer_email?: string;
 
-  /** Pickup / start date */
-  start_date: string;
+	/** Pickup / start date */
+	start_date: string;
 
-  /** Return / end date */
-  end_date: string;
+	/** Return / end date */
+	end_date: string;
 
-  /** Booking status */
-  status: BookingStatus;
+	/** Booking status */
+	status: BookingStatus;
 
-  /** Staff notes */
-  notes?: string;
+	/** Staff notes */
+	notes?: string;
 
-  /** Associated rental ID (set when booking is converted to a rental) */
-  associated_rental?: string;
+	/** Associated rental ID (set when booking is converted to a rental) */
+	associated_rental?: string;
 }
 
 /**
  * Booking with expanded item and customer details
  */
 export interface BookingExpanded extends Booking {
-  expand: {
-    item: Item;
-    customer?: Customer;
-  };
+	expand: {
+		item: Item;
+		customer?: Customer;
+	};
 }
 
 // ============================================================================
@@ -472,14 +472,14 @@ export interface BookingExpanded extends Booking {
  * Note record from database
  */
 export interface Note extends BaseRecord {
-  /** Note content (rich text) */
-  content: string;
+	/** Note content (rich text) */
+	content: string;
 
-  /** Background color */
-  background_color: string;
+	/** Background color */
+	background_color: string;
 
-  /** Order index for drag-and-drop */
-  order_index: number;
+	/** Order index for drag-and-drop */
+	order_index: number;
 }
 
 // ============================================================================
@@ -490,44 +490,44 @@ export interface Note extends BaseRecord {
  * White-label settings stored in PocketBase settings collection
  */
 export interface Settings extends BaseRecord {
-  /** Application display name (e.g., "BiblioBorrow") */
-  app_name: string;
+	/** Application display name (e.g., "BiblioBorrow") */
+	app_name: string;
 
-  /** Application tagline/subtitle (e.g., "Verwaltungssoftware") */
-  tagline: string;
+	/** Application tagline/subtitle (e.g., "Verwaltungssoftware") */
+	tagline: string;
 
-  /** Logo file name (uploaded to PocketBase) */
-  logo?: string;
+	/** Logo file name (uploaded to PocketBase) */
+	logo?: string;
 
-  /** Favicon file name (uploaded to PocketBase) */
-  favicon?: string;
+	/** Favicon file name (uploaded to PocketBase) */
+	favicon?: string;
 
-  /** Copyright holder name for footer */
-  copyright_holder: string;
+	/** Copyright holder name for footer */
+	copyright_holder: string;
 
-  /** Show "Powered by LLKA-V" branding */
-  show_powered_by: boolean;
+	/** Show "Powered by LLKA-V" branding */
+	show_powered_by: boolean;
 
-  /** Primary theme color (oklch or hex) */
-  primary_color: string;
+	/** Primary theme color (oklch or hex) */
+	primary_color: string;
 
-  /** ID format prefix pattern (e.g., "#", "LL-") */
-  id_format: string;
+	/** ID format prefix pattern (e.g., "#", "LL-") */
+	id_format: string;
 
-  /** ID padding (0 = none, 4 = pad to 4 digits) */
-  id_padding: number;
+	/** ID padding (0 = none, 4 = pad to 4 digits) */
+	id_padding: number;
 
-  /** Enable reservations feature */
-  reservations_enabled: boolean;
+	/** Enable reservations feature */
+	reservations_enabled: boolean;
 
-  /** Tracks whether initial setup is complete */
-  setup_complete: boolean;
+	/** Tracks whether initial setup is complete */
+	setup_complete: boolean;
 
-  /** Opening hours as array of [day, open, close] tuples */
-  opening_hours: [string, string, string][];
+	/** Opening hours as array of [day, open, close] tuples */
+	opening_hours: [string, string, string][];
 
-  /** Image auto-compression settings applied client-side before upload */
-  image_compression: ImageCompressionSettings;
+	/** Image auto-compression settings applied client-side before upload */
+	image_compression: ImageCompressionSettings;
 }
 
 /**
@@ -540,46 +540,46 @@ export interface Settings extends BaseRecord {
 export type ImageOutputFormat = 'keep' | 'webp' | 'jpeg';
 
 export interface ImageCompressionSettings {
-  enabled: boolean;
-  /** Longest-edge cap in pixels; smaller images are not upscaled */
-  max_dimension_px: number;
-  /** Encoder quality 1-100 (used for jpeg/webp output) */
-  quality: number;
-  output_format: ImageOutputFormat;
-  /** Files smaller than this are uploaded as-is */
-  skip_if_smaller_than_kb: number;
+	enabled: boolean;
+	/** Longest-edge cap in pixels; smaller images are not upscaled */
+	max_dimension_px: number;
+	/** Encoder quality 1-100 (used for jpeg/webp output) */
+	quality: number;
+	output_format: ImageOutputFormat;
+	/** Files smaller than this are uploaded as-is */
+	skip_if_smaller_than_kb: number;
 }
 
 export const DEFAULT_IMAGE_COMPRESSION: ImageCompressionSettings = {
-  enabled: true,
-  max_dimension_px: 1600,
-  quality: 82,
-  output_format: 'keep',
-  skip_if_smaller_than_kb: 200,
+	enabled: true,
+	max_dimension_px: 1600,
+	quality: 82,
+	output_format: 'keep',
+	skip_if_smaller_than_kb: 200,
 };
 
 /**
  * Default settings values when no settings exist
  */
 export const DEFAULT_SETTINGS: Omit<Settings, keyof BaseRecord> = {
-  app_name: 'leih.lokal',
-  tagline: 'Verwaltungssoftware',
-  logo: undefined,
-  favicon: undefined,
-  copyright_holder: 'Bürgerstiftung Karlsruhe',
-  show_powered_by: true,
-  primary_color: 'oklch(0.515 0.283 27.87)',
-  id_format: '#',
-  id_padding: 0,
-  reservations_enabled: true,
-  setup_complete: false,
-  opening_hours: [
-    ['mon', '15:00', '19:00'],
-    ['thu', '15:00', '19:00'],
-    ['fri', '15:00', '19:00'],
-    ['sat', '10:00', '14:00'],
-  ],
-  image_compression: DEFAULT_IMAGE_COMPRESSION,
+	app_name: 'leih.lokal',
+	tagline: 'Verwaltungssoftware',
+	logo: undefined,
+	favicon: undefined,
+	copyright_holder: 'Bürgerstiftung Karlsruhe',
+	show_powered_by: true,
+	primary_color: 'oklch(0.515 0.283 27.87)',
+	id_format: '#',
+	id_padding: 0,
+	reservations_enabled: true,
+	setup_complete: false,
+	opening_hours: [
+		['mon', '15:00', '19:00'],
+		['thu', '15:00', '19:00'],
+		['fri', '15:00', '19:00'],
+		['sat', '10:00', '14:00'],
+	],
+	image_compression: DEFAULT_IMAGE_COMPRESSION,
 };
 
 // ============================================================================
@@ -595,36 +595,36 @@ export type LogLevelString = 'info' | 'warn' | 'error';
  * Log entry from PocketBase API (with numeric level)
  */
 export interface LogEntryRaw extends BaseRecord {
-  /** Log level (numeric: 0=info, 4=warn, 8=error) */
-  level: number;
+	/** Log level (numeric: 0=info, 4=warn, 8=error) */
+	level: number;
 
-  /** Log message */
-  message: string;
+	/** Log message */
+	message: string;
 
-  /** Additional data including type, method, etc. */
-  data?: {
-    type?: string;
-    method?: string;
-    [key: string]: unknown;
-  };
+	/** Additional data including type, method, etc. */
+	data?: {
+		type?: string;
+		method?: string;
+		[key: string]: unknown;
+	};
 }
 
 /**
  * Log entry (normalized with string level)
  */
 export interface LogEntry extends BaseRecord {
-  /** Log level */
-  level: LogLevelString;
+	/** Log level */
+	level: LogLevelString;
 
-  /** Log message */
-  message: string;
+	/** Log message */
+	message: string;
 
-  /** Additional data including type, method, etc. */
-  data?: {
-    type?: string;
-    method?: string;
-    [key: string]: unknown;
-  };
+	/** Additional data including type, method, etc. */
+	data?: {
+		type?: string;
+		method?: string;
+		[key: string]: unknown;
+	};
 }
 
 // ============================================================================
@@ -640,56 +640,56 @@ export type RealtimeAction = 'create' | 'update' | 'delete';
  * Real-time subscription event from PocketBase
  */
 export interface RealtimeEvent<T = BaseRecord> {
-  /** Action that triggered the event */
-  action: RealtimeAction;
-  /** The affected record (base record, NOT expanded) */
-  record: T;
+	/** Action that triggered the event */
+	action: RealtimeAction;
+	/** The affected record (base record, NOT expanded) */
+	record: T;
 }
 
 /**
  * Real-time subscription callbacks
  */
 export interface RealtimeCallbacks<T = BaseRecord> {
-  /** Called when a record is created */
-  onCreated?: (record: T) => void | Promise<void>;
-  /** Called when a record is updated */
-  onUpdated?: (record: T) => void | Promise<void>;
-  /** Called when a record is deleted */
-  onDeleted?: (record: T) => void | Promise<void>;
+	/** Called when a record is created */
+	onCreated?: (record: T) => void | Promise<void>;
+	/** Called when a record is updated */
+	onUpdated?: (record: T) => void | Promise<void>;
+	/** Called when a record is deleted */
+	onDeleted?: (record: T) => void | Promise<void>;
 }
 
 /**
  * Real-time subscription options
  */
 export interface RealtimeSubscriptionOptions<
-  T = BaseRecord,
+	T = BaseRecord,
 > extends RealtimeCallbacks<T> {
-  /** PocketBase filter string (optional) */
-  filter?: string;
-  /** Enable/disable subscription conditionally */
-  enabled?: boolean;
+	/** PocketBase filter string (optional) */
+	filter?: string;
+	/** Enable/disable subscription conditionally */
+	enabled?: boolean;
 }
 
 /**
  * Connection state for real-time subscriptions
  */
 export enum ConnectionState {
-  Connecting = 'connecting',
-  Connected = 'connected',
-  Disconnected = 'disconnected',
-  Error = 'error',
+	Connecting = 'connecting',
+	Connected = 'connected',
+	Disconnected = 'disconnected',
+	Error = 'error',
 }
 
 /**
  * Real-time connection info
  */
 export interface RealtimeConnectionInfo {
-  /** Current connection state */
-  state: ConnectionState;
-  /** Error message if state is Error */
-  error?: string;
-  /** Last connection time */
-  lastConnected?: Date;
+	/** Current connection state */
+	state: ConnectionState;
+	/** Error message if state is Error */
+	error?: string;
+	/** Last connection time */
+	lastConnected?: Date;
 }
 
 // ============================================================================
@@ -700,14 +700,14 @@ export interface RealtimeConnectionInfo {
  * Rental due within a time window
  */
 export interface DueThisWeekItem {
-  /** The rental record */
-  rental: RentalExpanded;
-  /** Due date as ISO string */
-  dueDate: string;
-  /** Days until due (negative if overdue) */
-  daysUntilDue: number;
-  /** Customer name */
-  customerName: string;
-  /** Number of items in rental */
-  itemCount: number;
+	/** The rental record */
+	rental: RentalExpanded;
+	/** Due date as ISO string */
+	dueDate: string;
+	/** Days until due (negative if overdue) */
+	daysUntilDue: number;
+	/** Customer name */
+	customerName: string;
+	/** Number of items in rental */
+	itemCount: number;
 }

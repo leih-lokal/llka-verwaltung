@@ -8,12 +8,12 @@
  * value).
  */
 export function clampNumberInput(
-  raw: string,
-  min: number,
-  max: number,
-  fallback: number,
+	raw: string,
+	min: number,
+	max: number,
+	fallback: number,
 ): number {
-  const n = Number(raw.trim());
-  if (raw.trim() === '' || !Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, Math.round(n)));
+	const n = Number(raw.trim());
+	if (raw.trim() === '' || !Number.isFinite(n)) return fallback;
+	return Math.min(max, Math.max(min, Math.round(n)));
 }

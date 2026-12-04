@@ -1,22 +1,22 @@
 {
-  "extends": "@ember/app-tsconfig",
-  "include": ["app", "tests", "types"],
-  "compilerOptions": {
-    "allowJs": true,
-    "noUncheckedIndexedAccess": false,
-    "resolveJsonModule": true,
-    "paths": {
-      "@/*": ["./app/*"],
-      "llka-verwaltung/tests/*": ["./tests/*"],
-      "llka-verwaltung/*": ["./app/*"],
-      "*": ["./types/*"]
-    },
-    "types": [
-      "ember-source/types",
-      "@embroider/core/virtual",
-      "vite/client",
-      "@ember-intl/vite/virtual",
-      "@glint/ember-tsc/types"
-    ]
-  }
+	"extends": "@ember/app-tsconfig",
+	"include": ["app", "tests", "types"],
+	"compilerOptions": {
+		"allowJs": true,
+		"noUncheckedIndexedAccess": false,
+		"resolveJsonModule": true,
+		"paths": {
+			"@/*": ["./app/*"],
+			"llka-verwaltung/tests/*": ["./tests/*"],
+			"llka-verwaltung/*": ["./app/*"],
+			"*": ["./types/*"]
+		},
+		"types": [
+			"ember-source/types",
+			"@embroider/core/virtual",
+			"vite/client",
+			"@ember-intl/vite/virtual",
+			"@glint/ember-tsc/types"
+		]
+	}
 }

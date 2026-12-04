@@ -24,6 +24,7 @@ CI (`.github/workflows/check.yml`) runs tsc, vitest and eslint on every push and
 ## Architecture
 
 ### Rendering and deployment
+
 - **Everything is a client component.** Each browser picks its own PocketBase server on the login page, so nothing can be fetched at build or request time. All pages, `app/(dashboard)/layout.tsx` and the error boundaries are `'use client'`; the only server components are static shells (`app/layout.tsx`, `app/not-found.tsx`, the setup layout) and the redirecting `app/page.tsx`. Don't add server-side data fetching.
 - **Static export by default** (`output: 'export'`, `out/`). `DOCKER_BUILD=true` switches to `standalone` (see Dockerfile/DOCKER.md). `BASE_PATH` sets a sub-path (GitHub Pages uses `/llka-verwaltung`); reference files in `public/` with `${process.env.NEXT_PUBLIC_BASE_PATH || ''}/file`.
 - The dashboard layout renders nothing until the auth check has run on the client, so providers and pages inside it never hydrate server HTML (lazy `useState` initialisers may read localStorage there).

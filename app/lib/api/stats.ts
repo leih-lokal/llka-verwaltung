@@ -6,19 +6,19 @@
 import { pb, getServerUrl } from '@/lib/pocketbase/client';
 
 interface MonthlyStats {
-  [month: string]: number;
+	[month: string]: number;
 }
 
 export interface StatsResponse {
-  new_customers_count: MonthlyStats;
-  active_customers_count: MonthlyStats;
-  rentals_count: MonthlyStats;
-  total_items: MonthlyStats;
+	new_customers_count: MonthlyStats;
+	active_customers_count: MonthlyStats;
+	rentals_count: MonthlyStats;
+	total_items: MonthlyStats;
 }
 
 interface CachedStats {
-  data: StatsResponse;
-  timestamp: number;
+	data: StatsResponse;
+	timestamp: number;
 }
 
 const CACHE_KEY = 'dashboard_stats_cache';
@@ -29,83 +29,83 @@ const CACHE_TTL = 60 * 60 * 1000; // 1 hour in milliseconds
  * other instance's stats until the cache expires
  */
 function getCacheKey(): string {
-  return `${CACHE_KEY}:${getServerUrl()}`;
+	return `${CACHE_KEY}:${getServerUrl()}`;
 }
 
 /**
  * Fetches stats from cache if valid, otherwise from API
  */
 export async function fetchStats(): Promise<StatsResponse> {
-  // Resolve the key up front: the response must be cached under the server
-  // it came from, even if the URL changes while the request is in flight
-  const cacheKey = getCacheKey();
+	// Resolve the key up front: the response must be cached under the server
+	// it came from, even if the URL changes while the request is in flight
+	const cacheKey = getCacheKey();
 
-  // Check cache first
-  const cached = getCachedStats(cacheKey);
-  if (cached) {
-    return cached;
-  }
+	// Check cache first
+	const cached = getCachedStats(cacheKey);
+	if (cached) {
+		return cached;
+	}
 
-  // Fetch from API using PocketBase client (handles auth automatically)
-  const data: StatsResponse = await pb.send('/api/stats', {
-    method: 'GET',
-  });
+	// Fetch from API using PocketBase client (handles auth automatically)
+	const data: StatsResponse = await pb.send('/api/stats', {
+		method: 'GET',
+	});
 
-  // Cache the response
-  setCachedStats(cacheKey, data);
+	// Cache the response
+	setCachedStats(cacheKey, data);
 
-  return data;
+	return data;
 }
 
 /**
  * Gets cached stats if still valid
  */
 function getCachedStats(cacheKey: string): StatsResponse | null {
-  if (typeof window === 'undefined') return null;
+	if (typeof window === 'undefined') return null;
 
-  try {
-    const cached = localStorage.getItem(cacheKey);
-    if (!cached) return null;
+	try {
+		const cached = localStorage.getItem(cacheKey);
+		if (!cached) return null;
 
-    const { data, timestamp } = JSON.parse(cached) as CachedStats;
-    const age = Date.now() - timestamp;
+		const { data, timestamp } = JSON.parse(cached) as CachedStats;
+		const age = Date.now() - timestamp;
 
-    // Return cached data if less than 1 hour old
-    if (age < CACHE_TTL) {
-      return data;
-    }
+		// Return cached data if less than 1 hour old
+		if (age < CACHE_TTL) {
+			return data;
+		}
 
-    // Cache expired, remove it
-    localStorage.removeItem(cacheKey);
-    return null;
-  } catch (error) {
-    console.error('Error reading stats cache:', error);
-    localStorage.removeItem(cacheKey);
-    return null;
-  }
+		// Cache expired, remove it
+		localStorage.removeItem(cacheKey);
+		return null;
+	} catch (error) {
+		console.error('Error reading stats cache:', error);
+		localStorage.removeItem(cacheKey);
+		return null;
+	}
 }
 
 /**
  * Saves stats to localStorage cache
  */
 function setCachedStats(cacheKey: string, data: StatsResponse): void {
-  if (typeof window === 'undefined') return;
+	if (typeof window === 'undefined') return;
 
-  try {
-    const cached: CachedStats = {
-      data,
-      timestamp: Date.now(),
-    };
-    localStorage.setItem(cacheKey, JSON.stringify(cached));
-  } catch (error) {
-    console.error('Error caching stats:', error);
-  }
+	try {
+		const cached: CachedStats = {
+			data,
+			timestamp: Date.now(),
+		};
+		localStorage.setItem(cacheKey, JSON.stringify(cached));
+	} catch (error) {
+		console.error('Error caching stats:', error);
+	}
 }
 
 /**
  * Clears the stats cache (useful for manual refresh)
  */
 export function clearStatsCache(): void {
-  if (typeof window === 'undefined') return;
-  localStorage.removeItem(getCacheKey());
+	if (typeof window === 'undefined') return;
+	localStorage.removeItem(getCacheKey());
 }

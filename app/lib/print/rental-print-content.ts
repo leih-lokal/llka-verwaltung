@@ -12,55 +12,55 @@ import { escapeHtml } from '@/lib/utils/html-escape';
 import type { RentalExpanded, Customer, Item } from '@/types';
 
 interface RentalPrintContentProps {
-  rental: RentalExpanded;
-  customer: Customer;
-  items: Item[];
-  instanceData: InstanceData;
-  deposit: number;
+	rental: RentalExpanded;
+	customer: Customer;
+	items: Item[];
+	instanceData: InstanceData;
+	deposit: number;
 }
 
 // Format date for print display
 function formatPrintDate(dateStr: string | undefined): string {
-  if (!dateStr) return '-';
-  try {
-    const date = localStringToDate(dateStr.split(/[T\s]/)[0]);
-    return date.toLocaleDateString('de-DE', {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    });
-  } catch {
-    return escapeHtml(dateStr);
-  }
+	if (!dateStr) return '-';
+	try {
+		const date = localStringToDate(dateStr.split(/[T\s]/)[0]);
+		return date.toLocaleDateString('de-DE', {
+			day: '2-digit',
+			month: 'long',
+			year: 'numeric',
+		});
+	} catch {
+		return escapeHtml(dateStr);
+	}
 }
 
 export function generateRentalPrintContent({
-  rental,
-  customer,
-  items,
-  instanceData,
-  deposit,
+	rental,
+	customer,
+	items,
+	instanceData,
+	deposit,
 }: RentalPrintContentProps): string {
-  // Calculate total copies
-  const totalCopies = items.reduce((sum, item) => {
-    return sum + getCopyCount(instanceData, item.id);
-  }, 0);
+	// Calculate total copies
+	const totalCopies = items.reduce((sum, item) => {
+		return sum + getCopyCount(instanceData, item.id);
+	}, 0);
 
-  // Generate items HTML
-  const itemsHtml = items
-    .map((item) => {
-      const copyCount = getCopyCount(instanceData, item.id);
-      const returnedCount = getReturnedCopyCount(
-        rental.returned_items,
-        item.id,
-      );
-      const stillOut = copyCount - returnedCount;
-      const depositPerCopy = item.deposit || 0;
-      const totalDeposit = depositPerCopy * copyCount;
-      const hasCopies = copyCount > 1;
-      const hasPartialReturn = returnedCount > 0;
+	// Generate items HTML
+	const itemsHtml = items
+		.map((item) => {
+			const copyCount = getCopyCount(instanceData, item.id);
+			const returnedCount = getReturnedCopyCount(
+				rental.returned_items,
+				item.id,
+			);
+			const stillOut = copyCount - returnedCount;
+			const depositPerCopy = item.deposit || 0;
+			const totalDeposit = depositPerCopy * copyCount;
+			const hasCopies = copyCount > 1;
+			const hasPartialReturn = returnedCount > 0;
 
-      return `
+			return `
       <tr>
         <td style="padding: 10px 12px; border-bottom: 1px solid #333; font-family: monospace; font-weight: 600;">
           #${String(item.iid).padStart(4, '0')}
@@ -79,10 +79,10 @@ export function generateRentalPrintContent({
         </td>
       </tr>
     `;
-    })
-    .join('');
+		})
+		.join('');
 
-  return `
+	return `
     <!DOCTYPE html>
     <html lang="de">
     <head>
@@ -269,25 +269,25 @@ export function generateRentalPrintContent({
             <div class="info-value">${formatPrintDate(rental.expected_on)}</div>
           </div>
           ${
-            rental.extended_on
-              ? `
+			rental.extended_on
+				? `
             <div class="info-item">
               <div class="info-label">Verlängert am</div>
               <div class="info-value">${formatPrintDate(rental.extended_on)}</div>
             </div>
           `
-              : ''
-          }
+				: ''
+		}
           ${
-            rental.returned_on
-              ? `
+			rental.returned_on
+				? `
             <div class="info-item">
               <div class="info-label">Zurückgegeben am</div>
               <div class="info-value">${formatPrintDate(rental.returned_on)}</div>
             </div>
           `
-              : ''
-          }
+				: ''
+		}
         </div>
       </div>
 
@@ -313,8 +313,8 @@ export function generateRentalPrintContent({
       </div>
 
       ${
-        rental.remark
-          ? `
+		rental.remark
+			? `
         <div class="section">
           <div class="note-box">
             <div class="note-label">Bemerkung:</div>
@@ -322,12 +322,13 @@ export function generateRentalPrintContent({
           </div>
         </div>
       `
-          : ''
+			: ''
       }
 
       ${
-        rental.returned_items && Object.keys(rental.returned_items).length > 0
-          ? `
+		rental.returned_items &&
+		Object.keys(rental.returned_items).length > 0
+			? `
         <div class="section">
           <div class="note-box" style="background: #fff3cd; border-left: 4px solid #ffc107;">
             <div class="note-label">Hinweis:</div>
@@ -335,7 +336,7 @@ export function generateRentalPrintContent({
           </div>
         </div>
       `
-          : ''
+			: ''
       }
 
       <div class="section">
@@ -346,15 +347,15 @@ export function generateRentalPrintContent({
             <div class="info-value">${escapeHtml(rental.employee) || '-'}</div>
           </div>
           ${
-            rental.employee_back
-              ? `
+			rental.employee_back
+				? `
             <div class="info-item">
               <div class="info-label">Rücknahme</div>
               <div class="info-value">${escapeHtml(rental.employee_back)}</div>
             </div>
           `
-              : ''
-          }
+				: ''
+		}
         </div>
       </div>
 

@@ -8,12 +8,12 @@ import { calculateDaysOverdue, calculateRentalStatus } from './formatting';
 
 /** Severity buckets for unreturned rentals, most urgent first */
 export type OverdueSeverity =
-  'severely_critical' | 'critical' | 'overdue' | 'due_today' | 'due_soon';
+	'severely_critical' | 'critical' | 'overdue' | 'due_today' | 'due_soon';
 
 /** The buckets for rentals that are past due */
 export type OverdueLevel = Extract<
-  OverdueSeverity,
-  'severely_critical' | 'critical' | 'overdue'
+	OverdueSeverity,
+	'severely_critical' | 'critical' | 'overdue'
 >;
 
 // Thresholds are the overdue page's (7+ / 3-6 / 1-2 days). The dashboard
@@ -27,9 +27,9 @@ export const DUE_SOON_DAYS = 3;
 
 /** Day range of each overdue level, for labels */
 export const OVERDUE_LEVEL_DAYS: Record<OverdueLevel, string> = {
-  severely_critical: `${SEVERELY_CRITICAL_DAYS}+ Tage`,
-  critical: `${CRITICAL_DAYS}-${SEVERELY_CRITICAL_DAYS - 1} Tage`,
-  overdue: `1-${CRITICAL_DAYS - 1} Tage`,
+	severely_critical: `${SEVERELY_CRITICAL_DAYS}+ Tage`,
+	critical: `${CRITICAL_DAYS}-${SEVERELY_CRITICAL_DAYS - 1} Tage`,
+	overdue: `1-${CRITICAL_DAYS - 1} Tage`,
 };
 
 /**
@@ -37,24 +37,26 @@ export const OVERDUE_LEVEL_DAYS: Record<OverdueLevel, string> = {
  * DUE_SOON_DAYS
  */
 export function getOverdueSeverity(rental: Rental): OverdueSeverity | null {
-  const status = calculateRentalStatus(rental);
-  const daysOverdue = calculateDaysOverdue(
-    rental.returned_on,
-    rental.expected_on,
-  );
+	const status = calculateRentalStatus(rental);
+	const daysOverdue = calculateDaysOverdue(
+		rental.returned_on,
+		rental.expected_on,
+	);
 
-  if (status === RentalStatus.Overdue) {
-    if (daysOverdue >= SEVERELY_CRITICAL_DAYS) return 'severely_critical';
-    if (daysOverdue >= CRITICAL_DAYS) return 'critical';
-    return 'overdue';
-  }
-  if (status === RentalStatus.DueToday) return 'due_today';
-  const isOpen =
-    status === RentalStatus.Active || status === RentalStatus.PartiallyReturned;
-  if (isOpen && daysOverdue < 0 && daysOverdue >= -DUE_SOON_DAYS) {
-    return 'due_soon';
-  }
-  return null;
+	if (status === RentalStatus.Overdue) {
+		if (daysOverdue >= SEVERELY_CRITICAL_DAYS)
+			return 'severely_critical';
+		if (daysOverdue >= CRITICAL_DAYS) return 'critical';
+		return 'overdue';
+	}
+	if (status === RentalStatus.DueToday) return 'due_today';
+	const isOpen =
+		status === RentalStatus.Active ||
+		status === RentalStatus.PartiallyReturned;
+	if (isOpen && daysOverdue < 0 && daysOverdue >= -DUE_SOON_DAYS) {
+		return 'due_soon';
+	}
+	return null;
 }
 
 /** Number of overdue rentals per level */

@@ -3,9 +3,9 @@ import { registerDestructor } from '@ember/destroyable';
 import type Owner from '@ember/owner';
 import { service } from '@ember/service';
 import {
-  getRealtimeConnectionState,
-  requestRealtimeReconnect,
-  subscribeRealtimeConnectionState,
+	getRealtimeConnectionState,
+	requestRealtimeReconnect,
+	subscribeRealtimeConnectionState,
 } from '@/lib/pocketbase/realtime';
 import type ToastService from '@/services/toast';
 import { ConnectionState } from '@/types';
@@ -16,44 +16,54 @@ import { ConnectionState } from '@/types';
  * nothing.
  */
 export default class RealtimeStatus extends Component {
-  @service declare toast: ToastService;
+	@service declare toast: ToastService;
 
-  // a new state replaces this toast; a reconnect dismisses only it
-  private current: { destroyMessage(): void } | null = null;
+	// a new state replaces this toast; a reconnect dismisses only it
+	private current: { destroyMessage(): void } | null = null;
 
-  constructor(owner: Owner, args: object) {
-    super(owner, args);
-    registerDestructor(this, subscribeRealtimeConnectionState(this.show));
-    // not during render: the toaster has read the queue by then
-    queueMicrotask(this.show);
-  }
+	constructor(owner: Owner, args: object) {
+		super(owner, args);
+		registerDestructor(
+			this,
+			subscribeRealtimeConnectionState(this.show),
+		);
+		// not during render: the toaster has read the queue by then
+		queueMicrotask(this.show);
+	}
 
-  private show = () => {
-    if (this.isDestroying) return;
-    const { state, error } = getRealtimeConnectionState();
+	private show = () => {
+		if (this.isDestroying) return;
+		const { state, error } = getRealtimeConnectionState();
 
-    if (state === ConnectionState.Error) {
-      this.replace({
-        type: 'error',
-        message: 'Echtzeit-Verbindung unterbrochen',
-        description: error || 'Keine Verbindung zum Server',
-        action: { label: 'Neu verbinden', onClick: requestRealtimeReconnect },
-        sticky: true,
-      });
-    } else if (state === ConnectionState.Disconnected) {
-      this.replace({
-        type: 'warning',
-        message: 'Verbindung getrennt',
-        description: 'Echtzeit-Updates sind deaktiviert',
-        timeout: 5000,
-      });
-    } else if (state === ConnectionState.Connected) {
-      this.replace(null);
-    }
-  };
+		if (state === ConnectionState.Error) {
+			this.replace({
+				type: 'error',
+				message: 'Echtzeit-Verbindung unterbrochen',
+				description:
+					error || 'Keine Verbindung zum Server',
+				action: {
+					label: 'Neu verbinden',
+					onClick: requestRealtimeReconnect,
+				},
+				sticky: true,
+			});
+		} else if (state === ConnectionState.Disconnected) {
+			this.replace({
+				type: 'warning',
+				message: 'Verbindung getrennt',
+				description:
+					'Echtzeit-Updates sind deaktiviert',
+				timeout: 5000,
+			});
+		} else if (state === ConnectionState.Connected) {
+			this.replace(null);
+		}
+	};
 
-  private replace(options: Parameters<ToastService['add']>[0] | null) {
-    this.current?.destroyMessage();
-    this.current = options ? this.toast.add(options).getFlashObject() : null;
-  }
+	private replace(options: Parameters<ToastService['add']>[0] | null) {
+		this.current?.destroyMessage();
+		this.current = options
+			? this.toast.add(options).getFlashObject()
+			: null;
+	}
 }

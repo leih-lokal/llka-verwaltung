@@ -12,21 +12,21 @@ const STORAGE_KEY = 'keyboard_shortcuts_single_key_enabled';
 let cachedEnabled: boolean | null = null;
 
 function readStored(): boolean {
-  try {
-    return localStorage.getItem(STORAGE_KEY) !== 'false';
-  } catch {
-    return true;
-  }
+	try {
+		return localStorage.getItem(STORAGE_KEY) !== 'false';
+	} catch {
+		return true;
+	}
 }
 
 /**
  * Whether single-key shortcuts are enabled (default: true).
  */
 export function areSingleKeyShortcutsEnabled(): boolean {
-  if (cachedEnabled === null) {
-    cachedEnabled = readStored();
-  }
-  return cachedEnabled;
+	if (cachedEnabled === null) {
+		cachedEnabled = readStored();
+	}
+	return cachedEnabled;
 }
 
 /**
@@ -34,14 +34,14 @@ export function areSingleKeyShortcutsEnabled(): boolean {
  * available; otherwise the choice holds for the rest of the session.
  */
 export function setSingleKeyShortcutsEnabled(enabled: boolean): void {
-  cachedEnabled = enabled;
-  try {
-    if (enabled) {
-      localStorage.removeItem(STORAGE_KEY);
-    } else {
-      localStorage.setItem(STORAGE_KEY, 'false');
-    }
-  } catch {
-    // storage unavailable: the in-memory value stays
-  }
+	cachedEnabled = enabled;
+	try {
+		if (enabled) {
+			localStorage.removeItem(STORAGE_KEY);
+		} else {
+			localStorage.setItem(STORAGE_KEY, 'false');
+		}
+	} catch {
+		// storage unavailable: the in-memory value stays
+	}
 }

@@ -6,8 +6,8 @@
 
 import type { EntityFilterConfig } from '@/lib/filters/filter-configs';
 import {
-  buildPocketBaseFilter,
-  type ActiveFilter,
+	buildPocketBaseFilter,
+	type ActiveFilter,
 } from '@/lib/filters/filter-utils';
 import { pb } from '@/lib/pocketbase/client';
 
@@ -17,95 +17,112 @@ import { pb } from '@/lib/pocketbase/client';
  * small ranges are enumerated. Returns null for ranges beyond safe integers.
  */
 function buildIidRangeCondition(
-  field: string,
-  min: number,
-  max: number,
-  isMultiValue: boolean,
+	field: string,
+	min: number,
+	max: number,
+	isMultiValue: boolean,
 ): string | null {
-  if (!Number.isSafeInteger(max)) return null;
-  if (!isMultiValue) {
-    return `(${field} >= ${min} && ${field} <= ${max})`;
-  }
-  if (max - min < 10) {
-    const values = Array.from(
-      { length: max - min + 1 },
-      (_, i) => `${field} ?= ${min + i}`,
-    );
-    return `(${values.join(' || ')})`;
-  }
-  return `(${field} ?>= ${min} && ${field} ?<= ${max})`;
+	if (!Number.isSafeInteger(max)) return null;
+	if (!isMultiValue) {
+		return `(${field} >= ${min} && ${field} <= ${max})`;
+	}
+	if (max - min < 10) {
+		const values = Array.from(
+			{ length: max - min + 1 },
+			(_, i) => `${field} ?= ${min + i}`,
+		);
+		return `(${values.join(' || ')})`;
+	}
+	return `(${field} ?>= ${min} && ${field} ?<= ${max})`;
 }
 
 export function buildListFilter(
-  activeFilters: ActiveFilter[],
-  searchQuery: string,
-  config: EntityFilterConfig,
+	activeFilters: ActiveFilter[],
+	searchQuery: string,
+	config: EntityFilterConfig,
 ): string {
-  const multiValueFields = config.multiValueFields ?? [];
-  let filterString = buildPocketBaseFilter(activeFilters, searchQuery, {
-    multiValueFields,
-  });
+	const multiValueFields = config.multiValueFields ?? [];
+	let filterString = buildPocketBaseFilter(activeFilters, searchQuery, {
+		multiValueFields,
+	});
 
-  if (searchQuery && searchQuery.trim()) {
-    const searchConditions: string[] = [];
-    const isMultiValue = (field: string) => multiValueFields.includes(field);
-    const isIidField = (field: string) =>
-      field === 'iid' || field.endsWith('.iid');
-    // field names come from the config; only the value is user input
-    const contains = (field: string, value: string) =>
-      pb.filter(`${field} ${isMultiValue(field) ? '?~' : '~'} {:q}`, {
-        q: value,
-      });
+	if (searchQuery && searchQuery.trim()) {
+		const searchConditions: string[] = [];
+		const isMultiValue = (field: string) =>
+			multiValueFields.includes(field);
+		const isIidField = (field: string) =>
+			field === 'iid' || field.endsWith('.iid');
+		// field names come from the config; only the value is user input
+		const contains = (field: string, value: string) =>
+			pb.filter(
+				`${field} ${isMultiValue(field) ? '?~' : '~'} {:q}`,
+				{
+					q: value,
+				},
+			);
 
-    // 37** matches the iids 3700–3799: each * is one digit
-    const wildcardMatch = searchQuery.match(/^(\d+)(\*+)$/);
-    // Leading zeros are ignored: 0451 finds 451
-    const numericMatch = searchQuery.match(/^0*(\d+)$/);
+		// 37** matches the iids 3700–3799: each * is one digit
+		const wildcardMatch = searchQuery.match(/^(\d+)(\*+)$/);
+		// Leading zeros are ignored: 0451 finds 451
+		const numericMatch = searchQuery.match(/^0*(\d+)$/);
 
-    if (wildcardMatch) {
-      const prefix = wildcardMatch[1];
-      const multiplier = Math.pow(10, wildcardMatch[2].length);
-      const minValue = parseInt(prefix, 10) * multiplier;
-      const maxValue = minValue + multiplier - 1;
+		if (wildcardMatch) {
+			const prefix = wildcardMatch[1];
+			const multiplier = Math.pow(
+				10,
+				wildcardMatch[2].length,
+			);
+			const minValue = parseInt(prefix, 10) * multiplier;
+			const maxValue = minValue + multiplier - 1;
 
-      config.searchFields.forEach((field) => {
-        if (isIidField(field)) {
-          const range = buildIidRangeCondition(
-            field,
-            minValue,
-            maxValue,
-            isMultiValue(field),
-          );
-          if (range) searchConditions.push(range);
-        } else {
-          searchConditions.push(contains(field, prefix));
-        }
-      });
-    } else if (numericMatch) {
-      const numericValue = parseInt(numericMatch[1], 10);
+			config.searchFields.forEach((field) => {
+				if (isIidField(field)) {
+					const range = buildIidRangeCondition(
+						field,
+						minValue,
+						maxValue,
+						isMultiValue(field),
+					);
+					if (range) searchConditions.push(range);
+				} else {
+					searchConditions.push(
+						contains(field, prefix),
+					);
+				}
+			});
+		} else if (numericMatch) {
+			const numericValue = parseInt(numericMatch[1], 10);
 
-      config.searchFields.forEach((field) => {
-        if (isIidField(field)) {
-          const op = isMultiValue(field) ? '?=' : '=';
-          searchConditions.push(`${field} ${op} ${numericValue}`);
-        } else {
-          searchConditions.push(contains(field, searchQuery));
-        }
-      });
-    } else {
-      config.searchFields.forEach((field) => {
-        searchConditions.push(contains(field, searchQuery));
-      });
-    }
+			config.searchFields.forEach((field) => {
+				if (isIidField(field)) {
+					const op = isMultiValue(field)
+						? '?='
+						: '=';
+					searchConditions.push(
+						`${field} ${op} ${numericValue}`,
+					);
+				} else {
+					searchConditions.push(
+						contains(field, searchQuery),
+					);
+				}
+			});
+		} else {
+			config.searchFields.forEach((field) => {
+				searchConditions.push(
+					contains(field, searchQuery),
+				);
+			});
+		}
 
-    // Function replacement: a string replacement would expand `$&` patterns
-    // of the search text
-    const searchFilter = `(${searchConditions.join(' || ')})`;
-    filterString = filterString.replace(
-      `__SEARCH__:"${searchQuery}"`,
-      () => searchFilter,
-    );
-  }
+		// Function replacement: a string replacement would expand `$&` patterns
+		// of the search text
+		const searchFilter = `(${searchConditions.join(' || ')})`;
+		filterString = filterString.replace(
+			`__SEARCH__:"${searchQuery}"`,
+			() => searchFilter,
+		);
+	}
 
-  return filterString;
+	return filterString;
 }

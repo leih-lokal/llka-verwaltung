@@ -4,10 +4,10 @@
  */
 
 import {
-  ConnectionState,
-  type RealtimeEvent,
-  type RealtimeAction,
-  type RealtimeConnectionInfo,
+	ConnectionState,
+	type RealtimeEvent,
+	type RealtimeAction,
+	type RealtimeConnectionInfo,
 } from '@/types';
 import { pb } from './client';
 
@@ -15,23 +15,25 @@ import { pb } from './client';
  * Format action for logging (e.g., 'create' -> 'created')
  */
 export function formatAction(action: RealtimeAction): string {
-  return `${action}d`;
+	return `${action}d`;
 }
 
 /**
  * Log subscription event to console (development only)
  */
 export function logRealtimeEvent<
-  T extends { id?: string; collectionName?: string },
+	T extends { id?: string; collectionName?: string },
 >(event: RealtimeEvent<T>, collectionName?: string): void {
-  if (import.meta.env.DEV) {
-    const collection =
-      collectionName || event.record.collectionName || 'unknown';
-    const recordId = event.record.id || 'unknown';
-    console.log(
-      `[Realtime] ${collection} ${recordId} was ${formatAction(event.action)}`,
-    );
-  }
+	if (import.meta.env.DEV) {
+		const collection =
+			collectionName ||
+			event.record.collectionName ||
+			'unknown';
+		const recordId = event.record.id || 'unknown';
+		console.log(
+			`[Realtime] ${collection} ${recordId} was ${formatAction(event.action)}`,
+		);
+	}
 }
 
 // ============================================================================
@@ -64,7 +66,7 @@ let subscribeFailed = false;
 let graceTimer: ReturnType<typeof setTimeout> | null = null;
 
 let connectionSnapshot: RealtimeConnectionInfo = {
-  state: ConnectionState.Connected,
+	state: ConnectionState.Connected,
 };
 const connectionListeners = new Set<() => void>();
 const reconnectListeners = new Set<() => void>();
@@ -72,39 +74,39 @@ const instrumentedServices = new WeakSet<object>();
 
 /** Hook onDisconnect of the current client's realtime service (once each). */
 function instrumentRealtimeService(): void {
-  const realtime = pb.realtime;
-  if (instrumentedServices.has(realtime)) return;
-  instrumentedServices.add(realtime);
+	const realtime = pb.realtime;
+	if (instrumentedServices.has(realtime)) return;
+	instrumentedServices.add(realtime);
 
-  const previous = realtime.onDisconnect;
-  realtime.onDisconnect = (subscriptions) => {
-    previous?.(subscriptions);
-    // Non-empty: interrupted by the network/server. Empty: we unsubscribed.
-    if (subscriptions.length > 0) {
-      dropped = true;
-    }
-    // The SDK calls this before it clears the connection; look afterwards.
-    queueMicrotask(refreshRealtimeConnectionState);
-  };
+	const previous = realtime.onDisconnect;
+	realtime.onDisconnect = (subscriptions) => {
+		previous?.(subscriptions);
+		// Non-empty: interrupted by the network/server. Empty: we unsubscribed.
+		if (subscriptions.length > 0) {
+			dropped = true;
+		}
+		// The SDK calls this before it clears the connection; look afterwards.
+		queueMicrotask(refreshRealtimeConnectionState);
+	};
 }
 
 function setConnectionSnapshot(next: RealtimeConnectionInfo): void {
-  if (
-    next.state === connectionSnapshot.state &&
-    next.error === connectionSnapshot.error &&
-    next.lastConnected === connectionSnapshot.lastConnected
-  ) {
-    return;
-  }
-  connectionSnapshot = next;
-  connectionListeners.forEach((listener) => listener());
+	if (
+		next.state === connectionSnapshot.state &&
+		next.error === connectionSnapshot.error &&
+		next.lastConnected === connectionSnapshot.lastConnected
+	) {
+		return;
+	}
+	connectionSnapshot = next;
+	connectionListeners.forEach((listener) => listener());
 }
 
 function clearGraceTimer(): void {
-  if (graceTimer !== null) {
-    clearTimeout(graceTimer);
-    graceTimer = null;
-  }
+	if (graceTimer !== null) {
+		clearTimeout(graceTimer);
+		graceTimer = null;
+	}
 }
 
 /**
@@ -112,73 +114,79 @@ function clearGraceTimer(): void {
  * relevant event (subscribe/unsubscribe, PB_CONNECT, disconnect).
  */
 export function refreshRealtimeConnectionState(): void {
-  instrumentRealtimeService();
-  const { lastConnected } = connectionSnapshot;
+	instrumentRealtimeService();
+	const { lastConnected } = connectionSnapshot;
 
-  if (pb.realtime.isConnected) {
-    clearGraceTimer();
-    disconnectedSince = null;
-    dropped = false;
-    subscribeFailed = false;
-    const stillConnected =
-      connectionSnapshot.state === ConnectionState.Connected &&
-      lastConnected !== undefined;
-    setConnectionSnapshot({
-      state: ConnectionState.Connected,
-      lastConnected: stillConnected ? lastConnected : new Date(),
-    });
-    return;
-  }
+	if (pb.realtime.isConnected) {
+		clearGraceTimer();
+		disconnectedSince = null;
+		dropped = false;
+		subscribeFailed = false;
+		const stillConnected =
+			connectionSnapshot.state ===
+				ConnectionState.Connected &&
+			lastConnected !== undefined;
+		setConnectionSnapshot({
+			state: ConnectionState.Connected,
+			lastConnected: stillConnected
+				? lastConnected
+				: new Date(),
+		});
+		return;
+	}
 
-  if (activeSubscriptions === 0) {
-    // Idle: nothing subscribed, so no connection is expected
-    clearGraceTimer();
-    disconnectedSince = null;
-    dropped = false;
-    return;
-  }
+	if (activeSubscriptions === 0) {
+		// Idle: nothing subscribed, so no connection is expected
+		clearGraceTimer();
+		disconnectedSince = null;
+		dropped = false;
+		return;
+	}
 
-  const now = Date.now();
-  disconnectedSince ??= now;
-  const elapsed = now - disconnectedSince;
+	const now = Date.now();
+	disconnectedSince ??= now;
+	const elapsed = now - disconnectedSince;
 
-  if (subscribeFailed || elapsed >= OUTAGE_GRACE_MS) {
-    clearGraceTimer();
-    setConnectionSnapshot({
-      state: ConnectionState.Error,
-      error: OUTAGE_MESSAGE,
-      lastConnected,
-    });
-    return;
-  }
+	if (subscribeFailed || elapsed >= OUTAGE_GRACE_MS) {
+		clearGraceTimer();
+		setConnectionSnapshot({
+			state: ConnectionState.Error,
+			error: OUTAGE_MESSAGE,
+			lastConnected,
+		});
+		return;
+	}
 
-  if (dropped) {
-    setConnectionSnapshot({ state: ConnectionState.Connecting, lastConnected });
-  }
-  // (Otherwise a connection is still being opened: no news yet.)
+	if (dropped) {
+		setConnectionSnapshot({
+			state: ConnectionState.Connecting,
+			lastConnected,
+		});
+	}
+	// (Otherwise a connection is still being opened: no news yet.)
 
-  if (graceTimer === null) {
-    graceTimer = setTimeout(() => {
-      graceTimer = null;
-      refreshRealtimeConnectionState();
-    }, OUTAGE_GRACE_MS - elapsed);
-  }
+	if (graceTimer === null) {
+		graceTimer = setTimeout(() => {
+			graceTimer = null;
+			refreshRealtimeConnectionState();
+		}, OUTAGE_GRACE_MS - elapsed);
+	}
 }
 
 /**
  * Register one active app subscription. Returns its release function.
  */
 export function trackRealtimeSubscription(): () => void {
-  activeSubscriptions += 1;
-  refreshRealtimeConnectionState();
+	activeSubscriptions += 1;
+	refreshRealtimeConnectionState();
 
-  let released = false;
-  return () => {
-    if (released) return;
-    released = true;
-    activeSubscriptions -= 1;
-    refreshRealtimeConnectionState();
-  };
+	let released = false;
+	return () => {
+		if (released) return;
+		released = true;
+		activeSubscriptions -= 1;
+		refreshRealtimeConnectionState();
+	};
 }
 
 /**
@@ -186,8 +194,8 @@ export function trackRealtimeSubscription(): () => void {
  * first connection was opened, which the SDK does not retry).
  */
 export function reportRealtimeSubscribeError(): void {
-  subscribeFailed = true;
-  refreshRealtimeConnectionState();
+	subscribeFailed = true;
+	refreshRealtimeConnectionState();
 }
 
 /**
@@ -197,42 +205,42 @@ export function reportRealtimeSubscribeError(): void {
  * and pages refetch through their onResubscribe callbacks.
  */
 export function requestRealtimeReconnect(): void {
-  subscribeFailed = false;
-  dropped = true;
-  disconnectedSince = null;
-  clearGraceTimer();
-  setConnectionSnapshot({
-    state: ConnectionState.Connecting,
-    lastConnected: connectionSnapshot.lastConnected,
-  });
-  reconnectGeneration += 1;
-  reconnectListeners.forEach((listener) => listener());
+	subscribeFailed = false;
+	dropped = true;
+	disconnectedSince = null;
+	clearGraceTimer();
+	setConnectionSnapshot({
+		state: ConnectionState.Connecting,
+		lastConnected: connectionSnapshot.lastConnected,
+	});
+	reconnectGeneration += 1;
+	reconnectListeners.forEach((listener) => listener());
 }
 
 /** useSyncExternalStore: current connection info */
 export function getRealtimeConnectionState(): RealtimeConnectionInfo {
-  return connectionSnapshot;
+	return connectionSnapshot;
 }
 
 /** useSyncExternalStore: connection info changes */
 export function subscribeRealtimeConnectionState(
-  listener: () => void,
+	listener: () => void,
 ): () => void {
-  connectionListeners.add(listener);
-  return () => {
-    connectionListeners.delete(listener);
-  };
+	connectionListeners.add(listener);
+	return () => {
+		connectionListeners.delete(listener);
+	};
 }
 
 /** useSyncExternalStore: counter bumped by requestRealtimeReconnect() */
 export function getRealtimeReconnectGeneration(): number {
-  return reconnectGeneration;
+	return reconnectGeneration;
 }
 
 /** useSyncExternalStore: reconnect requests */
 export function subscribeRealtimeReconnect(listener: () => void): () => void {
-  reconnectListeners.add(listener);
-  return () => {
-    reconnectListeners.delete(listener);
-  };
+	reconnectListeners.add(listener);
+	return () => {
+		reconnectListeners.delete(listener);
+	};
 }

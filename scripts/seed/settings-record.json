@@ -1,24 +1,24 @@
 {
-  "app_name": "leih.lokal",
-  "tagline": "Verwaltungssoftware",
-  "copyright_holder": "Bürgerstiftung Karlsruhe",
-  "show_powered_by": true,
-  "primary_color": "oklch(0.55 0.2 250)",
-  "id_format": "shit",
-  "id_padding": 4,
-  "reservations_enabled": true,
-  "setup_complete": true,
-  "opening_hours": [
-    ["mon", "15:00", "19:00"],
-    ["thu", "15:00", "19:00"],
-    ["fri", "15:00", "19:00"],
-    ["sat", "10:00", "14:00"]
-  ],
-  "image_compression": {
-    "enabled": true,
-    "max_dimension_px": 1600,
-    "quality": 82,
-    "output_format": "keep",
-    "skip_if_smaller_than_kb": 200
-  }
+	"app_name": "leih.lokal",
+	"tagline": "Verwaltungssoftware",
+	"copyright_holder": "Bürgerstiftung Karlsruhe",
+	"show_powered_by": true,
+	"primary_color": "oklch(0.55 0.2 250)",
+	"id_format": "shit",
+	"id_padding": 4,
+	"reservations_enabled": true,
+	"setup_complete": true,
+	"opening_hours": [
+		["mon", "15:00", "19:00"],
+		["thu", "15:00", "19:00"],
+		["fri", "15:00", "19:00"],
+		["sat", "10:00", "14:00"]
+	],
+	"image_compression": {
+		"enabled": true,
+		"max_dimension_px": 1600,
+		"quality": 82,
+		"output_format": "keep",
+		"skip_if_smaller_than_kb": 200
+	}
 }

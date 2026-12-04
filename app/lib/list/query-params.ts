@@ -10,10 +10,10 @@ import type RouterService from '@ember/routing/router-service';
 import type Transition from '@ember/routing/transition';
 
 export interface ListQueryParamHandlers {
-  /** Open the record with this id */
-  onOpen: (id: string) => void;
-  /** Open the create sheet */
-  onNew: () => void;
+	/** Open the record with this id */
+	onOpen: (id: string) => void;
+	/** Open the create sheet */
+	onNew: () => void;
 }
 
 /**
@@ -22,26 +22,29 @@ export interface ListQueryParamHandlers {
  * the page component's constructor.
  */
 export function watchListQueryParams(
-  parent: object,
-  router: RouterService,
-  routeName: string,
-  handlers: ListQueryParamHandlers,
+	parent: object,
+	router: RouterService,
+	routeName: string,
+	handlers: ListQueryParamHandlers,
 ) {
-  const apply = (params: Record<string, unknown> = {}) => {
-    const id = params['open'] ?? params['view'];
-    if (params['action'] === 'new') {
-      handlers.onNew();
-    } else if (typeof id === 'string') {
-      handlers.onOpen(id);
-    }
-  };
+	const apply = (params: Record<string, unknown> = {}) => {
+		const id = params['open'] ?? params['view'];
+		if (params['action'] === 'new') {
+			handlers.onNew();
+		} else if (typeof id === 'string') {
+			handlers.onOpen(id);
+		}
+	};
 
-  // A transition to the route while the page is shown creates no new page
-  const onRouteChange = (transition: Transition) => {
-    if (transition.to?.name === routeName) apply(transition.to.queryParams);
-  };
+	// A transition to the route while the page is shown creates no new page
+	const onRouteChange = (transition: Transition) => {
+		if (transition.to?.name === routeName)
+			apply(transition.to.queryParams);
+	};
 
-  apply(router.currentRoute?.queryParams);
-  router.on('routeDidChange', onRouteChange);
-  registerDestructor(parent, () => router.off('routeDidChange', onRouteChange));
+	apply(router.currentRoute?.queryParams);
+	router.on('routeDidChange', onRouteChange);
+	registerDestructor(parent, () =>
+		router.off('routeDidChange', onRouteChange),
+	);
 }

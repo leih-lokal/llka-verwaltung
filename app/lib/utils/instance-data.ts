@@ -15,10 +15,10 @@ export type InstanceData = Record<string, number>;
  * @returns Copy count (defaults to 1 if not found)
  */
 export function getCopyCount(
-  requestedCopies: InstanceData | undefined,
-  itemId: string,
+	requestedCopies: InstanceData | undefined,
+	itemId: string,
 ): number {
-  return requestedCopies?.[itemId] || 1;
+	return requestedCopies?.[itemId] || 1;
 }
 
 /**
@@ -29,14 +29,14 @@ export function getCopyCount(
  * @returns New requested_copies object with updated count
  */
 export function setCopyCount(
-  requestedCopies: InstanceData | undefined,
-  itemId: string,
-  count: number,
+	requestedCopies: InstanceData | undefined,
+	itemId: string,
+	count: number,
 ): InstanceData {
-  return {
-    ...(requestedCopies || {}),
-    [itemId]: count,
-  };
+	return {
+		...(requestedCopies || {}),
+		[itemId]: count,
+	};
 }
 
 /**
@@ -46,10 +46,10 @@ export function setCopyCount(
  * @returns New requested_copies object without the specified item
  */
 export function removeCopyCount(
-  requestedCopies: InstanceData | undefined,
-  itemId: string,
+	requestedCopies: InstanceData | undefined,
+	itemId: string,
 ): InstanceData {
-  const newData = { ...(requestedCopies || {}) };
-  delete newData[itemId];
-  return newData;
+	const newData = { ...(requestedCopies || {}) };
+	delete newData[itemId];
+	return newData;
 }
