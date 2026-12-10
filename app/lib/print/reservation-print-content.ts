@@ -14,7 +14,8 @@ import type { ReservationExpanded } from '@/types';
 export function generateReservationPrintContent(
 	reservations: ReservationExpanded[],
 ): string {
-	const today = formatDate(new Date());
+	// The checklist is German whatever the UI language, like the receipts
+	const today = formatDate(new Date(), undefined, 'de-de');
 
 	// Generate HTML for each reservation - compact single-line format
 	const reservationsHtml = reservations

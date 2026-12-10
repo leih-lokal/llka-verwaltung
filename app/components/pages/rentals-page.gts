@@ -46,19 +46,28 @@ import Coins from '~icons/lucide/coins';
 import Plus from '~icons/lucide/plus';
 import Smile from '~icons/lucide/smile';
 import Wallet from '~icons/lucide/wallet';
+import { t } from 'ember-intl';
+import { translate } from '@/lib/i18n';
 
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['customer', 'rented_on'];
 
-const HEADER_LABELS: Record<string, string> = {
-	customer: 'Nutzer',
-	items: 'Gegenstände',
-	rented_on: 'Ausgeliehen',
-	expected_on: 'Erwartet',
-	returned_on: 'Zurück',
-	extended_on: 'Verlängert',
-	remark: 'Bemerkung',
-};
+/** Columns with a text header (rentals.header.<column>) */
+const TEXT_HEADER_COLUMNS = new Set([
+	'customer',
+	'items',
+	'rented_on',
+	'expected_on',
+	'returned_on',
+	'extended_on',
+	'remark',
+]);
+
+function headerLabel(id: string) {
+	return TEXT_HEADER_COLUMNS.has(id)
+		? translate(`rentals.header.${id.replace(/_/g, '-')}`)
+		: undefined;
+}
 
 const SEARCH_DEBOUNCE_MS = 500;
 const PER_PAGE = 50;
@@ -251,7 +260,7 @@ export class RentalsPage extends Component {
 			this.error =
 				err instanceof Error
 					? err.message
-					: 'Fehler beim Laden der Leihvorgänge';
+					: translate('rentals.list.load-error');
 		} finally {
 			if (!isStale()) {
 				this.isLoading = false;
@@ -315,7 +324,7 @@ export class RentalsPage extends Component {
 			const direction = this.sort.direction(id);
 			return {
 				id,
-				label: HEADER_LABELS[id],
+				label: headerLabel(id),
 				direction,
 				ariaSort: ariaSort(direction),
 			};
@@ -404,7 +413,7 @@ export class RentalsPage extends Component {
 			this.selectedRental = null;
 			this.sourceReservationId = undefined;
 			this.toast.warning(
-				'Daten konnten nicht vorausgefüllt werden',
+				translate('rentals.list.prefill-error'),
 			);
 		}
 		this.isSheetOpen = true;
@@ -441,7 +450,7 @@ export class RentalsPage extends Component {
 						{{on "click" this.newRental}}
 					>
 						<Plus class="size-4 mr-2" />
-						Neu
+						{{t "common.new"}}
 					</Button>
 					<FilterPopover
 						@open={{this.filters.isFilterPopoverOpen}}
@@ -459,7 +468,9 @@ export class RentalsPage extends Component {
 							<SearchBar
 								@value={{this.searchQuery}}
 								@onChange={{this.setSearchQuery}}
-								@placeholder="Leihvorgänge suchen..."
+								@placeholder={{t
+									"rentals.list.search"
+								}}
 								@disabled={{this.isLoading}}
 								@filters={{this.filters.activeFilters}}
 								@onRemoveFilter={{this.filters.removeFilter}}
@@ -493,21 +504,24 @@ export class RentalsPage extends Component {
 							aria-hidden="true"
 							class="h-8 w-8 animate-spin border-4 border-primary border-t-transparent"
 						></div>
-						<span
-							class="sr-only"
-						>Lädt…</span>
+						<span class="sr-only">{{t
+								"common.loading"
+							}}</span>
 					</div>
 				{{else if this.error}}
 					<div class="text-center py-8">
 						<p
 							class="text-destructive font-medium"
-						>Fehler: {{this.error}}</p>
+						>{{t
+								"common.error"
+								error=this.error
+							}}</p>
 						<p
 							class="text-sm text-muted-foreground mt-2"
 						>
-							Bitte überprüfen Sie
-							Ihre
-							PocketBase-Verbindung
+							{{t
+								"common.connection-hint"
+							}}
 						</p>
 					</div>
 				{{else if this.rows.length}}
@@ -529,7 +543,9 @@ export class RentalsPage extends Component {
 									}}
 										<th
 											class={{this.headerCellClass}}
-											title="Status"
+											title={{t
+												"rentals.header.status"
+											}}
 										>
 											<BadgeCheck
 												class="size-4"
@@ -549,7 +565,9 @@ export class RentalsPage extends Component {
 												type="button"
 												disabled={{this.isLoading}}
 												class="flex items-center gap-1 hover:text-primary transition-colors"
-												title="Kaution"
+												title={{t
+													"rentals.header.deposit"
+												}}
 												{{on
 													"click"
 													(fn
@@ -577,7 +595,9 @@ export class RentalsPage extends Component {
 												type="button"
 												disabled={{this.isLoading}}
 												class="flex items-center gap-1 hover:text-primary transition-colors"
-												title="Kaution zurück"
+												title={{t
+													"rentals.header.deposit-back"
+												}}
 												{{on
 													"click"
 													(fn
@@ -602,7 +622,9 @@ export class RentalsPage extends Component {
 											aria-sort={{cell.ariaSort}}
 										>
 											<SortableHeader
-												@ariaLabel="Mitarbeiter Ausgabe"
+												@ariaLabel={{t
+													"rentals.header.employee"
+												}}
 												@sortDirection={{cell.direction}}
 												@onSort={{fn
 													this.sort.toggle
@@ -633,7 +655,9 @@ export class RentalsPage extends Component {
 											aria-sort={{cell.ariaSort}}
 										>
 											<SortableHeader
-												@ariaLabel="Mitarbeiter Rücknahme"
+												@ariaLabel={{t
+													"rentals.header.employee-back"
+												}}
 												@sortDirection={{cell.direction}}
 												@onSort={{fn
 													this.sort.toggle
@@ -788,8 +812,11 @@ export class RentalsPage extends Component {
 																	<span
 																		class="ml-1 text-xs font-semibold text-green-800"
 																	>
-																		{{~entry.returnedCount}}/{{entry.copyCount}}
-																		zurück{{~! ~}}
+																		{{~t
+																			"rentals.list.partly-returned"
+																			returned=entry.returnedCount
+																			total=entry.copyCount
+																		~}}
 																	</span>
 																{{~/if~}}
 																{{#if
@@ -801,14 +828,18 @@ export class RentalsPage extends Component {
 																	/>
 																	<span
 																		class="sr-only"
-																	>zurückgegeben</span>
+																	>{{t
+																			"rentals.list.returned"
+																		}}</span>
 																{{~/if~}}
 															</span>
 														{{/each}}
 													</div>
 												{{else}}
-													{{row.rental.items.length}}
-													Gegenstände
+													{{t
+														"rentals.list.item-count"
+														count=row.rental.items.length
+													}}
 												{{/if}}
 											</td>
 										{{else if
@@ -1014,8 +1045,9 @@ export class RentalsPage extends Component {
 								<span
 									class="ml-2 text-sm text-muted-foreground"
 								>
-									Lädt
-									mehr...
+									{{t
+										"common.loading-more"
+									}}
 								</span>
 							</div>
 						{{/if}}
@@ -1026,9 +1058,9 @@ export class RentalsPage extends Component {
 							<p
 								class="text-sm text-muted-foreground"
 							>
-								Alle
-								Leihvorgänge
-								geladen
+								{{t
+									"rentals.list.all-loaded"
+								}}
 							</p>
 						</div>
 					{{/if}}

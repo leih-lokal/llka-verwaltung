@@ -80,6 +80,7 @@ import Tag from '~icons/lucide/tag';
 import Trash2Icon from '~icons/lucide/trash-2';
 import UploadIcon from '~icons/lucide/upload';
 import XIcon from '~icons/lucide/x';
+import { t } from 'ember-intl';
 import { currentLocale } from '@/lib/i18n';
 
 export interface ItemDetailSheetSignature {
@@ -1786,7 +1787,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										{{else}}
 											<span
 												class="text-base text-muted-foreground"
-											>Keine</span>
+											>{{t
+													"common.none"
+												}}</span>
 										{{/each}}
 									</div>
 								</div>

@@ -38,7 +38,7 @@ import { itemsFilterConfig } from '@/lib/filters/filter-configs';
 import { buildRecordInListFilter } from '@/lib/filters/filter-utils';
 import { buildListFilter } from '@/lib/items/list-filter';
 import { ColumnVisibility, ListSort } from '@/lib/list/column-visibility';
-import { ListFilters, type ActiveFilter } from '@/lib/list/filters';
+import { ListFilters, type FilterSpec } from '@/lib/list/filters';
 import { watchListQueryParams } from '@/lib/list/query-params';
 import { collections, pb } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
@@ -52,37 +52,54 @@ import History from '~icons/lucide/history';
 import ImageIcon from '~icons/lucide/image';
 import Plus from '~icons/lucide/plus';
 import Wrench from '~icons/lucide/wrench';
-import { currentLocale } from '@/lib/i18n';
+import { t } from 'ember-intl';
+import { currentLocale, translate } from '@/lib/i18n';
 
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['iid', 'name'];
 
-const HEADER_LABELS: Record<string, string> = {
-	iid: 'ID',
-	name: 'Name',
-	brand: 'Marke',
-	model: 'Modell',
-	category: 'Kategorie',
-	status: 'Status',
-	msrp: 'UVP',
-	description: 'Beschreibung',
-	packaging: 'Verpackung',
-	manual: 'Anleitung',
-	internal_note: 'Interne Notiz',
-	added_on: 'Hinzugefügt',
+/** Columns with a text header (the column label) */
+const TEXT_HEADER_COLUMNS = new Set([
+	'iid',
+	'name',
+	'brand',
+	'model',
+	'category',
+	'status',
+	'msrp',
+	'description',
+	'packaging',
+	'manual',
+	'internal_note',
+	'added_on',
+]);
+
+/** Columns with an icon header, and the key of its tooltip */
+const ICON_HEADER_TITLE_KEYS: Record<string, string> = {
+	deposit: 'items.list.deposit-title',
+	parts: 'items.column.parts',
+	copies: 'items.column.copies',
 };
 
-const ICON_HEADER_TITLES: Record<string, string> = {
-	deposit: 'Kaution/Tara',
-	parts: 'Teile',
-	copies: 'Exemplare',
-};
+function headerLabel(id: string) {
+	return TEXT_HEADER_COLUMNS.has(id)
+		? translate(`items.column.${id.replace(/_/g, '-')}`)
+		: undefined;
+}
+
+function iconTitle(id: string) {
+	const key = ICON_HEADER_TITLE_KEYS[id];
+	return key ? translate(key) : undefined;
+}
 
 const SEARCH_DEBOUNCE_MS = 500;
 const PER_PAGE = 50;
 
 function openLabel(item: Item) {
-	return `Gegenstand ${String(item.iid).padStart(4, '0')} ${item.name} öffnen`;
+	return translate('items.list.open-row', {
+		iid: String(item.iid).padStart(4, '0'),
+		name: item.name,
+	});
 }
 
 function rowClass(item: Item) {
@@ -159,7 +176,6 @@ export class ItemsPage extends Component {
 				field: 'status',
 				operator: '!=',
 				value: 'deleted',
-				label: 'Status: NICHT Gelöscht',
 				exclude: true,
 			},
 		],
@@ -326,7 +342,7 @@ export class ItemsPage extends Component {
 			this.error =
 				err instanceof Error
 					? err.message
-					: 'Fehler beim Laden der Gegenstände';
+					: translate('items.list.load-error');
 		} finally {
 			if (!isStale()) {
 				this.isLoading = false;
@@ -366,7 +382,7 @@ export class ItemsPage extends Component {
 		return () => observer.disconnect();
 	});
 
-	addFilter = (filter: Omit<ActiveFilter, 'id'>) => {
+	addFilter = (filter: FilterSpec) => {
 		this.reloadIfFiltersChange(() =>
 			this.filters.addFilter(filter),
 		);
@@ -400,8 +416,8 @@ export class ItemsPage extends Component {
 			const direction = this.sort.direction(id);
 			return {
 				id,
-				label: HEADER_LABELS[id],
-				iconTitle: ICON_HEADER_TITLES[id],
+				label: headerLabel(id),
+				iconTitle: iconTitle(id),
 				direction,
 				ariaSort: ariaSort(direction),
 			};
@@ -463,7 +479,7 @@ export class ItemsPage extends Component {
 						{{on "click" this.newItem}}
 					>
 						<Plus class="size-4 mr-2" />
-						Neu
+						{{t "common.new"}}
 					</Button>
 					<FilterPopover
 						@open={{this.filters.isFilterPopoverOpen}}
@@ -481,7 +497,9 @@ export class ItemsPage extends Component {
 							<SearchBar
 								@value={{this.searchQuery}}
 								@onChange={{this.setSearchQuery}}
-								@placeholder="Gegenstände suchen..."
+								@placeholder={{t
+									"items.list.search"
+								}}
 								@disabled={{this.isLoading}}
 								@filters={{this.filters.activeFilters}}
 								@onRemoveFilter={{this.removeFilter}}
@@ -515,21 +533,24 @@ export class ItemsPage extends Component {
 							aria-hidden="true"
 							class="h-8 w-8 animate-spin border-4 border-primary border-t-transparent"
 						></div>
-						<span
-							class="sr-only"
-						>Lädt…</span>
+						<span class="sr-only">{{t
+								"common.loading"
+							}}</span>
 					</div>
 				{{else if this.error}}
 					<div class="text-center py-8">
 						<p
 							class="text-destructive font-medium"
-						>Fehler: {{this.error}}</p>
+						>{{t
+								"common.error"
+								error=this.error
+							}}</p>
 						<p
 							class="text-sm text-muted-foreground mt-2"
 						>
-							Bitte überprüfen Sie
-							Ihre
-							PocketBase-Verbindung
+							{{t
+								"common.connection-hint"
+							}}
 						</p>
 					</div>
 				{{else if this.items.length}}
@@ -554,7 +575,9 @@ export class ItemsPage extends Component {
 										>
 											<span
 												class="text-sm font-medium"
-											>Bild</span>
+											>{{t
+													"items.column.images"
+												}}</span>
 										</th>
 									{{else if
 										(eq
@@ -564,7 +587,9 @@ export class ItemsPage extends Component {
 									}}
 										<th
 											class={{this.headerCellClass}}
-											title="Gesamt Ausleihen"
+											title={{t
+												"items.list.total-rentals-title"
+											}}
 										>
 											<History
 												class="size-4"
@@ -1072,8 +1097,9 @@ export class ItemsPage extends Component {
 								<span
 									class="ml-2 text-sm text-muted-foreground"
 								>
-									Lädt
-									mehr...
+									{{t
+										"common.loading-more"
+									}}
 								</span>
 							</div>
 						{{/if}}
@@ -1084,8 +1110,9 @@ export class ItemsPage extends Component {
 							<p
 								class="text-sm text-muted-foreground"
 							>
-								Alle Gegenstände
-								geladen
+								{{t
+									"items.list.all-loaded"
+								}}
 							</p>
 						</div>
 					{{/unless}}

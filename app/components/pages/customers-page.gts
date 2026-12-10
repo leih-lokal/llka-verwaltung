@@ -30,7 +30,7 @@ import { buildListFilter } from '@/lib/customers/list-filter';
 import { customersFilterConfig } from '@/lib/filters/filter-configs';
 import { buildRecordInListFilter } from '@/lib/filters/filter-utils';
 import { ColumnVisibility, ListSort } from '@/lib/list/column-visibility';
-import { ListFilters, type ActiveFilter } from '@/lib/list/filters';
+import { ListFilters, type FilterSpec } from '@/lib/list/filters';
 import { watchListQueryParams } from '@/lib/list/query-params';
 import { collections } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
@@ -372,7 +372,7 @@ export class CustomersPage extends Component {
 			this.reloadFirstPage();
 	}
 
-	addFilter = (filter: Omit<ActiveFilter, 'id'>) =>
+	addFilter = (filter: FilterSpec) =>
 		this.reloadIfFiltersChanged(() =>
 			this.filters.addFilter(filter),
 		);

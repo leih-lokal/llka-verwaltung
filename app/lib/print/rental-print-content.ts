@@ -11,6 +11,9 @@ import { getReturnedCopyCount } from '@/lib/utils/partial-returns';
 import { escapeHtml } from '@/lib/utils/html-escape';
 import type { RentalExpanded, Customer, Item } from '@/types';
 
+/** Receipts go to the user and stay German whatever the UI language */
+const RECEIPT_LOCALE = 'de-de';
+
 interface RentalPrintContentProps {
 	rental: RentalExpanded;
 	customer: Customer;
@@ -75,7 +78,7 @@ export function generateRentalPrintContent({
           ${hasPartialReturn ? `<br><span style="font-size: 0.85em; font-weight: 600; color: #16a34a;">${escapeHtml(returnedCount)} zurück, ${escapeHtml(stillOut)} noch aus</span>` : ''}
         </td>
         <td style="padding: 10px 12px; border-bottom: 1px solid #333; text-align: right; font-weight: 600;">
-          ${formatCurrency(totalDeposit)}
+          ${formatCurrency(totalDeposit, RECEIPT_LOCALE)}
         </td>
       </tr>
     `;
@@ -306,7 +309,7 @@ export function generateRentalPrintContent({
             ${itemsHtml}
             <tr class="total-row">
               <td colspan="3" style="text-align: right;">Gesamt Pfand:</td>
-              <td style="text-align: right; font-size: 14pt;">${formatCurrency(deposit)}</td>
+              <td style="text-align: right; font-size: 14pt;">${formatCurrency(deposit, RECEIPT_LOCALE)}</td>
             </tr>
           </tbody>
         </table>

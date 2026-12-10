@@ -10,8 +10,9 @@ export default class ApplicationRoute extends Route {
 	beforeModel() {
 		this.intl.addTranslations('de-de', translationsForDeDe);
 		this.intl.addTranslations('en-us', translationsForEnUs);
-		// setLocale also sets <html lang>
-		this.intl.setLocale([detectLocale()]);
+		// Connect first, so translate()/currentLocale() never see an
+		// unconnected service; setLocale also sets <html lang>
 		connectIntl(this.intl);
+		this.intl.setLocale([detectLocale()]);
 	}
 }

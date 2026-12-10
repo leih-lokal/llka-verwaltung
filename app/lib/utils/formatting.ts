@@ -67,17 +67,22 @@ const DATE_PATTERNS: Record<AppLocale, { date: string; dateTime: string }> = {
 
 /**
  * Format a date in the UI locale (03.12.2026 / 12/03/2026), or with an
- * explicit date-fns pattern.
+ * explicit date-fns pattern. `locale` overrides the UI locale (receipts are
+ * always German).
  */
-export function formatDate(date: string | Date, formatStr?: string): string {
+export function formatDate(
+	date: string | Date,
+	formatStr?: string,
+	locale: AppLocale = currentLocale(),
+): string {
 	try {
 		const dateObj =
 			typeof date === 'string' ? parseISO(date) : date;
 		return format(
 			dateObj,
-			formatStr ?? DATE_PATTERNS[currentLocale()].date,
+			formatStr ?? DATE_PATTERNS[locale].date,
 			{
-				locale: dateFnsLocale(),
+				locale: dateFnsLocale(locale),
 			},
 		);
 	} catch {
@@ -93,10 +98,13 @@ export function formatDateTime(date: string | Date): string {
 }
 
 /**
- * Format currency to EUR in the UI locale (12,50 € / €12.50)
+ * Format currency to EUR in the UI locale (12,50 € / €12.50), or in `locale`
  */
-export function formatCurrency(amount: number): string {
-	return new Intl.NumberFormat(currentLocale(), {
+export function formatCurrency(
+	amount: number,
+	locale: AppLocale = currentLocale(),
+): string {
+	return new Intl.NumberFormat(locale, {
 		style: 'currency',
 		currency: 'EUR',
 	}).format(amount);

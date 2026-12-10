@@ -12,6 +12,8 @@ import type { ActiveFilter } from '@/lib/list/filters';
 import { FilterChip } from './filter-chip';
 import Search from '~icons/lucide/search';
 import SlidersHorizontal from '~icons/lucide/sliders-horizontal';
+import { t } from 'ember-intl';
+import { translate } from '@/lib/i18n';
 
 export interface SearchBarSignature {
 	Args: {
@@ -36,7 +38,7 @@ export class SearchBar extends Component<SearchBarSignature> {
 	@tracked isFocused = false;
 
 	get placeholder() {
-		return this.args.placeholder ?? 'Suchen...';
+		return this.args.placeholder ?? translate('filters.search');
 	}
 
 	// A placeholder is no label: it disappears on input and isn't reliably announced
@@ -144,9 +146,9 @@ export class SearchBar extends Component<SearchBarSignature> {
 					}}
 				>
 					<SlidersHorizontal class="h-4 w-4" />
-					<span
-						class="text-xs font-medium"
-					>Filter</span>
+					<span class="text-xs font-medium">{{t
+							"filters.button"
+						}}</span>
 					{{#if @filterCount}}
 						<span
 							class="ml-0.5 text-xs font-medium"

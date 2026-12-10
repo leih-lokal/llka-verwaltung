@@ -6,6 +6,18 @@ category:
   kitchen: Kitchen
   leisure: Leisure
   other: Other
+columns:
+  button: Columns
+  cancelled: "Move cancelled. Column {column} stays in place."
+  dropped: "Column {column} dropped."
+  instructions: To move the column, press Space or Enter, move it with the arrow keys and drop it with Space or Enter. Escape cancels.
+  move: "Move column {column}"
+  moved: "Column {column} is now at {other}."
+  picked-up: "Column {column} picked up."
+  reset-order: Reset order
+  reset-visibility: Reset visibility
+  title: Customize columns
+  vertical-dividers: Vertical dividers
 common:
   back: Back
   cancel: Cancel
@@ -18,6 +30,7 @@ common:
   loading-more: Loading more...
   new: New
   "no": "No"
+  none: None
   print: Print
   save: Save
   saving: Saving...
@@ -208,6 +221,38 @@ empty-state:
   reservations:
     prompt: Create a new reservation to get started.
     title: No reservations yet
+filters:
+  button: Filter
+  chip:
+    excluded: "{field}: NOT {value}"
+    range: "{from} - {to}"
+    remove: Remove filter
+    value: "{field}: {value}"
+  placeholder:
+    amount: Amount
+    choose-date: Choose date
+    count: Number
+    enter-name: Enter name
+  popover:
+    apply: Apply
+    clear-all: Clear all
+    custom-range: Custom range
+    excluded: (excluded)
+    from: From
+    tab:
+      category: Category
+      date: Date
+      status: Status
+      text: Text
+      value: Value
+    title: Filters
+    to: To
+  preset:
+    last_week: Last week
+    this_week: This week
+    today: Today
+    yesterday: Yesterday
+  search: Search...
 help-panel:
   hide: Hide help
   label: Help
@@ -315,6 +360,39 @@ item-analytics:
       too-new: Too new to assess
       watch: Watch
     title: Underutilized items
+items:
+  column:
+    added-on: Added
+    brand: Brand
+    category: Category
+    copies: Copies
+    deposit: Deposit
+    description: Description
+    iid: ID
+    images: Image
+    internal-note: Internal note
+    manual: Manual
+    model: Model
+    msrp: MSRP
+    name: Name
+    packaging: Packaging
+    parts: Parts
+    status: Status
+    total-rentals: All rentals
+  filter:
+    added-on: Added
+    category: Category
+    copies: Number of copies
+    deposit: Deposit
+    highlight-color: Highlight
+    status: Status
+  list:
+    all-loaded: All items loaded
+    deposit-title: Deposit/tare
+    load-error: Error loading the items
+    open-row: "Open item {iid} {name}"
+    search: Search items...
+    total-rentals-title: Total rentals
 label-designer:
   action:
     download-error-jpg: Error downloading the JPG files
@@ -387,11 +465,20 @@ login:
   success: Signed in successfully
   username: Username
 logs:
+  column:
+    created: Timestamp
+    level: Level
+    message: Message
+    method: Request type
   connection-hint: Please check your PocketBase connection
-  default-filter: "Request type: none (non-REST)"
   empty: No logs found
   endpoint: "Endpoint:"
   error: "Error: {error}"
+  filter:
+    created: Created
+    level: Level
+    method-none: None (non-REST)
+    request-method: Request type
   level:
     error: Error
     info: Info
@@ -511,6 +598,91 @@ overdue:
     total: Total overdue
   subtitle: Focused workspace for managing overdue rentals
   title: Overdue rentals
+rentals:
+  column:
+    customer: User
+    deposit: Deposit given
+    deposit-back: Deposit returned
+    employee: Staff (checkout)
+    employee-back: Staff (return)
+    expected-on: Due
+    extended-on: Extended on
+    items: Items
+    remark: Remark
+    rented-on: Rented
+    returned-on: Returned
+    status: Status
+  filter:
+    deposit: Deposit
+    employee: Staff (checkout)
+    employee-back: Staff (return)
+    expected-on: Due
+    rented-on: Rented
+    returned-on: Returned
+    status: Status
+  header:
+    customer: User
+    deposit: Deposit
+    deposit-back: Deposit returned
+    employee: Staff (checkout)
+    employee-back: Staff (return)
+    expected-on: Due
+    extended-on: Extended
+    items: Items
+    remark: Remark
+    rented-on: Rented
+    returned-on: Returned
+    status: Status
+  list:
+    all-loaded: All rentals loaded
+    item-count: "{count, plural, one {# item} other {# items}}"
+    load-error: Error loading the rentals
+    open-row: "Open rental of {iid} {name} from {date}"
+    open-row-no-customer: "Open rental from {date}"
+    partly-returned: "{returned}/{total} back"
+    prefill-error: The data could not be prefilled
+    returned: returned
+    search: Search rentals...
+reservations:
+  column:
+    actions: Actions
+    comments: Comments
+    customer-email: Email
+    customer-iid: User ID
+    customer-name: User
+    customer-phone: Phone
+    is-new-customer: New user?
+    items: Items
+    on-premises: On site
+    otp: OTP
+    pickup: Pickup date
+    status: Status
+  filter:
+    done: Status
+    done-false: Open
+    done-true: Done
+    is-new-customer: User type
+    new-customer-false: Existing user
+    new-customer-true: Townie
+    pickup: Pickup
+  header:
+    comments: Comments
+    customer-email: Email
+    customer-iid: User ID
+    customer-name: User
+    customer-phone: Phone
+    items: Items
+    on-premises: On site
+    pickup: Pickup
+    status: Status
+  list:
+    all-loaded: All reservations loaded
+    convert: Convert to rental
+    item-count: "{count, plural, one {# item} other {# items}}"
+    load-error: Error loading the reservations
+    no-email: No email
+    open-row: "Open reservation of {who} (pickup {pickup})"
+    search: Search reservations...
 settings:
   appearance:
     color-description: The main color of the application. Used for accents, buttons and highlights.

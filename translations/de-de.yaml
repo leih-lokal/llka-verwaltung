@@ -6,6 +6,18 @@ category:
   kitchen: Küche
   leisure: Freizeit
   other: Sonstige
+columns:
+  button: Spalten
+  cancelled: "Verschieben abgebrochen. Spalte {column} bleibt an ihrem Platz."
+  dropped: "Spalte {column} abgelegt."
+  instructions: Zum Verschieben der Spalte Leertaste oder Enter drücken, mit den Pfeiltasten verschieben und mit Leertaste oder Enter ablegen. Escape bricht ab.
+  move: "Spalte {column} verschieben"
+  moved: "Spalte {column} ist jetzt bei {other}."
+  picked-up: "Spalte {column} aufgenommen."
+  reset-order: Reihenfolge zurücksetzen
+  reset-visibility: Sichtbarkeit zurücksetzen
+  title: Spalten anpassen
+  vertical-dividers: Vertikale Trennlinien
 common:
   back: Zurück
   cancel: Abbrechen
@@ -18,6 +30,7 @@ common:
   loading-more: Lädt mehr...
   new: Neu
   "no": Nein
+  none: Keine
   print: Drucken
   save: Speichern
   saving: Speichern...
@@ -208,6 +221,38 @@ empty-state:
   reservations:
     prompt: Erstelle eine neue Reservierung, um loszulegen.
     title: Noch keine Reservierungen
+filters:
+  button: Filter
+  chip:
+    excluded: "{field}: NICHT {value}"
+    range: "{from} - {to}"
+    remove: Filter entfernen
+    value: "{field}: {value}"
+  placeholder:
+    amount: Betrag
+    choose-date: Datum auswählen
+    count: Anzahl
+    enter-name: Name eingeben
+  popover:
+    apply: Anwenden
+    clear-all: Alle löschen
+    custom-range: Eigener Zeitraum
+    excluded: (ausgeschlossen)
+    from: Von
+    tab:
+      category: Kategorie
+      date: Datum
+      status: Status
+      text: Text
+      value: Wert
+    title: Filter
+    to: Bis
+  preset:
+    last_week: Letzte Woche
+    this_week: Diese Woche
+    today: Heute
+    yesterday: Gestern
+  search: Suchen...
 help-panel:
   hide: Hilfe ausblenden
   label: Hilfe
@@ -315,6 +360,39 @@ item-analytics:
       too-new: Zu neu für Bewertung
       watch: Beobachten
     title: Wenig genutzte Gegenstände
+items:
+  column:
+    added-on: Hinzugefügt
+    brand: Marke
+    category: Kategorie
+    copies: Exemplare
+    deposit: Pfand
+    description: Beschreibung
+    iid: ID
+    images: Bild
+    internal-note: Interne Notiz
+    manual: Anleitung
+    model: Modell
+    msrp: UVP
+    name: Name
+    packaging: Verpackung
+    parts: Teile
+    status: Status
+    total-rentals: Alle Ausleihen
+  filter:
+    added-on: Hinzugefügt
+    category: Kategorie
+    copies: Anzahl Exemplare
+    deposit: Kaution
+    highlight-color: Markierung
+    status: Status
+  list:
+    all-loaded: Alle Gegenstände geladen
+    deposit-title: Kaution/Tara
+    load-error: Fehler beim Laden der Gegenstände
+    open-row: "Gegenstand {iid} {name} öffnen"
+    search: Gegenstände suchen...
+    total-rentals-title: Gesamt Ausleihen
 label-designer:
   action:
     download-error-jpg: Fehler beim Herunterladen der JPG-Dateien
@@ -387,11 +465,20 @@ login:
   success: Erfolgreich angemeldet
   username: Benutzername
 logs:
+  column:
+    created: Zeitstempel
+    level: Level
+    message: Nachricht
+    method: Request-Typ
   connection-hint: Bitte überprüfen Sie Ihre PocketBase-Verbindung
-  default-filter: "Request-Typ: Keine (Nicht-REST)"
   empty: Keine Logs gefunden
   endpoint: "Endpoint:"
   error: "Fehler: {error}"
+  filter:
+    created: Erstellt
+    level: Level
+    method-none: Keine (Nicht-REST)
+    request-method: Request-Typ
   level:
     error: Fehler
     info: Info
@@ -511,6 +598,91 @@ overdue:
     total: Gesamt Überfällig
   subtitle: Fokussierter Arbeitsbereich für das Management überfälliger Ausleihen
   title: Überfällige Ausleihen
+rentals:
+  column:
+    customer: "Nutzer:in"
+    deposit: Pfand gegeben
+    deposit-back: Pfand zurück
+    employee: Mitarbeiter Ausgabe
+    employee-back: Mitarbeiter Rücknahme
+    expected-on: Erwartet
+    extended-on: Verlängert am
+    items: Gegenstände
+    remark: Bemerkung
+    rented-on: Ausgeliehen
+    returned-on: Zurück
+    status: Status
+  filter:
+    deposit: Kaution
+    employee: Mitarbeiter (Ausgabe)
+    employee-back: Mitarbeiter (Rücknahme)
+    expected-on: Erwartet
+    rented-on: Ausgeliehen
+    returned-on: Zurückgegeben
+    status: Status
+  header:
+    customer: Nutzer
+    deposit: Kaution
+    deposit-back: Kaution zurück
+    employee: Mitarbeiter Ausgabe
+    employee-back: Mitarbeiter Rücknahme
+    expected-on: Erwartet
+    extended-on: Verlängert
+    items: Gegenstände
+    remark: Bemerkung
+    rented-on: Ausgeliehen
+    returned-on: Zurück
+    status: Status
+  list:
+    all-loaded: Alle Leihvorgänge geladen
+    item-count: "{count} Gegenstände"
+    load-error: Fehler beim Laden der Leihvorgänge
+    open-row: "Ausleihe von {iid} {name} vom {date} öffnen"
+    open-row-no-customer: "Ausleihe vom {date} öffnen"
+    partly-returned: "{returned}/{total} zurück"
+    prefill-error: Daten konnten nicht vorausgefüllt werden
+    returned: zurückgegeben
+    search: Leihvorgänge suchen...
+reservations:
+  column:
+    actions: Aktionen
+    comments: Kommentare
+    customer-email: Email
+    customer-iid: Nutzer-ID
+    customer-name: "Nutzer:in"
+    customer-phone: Telefon
+    is-new-customer: Neunutzer?
+    items: Gegenstände
+    on-premises: Vor Ort
+    otp: OTP
+    pickup: Abholdatum
+    status: Status
+  filter:
+    done: Status
+    done-false: Offen
+    done-true: Erledigt
+    is-new-customer: Nutzertyp
+    new-customer-false: Bestandsnutzer
+    new-customer-true: Townie
+    pickup: Abholung
+  header:
+    comments: Kommentare
+    customer-email: Email
+    customer-iid: Nutzer-ID
+    customer-name: Nutzer
+    customer-phone: Telefon
+    items: Gegenstände
+    on-premises: Vor Ort
+    pickup: Abholung
+    status: Status
+  list:
+    all-loaded: Alle Reservierungen geladen
+    convert: In Ausleihe umwandeln
+    item-count: "{count} Gegenstände"
+    load-error: Fehler beim Laden der Reservierungen
+    no-email: Keine E-Mail
+    open-row: "Reservierung von {who} (Abholung {pickup}) öffnen"
+    search: Reservierungen suchen...
 settings:
   appearance:
     color-description: Die Hauptfarbe der Anwendung. Wird für Akzente, Buttons und Hervorhebungen verwendet.

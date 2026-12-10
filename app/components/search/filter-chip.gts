@@ -7,6 +7,7 @@ import { on } from '@ember/modifier';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import X from '~icons/lucide/x';
+import { t } from 'ember-intl';
 
 type ChipType =
 	| 'status'
@@ -60,7 +61,9 @@ export class FilterChip extends Component<FilterChipSignature> {
 				{{on "click" this.remove}}
 			>
 				<X class="h-3 w-3" />
-				<span class="sr-only">Filter entfernen</span>
+				<span class="sr-only">{{t
+						"filters.chip.remove"
+					}}</span>
 			</Button>
 		</Badge>
 	</template>

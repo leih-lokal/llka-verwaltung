@@ -76,9 +76,11 @@ export function currentLocale(): AppLocale {
 	return isAppLocale(locale) ? locale : DEFAULT_LOCALE;
 }
 
-/** date-fns locale matching the active UI locale. */
-export function dateFnsLocale(): DateFnsLocale {
-	return currentLocale() === 'en-us' ? enUS : de;
+/** date-fns locale of an app locale, by default the active UI locale. */
+export function dateFnsLocale(
+	locale: AppLocale = currentLocale(),
+): DateFnsLocale {
+	return locale === 'en-us' ? enUS : de;
 }
 
 /**
@@ -104,10 +106,10 @@ export function changeLocale(locale: AppLocale): void {
 }
 
 /** Language names in their own language, for the switcher. */
-export const LOCALE_NAMES: Record<AppLocale, string> = {
+export const LOCALE_NAMES = {
 	'de-de': 'Deutsch',
 	'en-us': 'English',
-};
+} as const satisfies Record<AppLocale, string>;
 
 /**
  * A label map whose values are translated when read, not when the module
