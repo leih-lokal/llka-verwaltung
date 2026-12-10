@@ -6,6 +6,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import {
 	DropdownMenu,
@@ -16,7 +17,6 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { ColumnConfig } from '@/lib/tables/column-configs';
-import { t } from 'ember-intl';
 import { translate } from '@/lib/i18n';
 import Columns from '~icons/lucide/columns-2';
 import GripVertical from '~icons/lucide/grip-vertical';

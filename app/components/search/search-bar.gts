@@ -6,13 +6,13 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { ActiveFilter } from '@/lib/list/filters';
 import { FilterChip } from './filter-chip';
 import Search from '~icons/lucide/search';
 import SlidersHorizontal from '~icons/lucide/sliders-horizontal';
-import { t } from 'ember-intl';
 import { translate } from '@/lib/i18n';
 
 export interface SearchBarSignature {

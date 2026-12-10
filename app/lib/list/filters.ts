@@ -5,7 +5,11 @@
 
 import { tracked } from '@glimmer/tracking';
 import { addDays } from 'date-fns';
-import { dateToLocalString, toBusinessDay } from '@/lib/utils/formatting';
+import {
+	dateToLocalString,
+	localStringToDate,
+	toBusinessDay,
+} from '@/lib/utils/formatting';
 import { currentLocale, translate, translatedRecord } from '@/lib/i18n';
 import type {
 	EntityFilterConfig,
@@ -124,9 +128,11 @@ export function chipLabel(filter: FilterSpec, config: FilterConfig): string {
 	if (Array.isArray(value)) {
 		const [from, to] =
 			filter.type === 'date'
-				? value.map((day) =>
-						new Date(
-							day,
+				? // Date-only values are calendar days: parse them as
+					// local dates, not UTC, or they shift west of UTC
+					value.map((day) =>
+						localStringToDate(
+							String(day),
 						).toLocaleDateString(
 							currentLocale(),
 						),
@@ -541,7 +547,11 @@ export class ListFilters {
 		);
 	}
 
-	/** The filter with its chip label rebuilt in the UI language */
+	/**
+	 * The filter with its chip label rebuilt in the UI language. A stored
+	 * filter whose field the list no longer offers keeps its stored label
+	 * (in the language it was saved in); default filters come without one.
+	 */
 	private withLabel<T extends FilterSpec>(
 		filter: T,
 	): T & { label: string } {

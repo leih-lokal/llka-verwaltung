@@ -12,6 +12,7 @@ import type RouterService from '@ember/routing/router-service';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import { eq } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { ItemDetailSheet } from '@/components/detail-sheets/item-detail-sheet';
 import { FilterPopover } from '@/components/search/filter-popover';
 import { SearchBar } from '@/components/search/search-bar';
@@ -42,7 +43,7 @@ import { ListFilters, type FilterSpec } from '@/lib/list/filters';
 import { watchListQueryParams } from '@/lib/list/query-params';
 import { collections, pb } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
-import { itemsColumnConfig } from '@/lib/tables/column-configs';
+import { itemsColumnConfig, headerLabel } from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
 import { enrichItemsWithStats } from '@/lib/utils/item-stats';
 import { ItemStatus, type Item, type ItemWithStats } from '@/types';
@@ -52,27 +53,10 @@ import History from '~icons/lucide/history';
 import ImageIcon from '~icons/lucide/image';
 import Plus from '~icons/lucide/plus';
 import Wrench from '~icons/lucide/wrench';
-import { t } from 'ember-intl';
 import { currentLocale, translate } from '@/lib/i18n';
 
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['iid', 'name'];
-
-/** Columns with a text header (the column label) */
-const TEXT_HEADER_COLUMNS = new Set([
-	'iid',
-	'name',
-	'brand',
-	'model',
-	'category',
-	'status',
-	'msrp',
-	'description',
-	'packaging',
-	'manual',
-	'internal_note',
-	'added_on',
-]);
 
 /** Columns with an icon header, and the key of its tooltip */
 const ICON_HEADER_TITLE_KEYS: Record<string, string> = {
@@ -80,12 +64,6 @@ const ICON_HEADER_TITLE_KEYS: Record<string, string> = {
 	parts: 'items.column.parts',
 	copies: 'items.column.copies',
 };
-
-function headerLabel(id: string) {
-	return TEXT_HEADER_COLUMNS.has(id)
-		? translate(`items.column.${id.replace(/_/g, '-')}`)
-		: undefined;
-}
 
 function iconTitle(id: string) {
 	const key = ICON_HEADER_TITLE_KEYS[id];
@@ -416,7 +394,7 @@ export class ItemsPage extends Component {
 			const direction = this.sort.direction(id);
 			return {
 				id,
-				label: headerLabel(id),
+				label: headerLabel('items', id),
 				iconTitle: iconTitle(id),
 				direction,
 				ariaSort: ariaSort(direction),

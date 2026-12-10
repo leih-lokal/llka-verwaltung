@@ -65,6 +65,7 @@ import type {
 import { DEFAULT_IMAGE_COMPRESSION, ItemStatus } from '@/types';
 import type SettingsService from '@/services/settings';
 import type RouterService from '@ember/routing/router-service';
+import { t } from 'ember-intl';
 import type ToastService from '@/services/toast';
 import { RentalDetailSheet } from './rental-detail-sheet';
 import { FormHelpPanel, HelpCollapsed } from './form-help-panel';
@@ -80,7 +81,6 @@ import Tag from '~icons/lucide/tag';
 import Trash2Icon from '~icons/lucide/trash-2';
 import UploadIcon from '~icons/lucide/upload';
 import XIcon from '~icons/lucide/x';
-import { t } from 'ember-intl';
 import { currentLocale } from '@/lib/i18n';
 
 export interface ItemDetailSheetSignature {

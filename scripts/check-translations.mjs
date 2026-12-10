@@ -131,8 +131,25 @@ for (const file of sourceFiles) {
 	}
 }
 
+// Text headers of the list columns: keys built from a prefix and the column
+// ids in app/lib/tables/header-columns.ts (bun loads the TypeScript)
+const { TEXT_HEADER_COLUMNS, headerLabelKey } =
+	await import('../app/lib/tables/header-columns.ts');
+let headers = 0;
+for (const [list, { ids }] of Object.entries(TEXT_HEADER_COLUMNS)) {
+	for (const id of ids) {
+		const key = headerLabelKey(list, id);
+		headers++;
+		if (!allKeys.has(key)) {
+			problems.push(
+				`header key not defined: ${key} (${list} column ${id})`,
+			);
+		}
+	}
+}
+
 console.log(
-	`${allKeys.size} keys in ${localeNames.join(', ')}; ${used} literal uses checked`,
+	`${allKeys.size} keys in ${localeNames.join(', ')}; ${used} literal uses and ${headers} column headers checked`,
 );
 if (problems.length) {
 	console.log(problems.join('\n'));

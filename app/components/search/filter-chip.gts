@@ -4,10 +4,10 @@
 
 import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import X from '~icons/lucide/x';
-import { t } from 'ember-intl';
 
 type ChipType =
 	| 'status'

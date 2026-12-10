@@ -3,6 +3,7 @@
  */
 
 import { translate } from '@/lib/i18n';
+import { headerLabelKey, type HeaderList } from './header-columns';
 
 export interface ColumnConfig {
 	id: string;
@@ -563,3 +564,9 @@ export const logsColumnConfig: EntityColumnConfig = {
 // ============================================================================
 // HELPER FUNCTIONS
 // ============================================================================
+
+/** Text header of a list column in the UI language; undefined for icon headers */
+export function headerLabel(list: HeaderList, columnId: string) {
+	const key = headerLabelKey(list, columnId);
+	return key ? translate(key) : undefined;
+}

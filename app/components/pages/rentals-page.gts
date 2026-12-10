@@ -13,6 +13,7 @@ import type RouterService from '@ember/routing/router-service';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
 import { eq, gt } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { RentalDetailSheet } from '@/components/detail-sheets/rental-detail-sheet';
 import { FilterPopover } from '@/components/search/filter-popover';
 import { SearchBar } from '@/components/search/search-bar';
@@ -32,7 +33,7 @@ import { buildRentalRow, type RentalRow } from '@/lib/rentals/list-rows';
 import { collections } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import { buildRentalsListFilter } from '@/lib/rentals/list-filter';
-import { rentalsColumnConfig } from '@/lib/tables/column-configs';
+import { rentalsColumnConfig, headerLabel } from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/utils/formatting';
 import { createRentalTemplate } from '@/lib/utils/rental-template';
@@ -46,28 +47,10 @@ import Coins from '~icons/lucide/coins';
 import Plus from '~icons/lucide/plus';
 import Smile from '~icons/lucide/smile';
 import Wallet from '~icons/lucide/wallet';
-import { t } from 'ember-intl';
 import { translate } from '@/lib/i18n';
 
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['customer', 'rented_on'];
-
-/** Columns with a text header (rentals.header.<column>) */
-const TEXT_HEADER_COLUMNS = new Set([
-	'customer',
-	'items',
-	'rented_on',
-	'expected_on',
-	'returned_on',
-	'extended_on',
-	'remark',
-]);
-
-function headerLabel(id: string) {
-	return TEXT_HEADER_COLUMNS.has(id)
-		? translate(`rentals.header.${id.replace(/_/g, '-')}`)
-		: undefined;
-}
 
 const SEARCH_DEBOUNCE_MS = 500;
 const PER_PAGE = 50;
@@ -324,7 +307,7 @@ export class RentalsPage extends Component {
 			const direction = this.sort.direction(id);
 			return {
 				id,
-				label: headerLabel(id),
+				label: headerLabel('rentals', id),
 				direction,
 				ariaSort: ariaSort(direction),
 			};

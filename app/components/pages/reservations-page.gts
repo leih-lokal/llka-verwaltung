@@ -13,6 +13,7 @@ import { service } from '@ember/service';
 import type { TOC } from '@ember/component/template-only';
 import { modifier } from 'ember-modifier';
 import { eq } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { RentalDetailSheet } from '@/components/detail-sheets/rental-detail-sheet';
 import { ReservationDetailSheet } from '@/components/detail-sheets/reservation-detail-sheet';
 import { FilterPopover } from '@/components/search/filter-popover';
@@ -32,7 +33,10 @@ import { watchListQueryParams } from '@/lib/list/query-params';
 import { collections } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import { buildListFilter } from '@/lib/reservations/list-filter';
-import { reservationsColumnConfig } from '@/lib/tables/column-configs';
+import {
+	reservationsColumnConfig,
+	headerLabel,
+} from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
 import { formatDateTime } from '@/lib/utils/formatting';
 import { buildRentalTemplate } from '@/lib/utils/rental-template';
@@ -48,29 +52,10 @@ import CheckCircle2Icon from '~icons/lucide/circle-check';
 import PlusIcon from '~icons/lucide/plus';
 import UserPlus from '~icons/lucide/user-plus';
 import X from '~icons/lucide/x';
-import { t } from 'ember-intl';
 import { translate } from '@/lib/i18n';
 
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['customer_name', 'otp', 'pickup'];
-
-/** Columns with a text header (reservations.header.<column>) */
-const TEXT_HEADER_COLUMNS = new Set([
-	'customer_name',
-	'items',
-	'customer_phone',
-	'pickup',
-	'customer_email',
-	'customer_iid',
-	'comments',
-	'on_premises',
-]);
-
-function headerLabel(id: string) {
-	return TEXT_HEADER_COLUMNS.has(id)
-		? translate(`reservations.header.${id.replace(/_/g, '-')}`)
-		: undefined;
-}
 
 const SEARCH_DEBOUNCE_MS = 500;
 const PER_PAGE = 50;
@@ -376,7 +361,7 @@ export class ReservationsPage extends Component {
 			const direction = this.sort.direction(id);
 			return {
 				id,
-				label: headerLabel(id),
+				label: headerLabel('reservations', id),
 				direction,
 				ariaSort: ariaSort(direction),
 			};

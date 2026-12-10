@@ -34,7 +34,10 @@ import { ListFilters, type FilterSpec } from '@/lib/list/filters';
 import { watchListQueryParams } from '@/lib/list/query-params';
 import { collections } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
-import { customersColumnConfig } from '@/lib/tables/column-configs';
+import {
+	customersColumnConfig,
+	headerLabel,
+} from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
 import { currentLocale, translate } from '@/lib/i18n';
 import { enrichCustomersWithStats } from '@/lib/utils/customer-stats';
@@ -46,26 +49,6 @@ import Plus from '~icons/lucide/plus';
 
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['iid', 'name'];
-
-/** Columns with a text header (customers.column.*); the others show an icon */
-const TEXT_HEADER_COLUMNS = new Set([
-	'iid',
-	'name',
-	'email',
-	'phone',
-	'street',
-	'postal_code',
-	'city',
-	'registered_on',
-	'renewed_on',
-	'remark',
-]);
-
-function headerLabel(id: string) {
-	return TEXT_HEADER_COLUMNS.has(id)
-		? translate(`customers.column.${id.replace(/_/g, '-')}`)
-		: undefined;
-}
 
 const SEARCH_DEBOUNCE_MS = 500;
 const PER_PAGE = 50;
@@ -398,7 +381,7 @@ export class CustomersPage extends Component {
 			const direction = this.sort.direction(id);
 			return {
 				id,
-				label: headerLabel(id),
+				label: headerLabel('customers', id),
 				direction,
 				ariaSort: ariaSort(direction),
 			};
