@@ -163,6 +163,112 @@ customers:
     lastname-required: Nachname ist erforderlich
     newsletter-required: Bitte Ja oder Nein wählen
     phone-invalid: Ungültige Telefonnummer
+dashboard:
+  action:
+    analytics: "Inventaranalyse"
+    new-customer: "Neue:r Nutzer:in"
+    new-item: "Neuer Gegenstand"
+    new-rental: "Neue Ausleihe"
+    new-reservation: "Neue Reservierung"
+    overdue: "Überfälliges"
+  active:
+    due-today: "Heute fällig ({count})"
+    due-today-badge: "Heute fällig"
+    empty: "Keine aktiven Ausleihen vorhanden."
+    open: "Ausleihe öffnen"
+    open-label: "Ausleihe öffnen: {name}, {items}"
+    other: "Weitere Ausleihen ({count})"
+    overdue: "Überfällig ({count})"
+    overdue-badge: "Überfällig"
+    return: "Rückgabe:"
+    show-all: "Alle {count} Ausleihen anzeigen"
+  chart:
+    active-customers: "Aktive Nutzer:innen"
+    empty: "Keine Statistikdaten gefunden"
+    items: "Anzahl Gegenstände"
+    new-customers: "Neue Nutzer:innen"
+    rentals: "Anzahl Ausleihen"
+    subtitle: "Entwicklung über die letzten 2 Jahre"
+  collapse: "Einklappen"
+  collapse-label: "{title} einklappen"
+  due:
+    days: "{count} Tage"
+    due: "Fällig:"
+    empty: "Keine Ausleihen diese Woche fällig"
+    empty-hint: "Die nächsten 7 Tage sind frei"
+    more: "+ {count} weitere Ausleihen"
+    today: "Heute"
+    tomorrow: "Morgen"
+  expand: "Ausklappen"
+  expand-label: "{title} ausklappen"
+  item-count: "{count, plural, one {# Gegenstand} other {# Gegenstände}}"
+  loading: "Lädt..."
+  notes:
+    background: "Hintergrundfarbe"
+    color:
+      blue: "Blau"
+      gray: "Grau"
+      green: "Grün"
+      orange: "Orange"
+      purple: "Lila"
+      red: "Rot"
+      yellow: "Gelb"
+    confirm-delete: "Notiz wirklich löschen?"
+    content: "Inhalt (Markdown unterstützt)"
+    created: "Notiz erstellt"
+    delete: "Notiz löschen"
+    delete-error: "Fehler beim Löschen der Notiz"
+    deleted: "Notiz gelöscht"
+    edit: "Notiz bearbeiten"
+    empty: "Keine Notizen vorhanden. Erstelle eine neue Notiz!"
+    empty-note: "*(Leere Notiz)*"
+    load-error: "Fehler beim Laden der Notizen"
+    move: "Notiz verschieben"
+    new: "Neue Notiz"
+    order-error: "Fehler beim Aktualisieren der Reihenfolge"
+    placeholder: "# Überschrift\n\n- Punkt 1\n- Punkt 2\n\n**Fett** und *kursiv*"
+    preview: "Vorschau"
+    save-error: "Fehler beim Speichern der Notiz"
+    updated: "Notiz aktualisiert"
+  overdue:
+    count: "{count, plural, one {Überfällige Ausleihe} other {Überfällige Ausleihen}}"
+    details: "Details anzeigen"
+    empty: "Keine überfälligen Ausleihen"
+    empty-hint: "Alle Ausleihen sind im Zeitplan"
+  rentals-load-error: "Fehler beim Laden der Ausleihen"
+  reservations:
+    confirm-done: "Reservierung als erledigt markieren?"
+    details: "Details anzeigen"
+    done: "Reservierung als erledigt markiert"
+    done-error: "Fehler beim Aktualisieren der Reservierung"
+    empty: "Keine Reservierungen für heute geplant."
+    load-error: "Fehler beim Laden der Reservierungen"
+    mark-done: "Als erledigt markieren"
+  section:
+    active-rentals: "Aktive Ausleihen"
+    dashboard-notes: "Notizen"
+    due-this-week: "Fällig diese Woche"
+    overdue-alert: "Überfällige Ausleihen"
+    stats-chart: "Statistiken"
+    today-activity: "Heutige Aktivität"
+    todays-reservations: "Heutige Reservierungen"
+  stats-load-error: "Fehler beim Laden der Statistiken"
+  stats-refresh: "Statistiken aktualisieren"
+  stats-refreshing: "Statistiken werden aktualisiert..."
+  today:
+    customers: "Neue Nutzer:innen"
+    customers-hint: "Heute registriert"
+    load-error: "Fehler beim Laden der Aktivitäten"
+    rentals: "Ausleihen"
+    rentals-hint: "Heute ausgegeben"
+    reservations: "Reservierungen"
+    reservations-hint: "Heute erstellt"
+    returns: "Rückgaben"
+    returns-hint: "Heute zurückgegeben"
+  unknown-customer: "Unbekannt"
+  view:
+    button: "Ansicht"
+    label: "Dashboard Komponenten"
 docs:
   customer-form: |
     ## Basisdaten
@@ -845,6 +951,9 @@ overdue:
     success: "Neue Rückgabefrist: {date}"
     title: Ausleihe verlängern
   last-refresh: "Zuletzt aktualisiert: {time}"
+  level-days:
+    from: "{min}+ Tage"
+    range: "{from}-{to} Tage"
   loading: Lade Ausleihen...
   refresh: Aktualisieren
   refreshed: Daten aktualisiert

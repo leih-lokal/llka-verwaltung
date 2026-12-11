@@ -9,6 +9,7 @@ import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { htmlSafe } from '@ember/template';
 import { eq } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import type Owner from '@ember/owner';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,6 +21,7 @@ import {
 } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { renderMarkdown } from '@/lib/dashboard/markdown';
+import { translate } from '@/lib/i18n';
 import { collections } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import { nextNoteOrderIndex } from '@/lib/utils/note-order';
@@ -31,18 +33,17 @@ import Trash2 from '~icons/lucide/trash-2';
 
 // 7 muted background colors for notes
 const NOTE_COLORS = [
-	{ value: '#fef9c3', label: 'Gelb' },
-	{ value: '#fecaca', label: 'Rot' },
-	{ value: '#bfdbfe', label: 'Blau' },
-	{ value: '#bbf7d0', label: 'Grün' },
-	{ value: '#e9d5ff', label: 'Lila' },
-	{ value: '#fed7aa', label: 'Orange' },
-	{ value: '#e5e5e5', label: 'Grau' },
+	{ value: '#fef9c3', name: 'yellow' },
+	{ value: '#fecaca', name: 'red' },
+	{ value: '#bfdbfe', name: 'blue' },
+	{ value: '#bbf7d0', name: 'green' },
+	{ value: '#e9d5ff', name: 'purple' },
+	{ value: '#fed7aa', name: 'orange' },
+	{ value: '#e5e5e5', name: 'gray' },
 ];
-const DEFAULT_COLOR = '#fef9c3';
 
-const PLACEHOLDER =
-	'# Überschrift\n\n- Punkt 1\n- Punkt 2\n\n**Fett** und *kursiv*';
+const colorLabel = (name: string) => translate(`dashboard.notes.color.${name}`);
+const DEFAULT_COLOR = '#fef9c3';
 
 const background = (color: string) =>
 	// the colour is stored free text: only a hex value reaches the style
@@ -53,7 +54,11 @@ const background = (color: string) =>
 	);
 
 const markdown = (content: string) =>
-	htmlSafe(renderMarkdown(content || '*(Leere Notiz)*'));
+	htmlSafe(
+		renderMarkdown(
+			content || translate('dashboard.notes.empty-note'),
+		),
+	);
 
 const byOrderIndex = (a: Note, b: Note) => a.order_index - b.order_index;
 
@@ -147,7 +152,9 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 		} catch (error) {
 			if (this.gone) return;
 			console.error('Failed to load notes:', error);
-			this.toast.error('Fehler beim Laden der Notizen');
+			this.toast.error(
+				translate('dashboard.notes.load-error'),
+			);
 		} finally {
 			if (!this.gone) this.loading = false;
 		}
@@ -168,7 +175,7 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 			if (this.gone) return;
 			console.error('Failed to update note order:', error);
 			this.toast.error(
-				'Fehler beim Aktualisieren der Reihenfolge',
+				translate('dashboard.notes.order-error'),
 			);
 			void this.loadNotes();
 		}
@@ -328,11 +335,15 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 					.notes()
 					.update(editingNote.id, data);
 				if (this.gone) return;
-				this.toast.success('Notiz aktualisiert');
+				this.toast.success(
+					translate('dashboard.notes.updated'),
+				);
 			} else {
 				await collections.notes().create(data);
 				if (this.gone) return;
-				this.toast.success('Notiz erstellt');
+				this.toast.success(
+					translate('dashboard.notes.created'),
+				);
 			}
 
 			this.isDialogOpen = false;
@@ -340,22 +351,29 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 		} catch (error) {
 			if (this.gone) return;
 			console.error('Failed to save note:', error);
-			this.toast.error('Fehler beim Speichern der Notiz');
+			this.toast.error(
+				translate('dashboard.notes.save-error'),
+			);
 		}
 	};
 
 	handleDeleteNote = async (id: string) => {
-		if (!confirm('Notiz wirklich löschen?')) return;
+		if (!confirm(translate('dashboard.notes.confirm-delete')))
+			return;
 
 		try {
 			await collections.notes().delete(id);
 			if (this.gone) return;
-			this.toast.success('Notiz gelöscht');
+			this.toast.success(
+				translate('dashboard.notes.deleted'),
+			);
 			void this.loadNotes();
 		} catch (error) {
 			if (this.gone) return;
 			console.error('Failed to delete note:', error);
-			this.toast.error('Fehler beim Löschen der Notiz');
+			this.toast.error(
+				translate('dashboard.notes.delete-error'),
+			);
 		}
 	};
 
@@ -382,11 +400,12 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 
 	<template>
 		{{#if this.loading}}
-			<p class="text-sm text-muted-foreground">Lädt...</p>
+			<p class="text-sm text-muted-foreground">{{t
+					"dashboard.loading"
+				}}</p>
 		{{else if (eq this.notes.length 0)}}
 			<p class="text-sm text-muted-foreground">
-				Keine Notizen vorhanden. Erstelle eine neue
-				Notiz!
+				{{t "dashboard.notes.empty"}}
 			</p>
 		{{else}}
 			<div class="space-y-3">
@@ -419,7 +438,9 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 								type="button"
 								draggable="true"
 								class="absolute top-2 left-2 cursor-grab active:cursor-grabbing rounded opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity outline-none focus-visible:ring-ring/50 focus-visible:ring-[3px]"
-								aria-label="Notiz verschieben"
+								aria-label={{t
+									"dashboard.notes.move"
+								}}
 								aria-roledescription="sortable"
 								aria-pressed={{this.isGrabbed
 									note
@@ -470,7 +491,9 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 									@size="icon"
 									@variant="ghost"
 									@class="h-7 w-7 hover:bg-black/10"
-									aria-label="Notiz bearbeiten"
+									aria-label={{t
+										"dashboard.notes.edit"
+									}}
 									{{on
 										"click"
 										(fn
@@ -487,7 +510,9 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 									@size="icon"
 									@variant="ghost"
 									@class="h-7 w-7 hover:bg-black/10"
-									aria-label="Notiz löschen"
+									aria-label={{t
+										"dashboard.notes.delete"
+									}}
 									{{on
 										"click"
 										(fn
@@ -516,8 +541,12 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 					<DialogTitle>
 						{{if
 							this.editingNote
-							"Notiz bearbeiten"
-							"Neue Notiz"
+							(t
+								"dashboard.notes.edit"
+							)
+							(t
+								"dashboard.notes.new"
+							)
 						}}
 					</DialogTitle>
 				</DialogHeader>
@@ -527,13 +556,16 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 							class="text-sm font-medium mb-2 block"
 							for="dashboard-note-content"
 						>
-							Inhalt (Markdown
-							unterstützt)
+							{{t
+								"dashboard.notes.content"
+							}}
 						</label>
 						<Textarea
 							id="dashboard-note-content"
 							value={{this.noteContent}}
-							placeholder={{PLACEHOLDER}}
+							placeholder={{t
+								"dashboard.notes.placeholder"
+							}}
 							@class="min-h-[200px] font-mono text-sm"
 							{{on
 								"input"
@@ -545,7 +577,9 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 						<span
 							class="text-sm font-medium mb-2 block"
 						>
-							Hintergrundfarbe
+							{{t
+								"dashboard.notes.background"
+							}}
 						</span>
 						<div class="flex gap-2">
 							{{#each
@@ -564,7 +598,9 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 									style={{background
 										color.value
 									}}
-									title={{color.label}}
+									title={{colorLabel
+										color.name
+									}}
 									{{on
 										"click"
 										(fn
@@ -580,7 +616,9 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 						<span
 							class="text-sm font-medium mb-2 block"
 						>
-							Vorschau
+							{{t
+								"dashboard.notes.preview"
+							}}
 						</span>
 						<div
 							class="rounded-lg p-4 border min-h-[100px]"
@@ -601,14 +639,14 @@ export class DashboardNotes extends Component<DashboardNotesSignature> {
 						@variant="outline"
 						{{on "click" this.closeDialog}}
 					>
-						Abbrechen
+						{{t "common.cancel"}}
 					</Button>
 					<Button
 						{{on
 							"click"
 							this.handleSaveNote
 						}}
-					>Speichern</Button>
+					>{{t "common.save"}}</Button>
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

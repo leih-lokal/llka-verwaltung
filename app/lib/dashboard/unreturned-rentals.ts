@@ -7,6 +7,7 @@
 import { tracked } from '@glimmer/tracking';
 import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { getOwner } from '@ember/owner';
+import { translate } from '@/lib/i18n';
 import { collections } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import {
@@ -87,7 +88,11 @@ export class UnreturnedRentals {
 			console.error('Failed to load rentals:', error);
 			getOwner(this.owner)
 				?.lookup('service:toast')
-				.error('Fehler beim Laden der Ausleihen');
+				.error(
+					translate(
+						'dashboard.rentals-load-error',
+					),
+				);
 		} finally {
 			if (!this.gone && loadId === this.loadId)
 				this.loading = false;

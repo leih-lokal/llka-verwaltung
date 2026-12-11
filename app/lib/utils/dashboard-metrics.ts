@@ -4,6 +4,7 @@
  */
 
 import { parseISO, differenceInDays, addDays } from 'date-fns';
+import { translate } from '@/lib/i18n';
 import type { RentalExpanded, DueThisWeekItem } from '@/types';
 import { getOverdueSeverity, type OverdueCounts } from './overdue';
 
@@ -69,7 +70,7 @@ export function getRentalsDueInDays(
 			);
 			const customerName = rental.expand?.customer
 				? `${rental.expand.customer.firstname} ${rental.expand.customer.lastname}`
-				: 'Unbekannt';
+				: translate('dashboard.unknown-customer');
 
 			dueItems.push({
 				rental,

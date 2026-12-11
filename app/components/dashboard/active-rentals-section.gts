@@ -6,10 +6,12 @@ import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
 import { eq, gt } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import type { TOC } from '@ember/component/template-only';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { itemsSummary } from '@/lib/dashboard/queries';
+import { translate } from '@/lib/i18n';
 import { UnreturnedRentals } from '@/lib/dashboard/unreturned-rentals';
 import {
 	calculateRentalStatus,
@@ -30,13 +32,16 @@ const customerName = (rental: RentalExpanded) =>
 				rental.expand.customer.firstname,
 				rental.expand.customer.lastname,
 			)
-		: 'Unbekannt';
+		: translate('dashboard.unknown-customer');
 
 const itemsText = (rental: RentalExpanded) =>
 	itemsSummary(rental.expand?.items?.[0], rental.items?.length || 0);
 
 const openLabel = (rental: RentalExpanded) =>
-	`Ausleihe öffnen: ${customerName(rental)}, ${itemsText(rental)}`;
+	translate('dashboard.active.open-label', {
+		name: customerName(rental),
+		items: itemsText(rental),
+	});
 
 const boxClass = (variant: Variant) =>
 	`p-2 rounded-lg border ${
@@ -68,7 +73,9 @@ const RentalItem: TOC<{
 							@variant="destructive"
 							@class="text-[10px] px-1.5 py-0"
 						>
-							Überfällig
+							{{t
+								"dashboard.active.overdue-badge"
+							}}
 						</Badge>
 					{{/if}}
 					{{#if (eq @variant "duetoday")}}
@@ -76,7 +83,9 @@ const RentalItem: TOC<{
 							@variant="outline"
 							@class="text-[10px] px-1.5 py-0 border-yellow-600 text-yellow-800"
 						>
-							Heute fällig
+							{{t
+								"dashboard.active.due-today-badge"
+							}}
 						</Badge>
 					{{/if}}
 				</div>
@@ -84,7 +93,8 @@ const RentalItem: TOC<{
 					class="text-xs text-muted-foreground truncate"
 				>
 					{{itemsText @rental}}
-					• Rückgabe:
+					•
+					{{t "dashboard.active.return"}}
 					{{formatDate @rental.expected_on}}
 				</p>
 			</div>
@@ -93,7 +103,7 @@ const RentalItem: TOC<{
 				@variant="ghost"
 				@class="shrink-0 h-8 w-8 p-0"
 				aria-label={{openLabel @rental}}
-				title="Ausleihe öffnen"
+				title={{t "dashboard.active.open"}}
 				{{on "click" (fn @onOpen @rental)}}
 			>
 				<ExternalLink
@@ -145,12 +155,12 @@ export class ActiveRentalsSection extends Component<ActiveRentalsSectionSignatur
 	<template>
 		{{#let this.groups as |groups|}}
 			{{#if this.unreturned.loading}}
-				<p
-					class="text-sm text-muted-foreground"
-				>Lädt...</p>
+				<p class="text-sm text-muted-foreground">{{t
+						"dashboard.loading"
+					}}</p>
 			{{else if (eq groups.total 0)}}
 				<p class="text-sm text-muted-foreground">
-					Keine aktiven Ausleihen vorhanden.
+					{{t "dashboard.active.empty"}}
 				</p>
 			{{else}}
 				<div class="space-y-4">
@@ -165,8 +175,10 @@ export class ActiveRentalsSection extends Component<ActiveRentalsSectionSignatur
 								<h3
 									class="text-sm font-semibold text-destructive"
 								>
-									Überfällig
-									({{groups.overdue.length}})
+									{{t
+										"dashboard.active.overdue"
+										count=groups.overdue.length
+									}}
 								</h3>
 							</div>
 							<div class="space-y-2">
@@ -196,8 +208,10 @@ export class ActiveRentalsSection extends Component<ActiveRentalsSectionSignatur
 								<h3
 									class="text-sm font-semibold text-yellow-800"
 								>
-									Heute
-									fällig ({{groups.dueToday.length}})
+									{{t
+										"dashboard.active.due-today"
+										count=groups.dueToday.length
+									}}
 								</h3>
 							</div>
 							<div class="space-y-2">
@@ -221,8 +235,10 @@ export class ActiveRentalsSection extends Component<ActiveRentalsSectionSignatur
 							<h3
 								class="text-sm font-semibold mb-2"
 							>
-								Weitere
-								Ausleihen ({{groups.active.length}})
+								{{t
+									"dashboard.active.other"
+									count=groups.active.length
+								}}
 							</h3>
 							<div
 								class="space-y-2 max-h-[300px] overflow-y-auto"
@@ -255,10 +271,10 @@ export class ActiveRentalsSection extends Component<ActiveRentalsSectionSignatur
 											@route="rentals"
 											class={{btn.classes}}
 										>
-											Alle
-											{{groups.active.length}}
-											Ausleihen
-											anzeigen
+											{{t
+												"dashboard.active.show-all"
+												count=groups.active.length
+											}}
 										</LinkTo>
 									</Button>
 								{{/if}}

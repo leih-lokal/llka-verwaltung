@@ -8,8 +8,10 @@ import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
 import { htmlSafe } from '@ember/template';
 import { modifier } from 'ember-modifier';
+import { t } from 'ember-intl';
 import { Skeleton } from '@/components/ui/skeleton';
 import type { StatsResponse } from '@/lib/api/stats';
+import { currentLocale, translate } from '@/lib/i18n';
 import { transformStatsForChart, type ChartDataPoint } from '@/lib/utils/stats';
 
 type SeriesKey = 'activeCustomers' | 'rentals' | 'newCustomers' | 'totalItems';
@@ -17,12 +19,32 @@ type SeriesKey = 'activeCustomers' | 'rentals' | 'newCustomers' | 'totalItems';
 const SERIES: { key: SeriesKey; label: string; color: string }[] = [
 	{
 		key: 'activeCustomers',
-		label: 'Aktive Nutzer:innen',
+		get label() {
+			return translate('dashboard.chart.active-customers');
+		},
 		color: '#f20c0d',
 	},
-	{ key: 'rentals', label: 'Anzahl Ausleihen', color: '#3b0617' },
-	{ key: 'newCustomers', label: 'Neue Nutzer:innen', color: '#f9b4be' },
-	{ key: 'totalItems', label: 'Anzahl Gegenstände', color: '#620c24' },
+	{
+		key: 'rentals',
+		get label() {
+			return translate('dashboard.chart.rentals');
+		},
+		color: '#3b0617',
+	},
+	{
+		key: 'newCustomers',
+		get label() {
+			return translate('dashboard.chart.new-customers');
+		},
+		color: '#f9b4be',
+	},
+	{
+		key: 'totalItems',
+		get label() {
+			return translate('dashboard.chart.items');
+		},
+		color: '#620c24',
+	},
 ];
 
 // recharts layout: margin 5/10/5/10, y axis 60 wide, x axis 80 high
@@ -211,7 +233,9 @@ export class StatsChart extends Component<StatsChartSignature> {
 			month: row.month,
 			rows: SERIES.map((series) => ({
 				...series,
-				value: row[series.key].toLocaleString(),
+				value: row[series.key].toLocaleString(
+					currentLocale(),
+				),
 				y: this.yAt(row[series.key]),
 				swatch: htmlSafe(
 					`background-color: ${series.color}`,
@@ -257,7 +281,7 @@ export class StatsChart extends Component<StatsChartSignature> {
 		{{else if this.chartData.length}}
 			<div>
 				<p class="text-sm text-muted-foreground mb-4">
-					Entwicklung über die letzten 2 Jahre
+					{{t "dashboard.chart.subtitle"}}
 				</p>
 				<div
 					class="relative flex h-[400px] w-full flex-col justify-center text-xs"
@@ -269,7 +293,9 @@ export class StatsChart extends Component<StatsChartSignature> {
 							height={{SVG_HEIGHT}}
 							viewBox="0 0 {{this.width}} {{SVG_HEIGHT}}"
 							role="img"
-							aria-label="Entwicklung über die letzten 2 Jahre"
+							aria-label={{t
+								"dashboard.chart.subtitle"
+							}}
 							class="shrink-0"
 							{{on
 								"pointermove"
@@ -458,8 +484,9 @@ export class StatsChart extends Component<StatsChartSignature> {
 			</div>
 		{{else}}
 			<div class="h-[400px] flex items-center justify-center">
-				<p class="text-muted-foreground">Keine
-					Statistikdaten gefunden</p>
+				<p class="text-muted-foreground">{{t
+						"dashboard.chart.empty"
+					}}</p>
 			</div>
 		{{/if}}
 	</template>

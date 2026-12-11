@@ -163,6 +163,112 @@ customers:
     lastname-required: Last name is required
     newsletter-required: Please choose yes or no
     phone-invalid: Invalid phone number
+dashboard:
+  action:
+    analytics: "Inventory analysis"
+    new-customer: "New user"
+    new-item: "New item"
+    new-rental: "New rental"
+    new-reservation: "New reservation"
+    overdue: "Overdue"
+  active:
+    due-today: "Due today ({count})"
+    due-today-badge: "Due today"
+    empty: "No active rentals."
+    open: "Open rental"
+    open-label: "Open rental: {name}, {items}"
+    other: "Other rentals ({count})"
+    overdue: "Overdue ({count})"
+    overdue-badge: "Overdue"
+    return: "Return:"
+    show-all: "Show all {count} rentals"
+  chart:
+    active-customers: "Active users"
+    empty: "No statistics found"
+    items: "Number of items"
+    new-customers: "New users"
+    rentals: "Number of rentals"
+    subtitle: "Trend over the last 2 years"
+  collapse: "Collapse"
+  collapse-label: "Collapse {title}"
+  due:
+    days: "{count} days"
+    due: "Due:"
+    empty: "No rentals due this week"
+    empty-hint: "The next 7 days are free"
+    more: "+ {count} more rentals"
+    today: "Today"
+    tomorrow: "Tomorrow"
+  expand: "Expand"
+  expand-label: "Expand {title}"
+  item-count: "{count, plural, one {# item} other {# items}}"
+  loading: "Loading..."
+  notes:
+    background: "Background color"
+    color:
+      blue: "Blue"
+      gray: "Gray"
+      green: "Green"
+      orange: "Orange"
+      purple: "Purple"
+      red: "Red"
+      yellow: "Yellow"
+    confirm-delete: "Really delete this note?"
+    content: "Content (Markdown supported)"
+    created: "Note created"
+    delete: "Delete note"
+    delete-error: "Error deleting the note"
+    deleted: "Note deleted"
+    edit: "Edit note"
+    empty: "No notes yet. Create a new one!"
+    empty-note: "*(Empty note)*"
+    load-error: "Error loading the notes"
+    move: "Move note"
+    new: "New note"
+    order-error: "Error updating the order"
+    placeholder: "# Heading\n\n- Item 1\n- Item 2\n\n**Bold** and *italic*"
+    preview: "Preview"
+    save-error: "Error saving the note"
+    updated: "Note updated"
+  overdue:
+    count: "{count, plural, one {Overdue rental} other {Overdue rentals}}"
+    details: "Show details"
+    empty: "No overdue rentals"
+    empty-hint: "All rentals are on time"
+  rentals-load-error: "Error loading the rentals"
+  reservations:
+    confirm-done: "Mark the reservation as done?"
+    details: "Show details"
+    done: "Reservation marked as done"
+    done-error: "Error updating the reservation"
+    empty: "No reservations planned for today."
+    load-error: "Error loading the reservations"
+    mark-done: "Mark as done"
+  section:
+    active-rentals: "Active rentals"
+    dashboard-notes: "Notes"
+    due-this-week: "Due this week"
+    overdue-alert: "Overdue rentals"
+    stats-chart: "Statistics"
+    today-activity: "Activity today"
+    todays-reservations: "Reservations today"
+  stats-load-error: "Error loading the statistics"
+  stats-refresh: "Refresh statistics"
+  stats-refreshing: "Refreshing statistics..."
+  today:
+    customers: "New users"
+    customers-hint: "Registered today"
+    load-error: "Error loading the activity"
+    rentals: "Rentals"
+    rentals-hint: "Handed out today"
+    reservations: "Reservations"
+    reservations-hint: "Created today"
+    returns: "Returns"
+    returns-hint: "Returned today"
+  unknown-customer: "Unknown"
+  view:
+    button: "View"
+    label: "Dashboard sections"
 docs:
   customer-form: |
     ## Basic data
@@ -845,6 +951,9 @@ overdue:
     success: "New due date: {date}"
     title: Extend rental
   last-refresh: "Last updated: {time}"
+  level-days:
+    from: "{min}+ days"
+    range: "{from}-{to} days"
   loading: Loading rentals...
   refresh: Refresh
   refreshed: Data refreshed

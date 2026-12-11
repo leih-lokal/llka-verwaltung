@@ -5,6 +5,7 @@
 import Component from '@glimmer/component';
 import { LinkTo } from '@ember/routing';
 import { eq } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import { UnreturnedRentals } from '@/lib/dashboard/unreturned-rentals';
 import { calculateOverdueBreakdown } from '@/lib/utils/dashboard-metrics';
@@ -21,7 +22,9 @@ export class OverdueAlertSection extends Component {
 
 	<template>
 		{{#if this.unreturned.loading}}
-			<p class="text-sm text-muted-foreground">Lädt...</p>
+			<p class="text-sm text-muted-foreground">{{t
+					"dashboard.loading"
+				}}</p>
 		{{else if (eq this.breakdown.total 0)}}
 			<div
 				class="flex flex-col items-center justify-center py-8 text-center"
@@ -44,10 +47,10 @@ export class OverdueAlertSection extends Component {
 					</svg>
 				</div>
 				<p class="text-sm font-medium text-green-700">
-					Keine überfälligen Ausleihen
+					{{t "dashboard.overdue.empty"}}
 				</p>
 				<p class="text-xs text-muted-foreground mt-1">
-					Alle Ausleihen sind im Zeitplan
+					{{t "dashboard.overdue.empty-hint"}}
 				</p>
 			</div>
 		{{else}}
@@ -68,13 +71,9 @@ export class OverdueAlertSection extends Component {
 							<p
 								class="text-sm text-red-600"
 							>
-								{{if
-									(eq
-										this.breakdown.total
-										1
-									)
-									"Überfällige Ausleihe"
-									"Überfällige Ausleihen"
+								{{t
+									"dashboard.overdue.count"
+									count=this.breakdown.total
 								}}
 							</p>
 						</div>
@@ -136,7 +135,9 @@ export class OverdueAlertSection extends Component {
 						<ExternalLink
 							class="h-4 w-4 mr-2"
 						/>
-						Details anzeigen
+						{{t
+							"dashboard.overdue.details"
+						}}
 					</LinkTo>
 				</Button>
 			</div>

@@ -3,6 +3,7 @@
  * dashboard's overdue widget
  */
 
+import { translate } from '@/lib/i18n';
 import { RentalStatus, type Rental } from '@/types';
 import { calculateDaysOverdue, calculateRentalStatus } from './formatting';
 
@@ -27,9 +28,23 @@ export const DUE_SOON_DAYS = 3;
 
 /** Day range of each overdue level, for labels */
 export const OVERDUE_LEVEL_DAYS: Record<OverdueLevel, string> = {
-	severely_critical: `${SEVERELY_CRITICAL_DAYS}+ Tage`,
-	critical: `${CRITICAL_DAYS}-${SEVERELY_CRITICAL_DAYS - 1} Tage`,
-	overdue: `1-${CRITICAL_DAYS - 1} Tage`,
+	get severely_critical() {
+		return translate('overdue.level-days.from', {
+			min: SEVERELY_CRITICAL_DAYS,
+		});
+	},
+	get critical() {
+		return translate('overdue.level-days.range', {
+			from: CRITICAL_DAYS,
+			to: SEVERELY_CRITICAL_DAYS - 1,
+		});
+	},
+	get overdue() {
+		return translate('overdue.level-days.range', {
+			from: 1,
+			to: CRITICAL_DAYS - 1,
+		});
+	},
 };
 
 /**

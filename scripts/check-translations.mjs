@@ -72,7 +72,13 @@ for (const locale of localeNames) {
 
 // Placeholders: the argument names of a message ({name}, {count, plural, …})
 const placeholders = (message) =>
-	[...new Set([...message.matchAll(/\{\s*(\w+)/g)].map((m) => m[1]))]
+	[
+		...new Set(
+			[...message.matchAll(/\{\s*(\w+)\s*[,}]/g)].map(
+				(m) => m[1],
+			),
+		),
+	]
 		.sort()
 		.join(', ');
 const [first, ...others] = localeNames;

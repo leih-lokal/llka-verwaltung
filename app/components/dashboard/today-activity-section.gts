@@ -7,7 +7,9 @@ import { tracked } from '@glimmer/tracking';
 import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { service } from '@ember/service';
 import { addDays } from 'date-fns';
+import { t } from 'ember-intl';
 import type Owner from '@ember/owner';
+import { translate } from '@/lib/i18n';
 import { collections } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import { dateToLocalString } from '@/lib/utils/formatting';
@@ -120,7 +122,9 @@ export class TodayActivitySection extends Component {
 		} catch (error) {
 			if (isDestroying(this) || isDestroyed(this)) return;
 			console.error('Failed to load counts:', error);
-			this.toast.error('Fehler beim Laden der Aktivitäten');
+			this.toast.error(
+				translate('dashboard.today.load-error'),
+			);
 		} finally {
 			if (!(isDestroying(this) || isDestroyed(this)))
 				this.loading = false;
@@ -133,7 +137,9 @@ export class TodayActivitySection extends Component {
 
 	<template>
 		{{#if this.loading}}
-			<p class="text-sm text-muted-foreground">Lädt...</p>
+			<p class="text-sm text-muted-foreground">{{t
+					"dashboard.loading"
+				}}</p>
 		{{else}}
 			<div class="grid grid-cols-2 gap-3">
 				<div
@@ -147,7 +153,9 @@ export class TodayActivitySection extends Component {
 						/>
 						<span
 							class="text-xs font-medium text-blue-700"
-						>Ausleihen</span>
+						>{{t
+								"dashboard.today.rentals"
+							}}</span>
 					</div>
 					<div
 						class="text-2xl font-bold text-blue-900"
@@ -156,7 +164,9 @@ export class TodayActivitySection extends Component {
 					</div>
 					<div
 						class="text-xs text-blue-600 mt-1"
-					>Heute ausgegeben</div>
+					>{{t
+							"dashboard.today.rentals-hint"
+						}}</div>
 				</div>
 
 				<div
@@ -170,7 +180,9 @@ export class TodayActivitySection extends Component {
 						/>
 						<span
 							class="text-xs font-medium text-green-700"
-						>Rückgaben</span>
+						>{{t
+								"dashboard.today.returns"
+							}}</span>
 					</div>
 					<div
 						class="text-2xl font-bold text-green-900"
@@ -179,7 +191,9 @@ export class TodayActivitySection extends Component {
 					</div>
 					<div
 						class="text-xs text-green-600 mt-1"
-					>Heute zurückgegeben</div>
+					>{{t
+							"dashboard.today.returns-hint"
+						}}</div>
 				</div>
 
 				<div
@@ -209,7 +223,9 @@ export class TodayActivitySection extends Component {
 									'text-gray-700'
 								}}"
 						>
-							Neue Nutzer:innen
+							{{t
+								"dashboard.today.customers"
+							}}
 						</span>
 					</div>
 					<div
@@ -230,7 +246,9 @@ export class TodayActivitySection extends Component {
 								'text-gray-600'
 							}}"
 					>
-						Heute registriert
+						{{t
+							"dashboard.today.customers-hint"
+						}}
 					</div>
 				</div>
 
@@ -247,7 +265,9 @@ export class TodayActivitySection extends Component {
 							<span
 								class="text-xs font-medium text-orange-700"
 							>
-								Reservierungen
+								{{t
+									"dashboard.today.reservations"
+								}}
 							</span>
 						</div>
 						<div
@@ -257,7 +277,9 @@ export class TodayActivitySection extends Component {
 						</div>
 						<div
 							class="text-xs text-orange-600 mt-1"
-						>Heute erstellt</div>
+						>{{t
+								"dashboard.today.reservations-hint"
+							}}</div>
 					</div>
 				{{/if}}
 			</div>
