@@ -47,7 +47,7 @@ import Coins from '~icons/lucide/coins';
 import Plus from '~icons/lucide/plus';
 import Smile from '~icons/lucide/smile';
 import Wallet from '~icons/lucide/wallet';
-import { translate } from '@/lib/i18n';
+import { currentLocale, translate } from '@/lib/i18n';
 
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['customer', 'rented_on'];
@@ -59,8 +59,17 @@ function dateOrDash(value?: string) {
 	return value ? formatDate(value) : '—';
 }
 
+/** Deposit in the UI locale (20 € / €20); cents only when there are any */
 function euroOrDash(amount: number) {
-	return amount > 0 ? `${amount} €` : '—';
+	return amount > 0
+		? new Intl.NumberFormat(currentLocale(), {
+				style: 'currency',
+				currency: 'EUR',
+				minimumFractionDigits: Number.isInteger(amount)
+					? 0
+					: 2,
+			}).format(amount)
+		: '—';
 }
 
 interface OpenableSignature {

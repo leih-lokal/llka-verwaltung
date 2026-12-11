@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { array, fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { isDestroyed, isDestroying } from '@ember/destroyable';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import {
 	Command,
@@ -143,7 +144,9 @@ class CustomerPicker extends Component<CustomerPickerSignature> {
 						{{@selected.firstname}}
 						{{@selected.lastname}}
 					{{else}}
-						Nutzer:in auswählen...
+						{{t
+							"rentals.picker.customer-placeholder"
+						}}
 					{{/if}}
 					<ChevronsUpDownIcon
 						class="ml-2 h-4 w-4 shrink-0 opacity-50"
@@ -158,14 +161,18 @@ class CustomerPicker extends Component<CustomerPickerSignature> {
 			>
 				<Command>
 					<CommandInput
-						@placeholder="Nutzer:in suchen (Name, Nr)..."
+						@placeholder={{t
+							"rentals.picker.customer-search"
+						}}
 						{{on "input" this.setSearch}}
 					/>
 					<CommandList>
 						{{#if this.isSearching}}
 							<div
 								class="py-6 text-center text-sm"
-							>Suche...</div>
+							>{{t
+									"rentals.picker.searching"
+								}}</div>
 						{{else if this.results.length}}
 							<CommandGroup>
 								{{#each
@@ -221,15 +228,16 @@ class CustomerPicker extends Component<CustomerPickerSignature> {
 								{{/each}}
 							</CommandGroup>
 						{{else if this.searched}}
-							<CommandEmpty>Kein/e
-								Nutzer:in
-								gefunden.</CommandEmpty>
+							<CommandEmpty>{{t
+									"rentals.picker.no-customer"
+								}}</CommandEmpty>
 						{{else}}
 							<div
 								class="py-6 text-center text-sm text-muted-foreground"
 							>
-								Tippen Sie, um
-								zu suchen...
+								{{t
+									"rentals.picker.type-to-search"
+								}}
 							</div>
 						{{/if}}
 					</CommandList>

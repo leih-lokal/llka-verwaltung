@@ -207,6 +207,53 @@ docs:
     Interne Notizen zum Kunden. Diese werden zusammen mit der Farbe oben angezeigt.
 
     **Wichtig**: Diese Notizen sind nur für Mitarbeiter sichtbar!
+  rental-form: |
+    ## Nutzer auswählen
+
+    Suche nach Nutzer-ID oder Name. **Tipp**: Die Suche ignoriert führende Nullen (0451 findet 451).
+
+    ## Artikel auswählen
+
+    Suche nach Artikel-ID, Name, Marke oder Modell. **Mehrfachauswahl**: Du kannst mehrere Artikel zu einer Ausleihe hinzufügen. Hat ein Gegenstand **Instanzen**, also mehrere Exemplare, können so viele ausgeliehen werden, wie verfügbar sind.
+
+    ## Datum
+
+    ### Ausgeliehen am
+    Das Datum der Ausgabe (standardmäßig heute).
+
+    ### Rückgabe erwartet
+    Das geplante Rückgabedatum.
+
+    **Standard-Leihfrist**: Standardmäßig 7, üblicherweise 21 Tage. Verwende die Taste 3W um schnell 21 Tage zu setzen.
+
+    ### Verlängert am
+    Falls die Ausleihe verlängert wurde, das neue Rückgabedatum. **Optional**: Nur ausfüllen bei Verlängerung.
+
+    ### Zurückgegeben am
+    Das tatsächliche Rückgabedatum. **Leer lassen**: Solange die Ausleihe aktiv ist.
+
+    ## Kaution (Pfand)
+
+    ### Pfand gegeben
+    Der bei Ausgabe hinterlegte Kautionsbetrag. **Automatik**: Wird aus den Artikeln berechnet, kann aber angepasst werden.
+
+    ### Pfand zurück
+    Der bei Rückgabe erstattete Betrag. **Abzüge**: Bei Beschädigung oder Verlust kann ein Teil einbehalten werden.
+
+    ## Mitarbeiter
+
+    Normalerweise werden diese Felder automatisch gefüllt. Solange eine Identität gesetzt ist, werden die Felder mit dem Kürzel der Identität gefüllt. Ansonsten werden diese Felder manuell eingetragen.
+
+    ## Tipps
+
+    - Prüfe bei Rücknahme immer die Teileliste des Artikels.
+    - Dokumentiere Beschädigungen sofort und trage sie in Linear ein.
+
+    ## Teilrückgaben
+
+    Die Software erlaubt es dir, einzelne Gegenstände eines Leihvorgangs als zurückgegeben zu markieren, ohne den gesamten Vorgang schließen zu müssen. Aufgrund einer aktuellen technischen Einschränkung werden diese Gegenstände jedoch erst wieder für neue Ausleihen als „verfügbar“ freigegeben, sobald der gesamte Leihvorgang (also alle zugehörigen Objekte) vollständig abgeschlossen ist.
+
+    In der Praxis stellt dies selten ein Problem dar, da Nutzer ihre Gegenstände meist gesammelt zurückbringen oder für parallele Ausleihen separate Vorgänge nutzen. Die Einschränkung ist bekannt und wird in einem zukünftigen Update behoben.
 empty-state:
   customers:
     prompt: Erstelle einen neuen Kund:in, um loszulegen.
@@ -599,6 +646,17 @@ overdue:
   subtitle: Fokussierter Arbeitsbereich für das Management überfälliger Ausleihen
   title: Überfällige Ausleihen
 rentals:
+  card:
+    available: "({available} von {total} verfügbar)"
+    brand: "Marke: {brand}"
+    copies: "({count} Exemplare)"
+    count: "Anzahl:"
+    less: "Weniger"
+    model: "Modell: {model}"
+    more: "Mehr"
+    outstanding: "{count} noch aus"
+    remove: "Entfernen"
+    returned: "{returned}/{total} zurückgegeben"
   column:
     customer: "Nutzer:in"
     deposit: Pfand gegeben
@@ -643,6 +701,98 @@ rentals:
     prefill-error: Daten konnten nicht vorausgefüllt werden
     returned: zurückgegeben
     search: Leihvorgänge suchen...
+  partial-return:
+    already-returned: "({count} bereits zurück)"
+    amount-hint: "Bitte geben Sie den Betrag manuell ein"
+    amount-placeholder: "Betrag eingeben"
+    confirm: "Teilrückgabe durchführen"
+    count: "Anzahl:"
+    decrease: "Anzahl für {name} verringern"
+    deposit-back: "Pfand zurückgeben (€)"
+    deposit-per-copy: "{amount} Pfand/Stück"
+    description: "Wählen Sie die Gegenstände aus, die zurückgegeben werden"
+    increase: "Anzahl für {name} erhöhen"
+    outstanding: "{remaining} von {requested} noch ausstehend"
+    title: "Teilrückgabe"
+  picker:
+    add-item: "Gegenstand hinzufügen..."
+    choose-date: "Datum auswählen"
+    customer-placeholder: "Nutzer:in auswählen..."
+    customer-search: "Nutzer:in suchen (Name, Nr)..."
+    date-placeholder: "Tag auswählen..."
+    item-search: "Gegenstand suchen (Name, Nr, Marke)..."
+    items-selected: "{count, plural, one {# Gegenstand ausgewählt} other {# Gegenstände ausgewählt}}"
+    no-customer: "Kein/e Nutzer:in gefunden."
+    no-item: "Kein Gegenstand gefunden."
+    searching: "Suche..."
+    type-to-search: "Tippen Sie, um zu suchen..."
+  sheet:
+    call: "Zum Anrufen klicken"
+    customer-label: "Nutzer:in auswählen *"
+    delete:
+      description: "Möchten Sie diesen Leihvorgang wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+      title: "Leihvorgang löschen?"
+    deposit-back: "Pfand zurückgegeben (€) *"
+    deposit-given: "Pfand gegeben (€) *"
+    discard:
+      confirm: "Verwerfen"
+      description: "Sie haben ungespeicherte Änderungen. Möchten Sie diese wirklich verwerfen?"
+      title: "Änderungen verwerfen?"
+    edit-title: "Leihvorgang bearbeiten"
+    employee: "Ausgabe *"
+    employee-back: "Rücknahme"
+    error:
+      customer-required: "Nutzer ist erforderlich"
+      deposit-back-negative: "Rückkaution muss positiv sein"
+      deposit-negative: "Kaution muss positiv sein"
+      employee-required: "Mitarbeiter (Ausgabe) ist erforderlich"
+      items-required: "Mindestens ein Artikel ist erforderlich"
+    expected-on: "Zurückerwartet am *"
+    expected-on-info: "Erwartet: {date}"
+    extended-on: "Verlängert am"
+    items-label: "Gegenstände auswählen *"
+    new-title: "Neuer Leihvorgang"
+    partial-return: "Teilrückgabe"
+    remaining-deposit: "Verbleibendes Pfand:"
+    remark: "Bemerkung"
+    rented-on: "Ausgeliehen am *"
+    rented-on-info: "Ausgeliehen: {date}"
+    return-all: "Alles zurückgeben"
+    returned-on: "Zurückgegeben am"
+    returned-today: "Heute zurückgegeben"
+    section:
+      customer-items: "Nutzer:in & Gegenstände"
+      deposit: "Pfand"
+      employee: "Mitarbeiter"
+      period: "Zeitraum"
+    toast:
+      all-returned: "Alle Gegenstände zurückgegeben"
+      already-returned: "Dieser Leihvorgang wurde inzwischen vollständig zurückgegeben"
+      availability-error: "Verfügbarkeit konnte nicht geprüft werden — bitte erneut versuchen"
+      booking-not-closed: "Leihvorgang erstellt, aber Buchung konnte nicht aktualisiert werden — bitte manuell schließen"
+      copies-limit: "Nur {available} von {total} Exemplaren verfügbar"
+      created: "Leihvorgang erfolgreich erstellt"
+      customer-has-items: "Nutzer:in hat schon diese Gegenstände ausgeliehen: {items}"
+      customer-has-many: "Nutzer:in hat schon mehr als 2 Gegenstände ausgeliehen: {items}"
+      customer-highlighted: "Diese/r Nutzer:in wurde farblich markiert: {description}"
+      delete-error: "Fehler beim Löschen des Leihvorgangs"
+      deleted: "Leihvorgang erfolgreich gelöscht"
+      identity: "Bitte wählen Sie Ihre Identität in der Navigationsleiste"
+      item-already-added: "Dieser Gegenstand wurde bereits hinzugefügt"
+      item-copies-limit: "{item}: Nur {available} von {total} Exemplaren verfügbar"
+      item-highlighted: "{item} wurde farblich markiert: {description}"
+      item-unavailable: "{item} ist nicht verfügbar, hat Status: {status}"
+      items-unavailable: "Folgende Gegenstände sind nicht verfügbar: {items}"
+      partial-return-error: "Fehler bei der Teilrückgabe"
+      partial-returned: "Teilrückgabe erfolgreich"
+      popup-blocked: "Druckfenster konnte nicht geöffnet werden. Bitte Popup-Blocker überprüfen."
+      reservation-not-closed: "Leihvorgang erstellt, aber Reservierung konnte nicht aktualisiert werden — bitte manuell schließen"
+      return-error: "Fehler beim Zurückgeben"
+      save-error: "Fehler beim Speichern des Leihvorgangs"
+      updated: "Leihvorgang erfolgreich aktualisiert"
+    today: "Heute"
+    total-deposit: "Gesamt Pfand:"
+    weeks: "{count, plural, one {# Woche} other {# Wochen}}"
 reservations:
   column:
     actions: Aktionen
@@ -683,6 +833,66 @@ reservations:
     no-email: Keine E-Mail
     open-row: "Reservierung von {who} (Abholung {pickup}) öffnen"
     search: Reservierungen suchen...
+sequential:
+  customer:
+    none: "Kein/e Nutzer:in gefunden"
+    placeholder: "Name oder Nummer eingeben..."
+    results: "Nutzer:innen"
+    search-label: "Nutzer:in suchen"
+  finalize:
+    create: "Ausleihe erstellen"
+    create-error: "Fehler beim Erstellen der Ausleihe"
+    creating: "Erstelle Ausleihe..."
+    customer: "Nutzer:"
+    customer-required: "Bitte Nutzer auswählen"
+    deposit: "Pfand:"
+    differs: "Abweichend von aktueller Identität ({identity})"
+    employee: "Mitarbeiter-Kürzel *"
+    employee-hint: "Das Kürzel wird nur für diese Ausleihe verwendet"
+    employee-placeholder: "z.B. AB"
+    employee-required: "Bitte Mitarbeiter-Kürzel eingeben"
+    expected-on: "Zurückerwartet am:"
+    items: "Artikel:"
+    items-required: "Bitte mindestens einen Artikel hinzufügen"
+    plus-weeks: "{count, plural, one {+# Woche} other {+# Wochen}}"
+  items:
+    already-added: "Dieser Artikel wurde bereits hinzugefügt"
+    availability-warning: "Verfügbarkeit konnte nicht geprüft werden"
+    available: "{available} von {total} verfügbar"
+    copies: "{count} Exemplare"
+    decrease: "Anzahl {name} verringern"
+    empty: "Keine Artikel ausgewählt"
+    increase: "Anzahl {name} erhöhen"
+    no-copy: "{item}: Kein Exemplar verfügbar"
+    none: "Kein Artikel gefunden"
+    only-available: "Nur {available} von {total} verfügbar"
+    placeholder: "Artikel-Name oder Nummer..."
+    remove: "{name} entfernen"
+    results: "Artikel"
+    search-label: "Artikel suchen"
+    search-more: "Weitere Artikel suchen oder Tab+Enter für weiter"
+    selected: "Artikel ({count})"
+  next: "Weiter"
+  step:
+    customer: "Nutzer"
+    done: "Fertig"
+    finalize: "Finalisieren"
+    items: "Artikel"
+  summary:
+    customer: "Nutzer:"
+    deposit: "Pfand:"
+    done: "Fertig"
+    enter-hint: "Drücken Sie Enter oder klicken Sie auf Fertig"
+    items: "Artikel:"
+    note-on-envelope: "Bitte auf Umschlag notieren"
+    return: "Rückgabe:"
+  title:
+    customer: "Nutzer auswählen"
+    done: "Pfand notieren"
+    finalize: "Rückgabe & Bestätigung"
+    items: "Artikel hinzufügen"
+  too-short: "Tippen Sie mindestens 2 Zeichen, um zu suchen"
+  total-deposit: "Gesamt Pfand:"
 settings:
   appearance:
     color-description: Die Hauptfarbe der Anwendung. Wird für Akzente, Buttons und Hervorhebungen verwendet.

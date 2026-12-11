@@ -7,6 +7,7 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { eq, lt } from 'ember-truth-helpers';
 
+import { translate } from '@/lib/i18n';
 import CustomerStep from '@/components/sequential-mode/customer-step';
 import FinalizeStep from '@/components/sequential-mode/finalize-step';
 import ItemsStep from '@/components/sequential-mode/items-step';
@@ -27,15 +28,20 @@ import type GlobalSequentialModeService from '@/services/global-sequential-mode'
 import type { SequentialModeStep } from '@/services/global-sequential-mode';
 import type UiService from '@/services/ui';
 import type { TOC } from '@ember/component/template-only';
+import { t } from 'ember-intl';
 
 import CheckCircle2 from '~icons/lucide/circle-check';
 
-const STEPS = [
-	{ num: 1, label: 'Nutzer', last: false },
-	{ num: 2, label: 'Artikel', last: false },
-	{ num: 3, label: 'Finalisieren', last: false },
-	{ num: 4, label: 'Fertig', last: true },
-];
+// labels are getters: the module loads before the UI locale is set
+const STEPS = (['customer', 'items', 'finalize', 'done'] as const).map(
+	(key, index, keys) => ({
+		num: index + 1,
+		get label() {
+			return translate(`sequential.step.${key}`);
+		},
+		last: index === keys.length - 1,
+	}),
+);
 
 const ProgressIndicator: TOC<{ Args: { currentStep: SequentialModeStep } }> =
 	<template>
@@ -119,31 +125,31 @@ const KeyboardHints: TOC<{ Args: { step: SequentialModeStep } }> = <template>
 				<kbd
 					class="px-2 py-1 bg-muted rounded text-xs font-mono"
 				>↵</kbd>
-				<span>Weiter</span>
+				<span>{{t "sequential.next"}}</span>
 			</div>
 			{{#unless (eq @step 1)}}
 				<div class="flex items-center gap-2">
 					<kbd
 						class="px-2 py-1 bg-muted rounded text-xs font-mono"
 					>←</kbd>
-					<span>Zurück</span>
+					<span>{{t "common.back"}}</span>
 				</div>
 			{{/unless}}
 			<div class="flex items-center gap-2">
 				<kbd
 					class="px-2 py-1 bg-muted rounded text-xs font-mono"
 				>ESC</kbd>
-				<span>Abbrechen</span>
+				<span>{{t "common.cancel"}}</span>
 			</div>
 		</div>
 	{{/unless}}
 </template>;
 
-const STEP_TITLES: Record<SequentialModeStep, string> = {
-	1: 'Nutzer auswählen',
-	2: 'Artikel hinzufügen',
-	3: 'Rückgabe & Bestätigung',
-	4: 'Pfand notieren',
+const STEP_TITLE_KEYS: Record<SequentialModeStep, string> = {
+	1: 'sequential.title.customer',
+	2: 'sequential.title.items',
+	3: 'sequential.title.finalize',
+	4: 'sequential.title.done',
 };
 
 export default class SequentialModeModal extends Component {
@@ -152,7 +158,7 @@ export default class SequentialModeModal extends Component {
 	declare seq: GlobalSequentialModeService;
 
 	get stepTitle() {
-		return STEP_TITLES[this.seq.step];
+		return translate(STEP_TITLE_KEYS[this.seq.step]);
 	}
 
 	handleKeyDown = (event: KeyboardEvent) => {

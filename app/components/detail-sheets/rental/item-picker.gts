@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { array, fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { isDestroyed, isDestroying } from '@ember/destroyable';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import {
 	Command,
@@ -158,14 +159,12 @@ class ItemPicker extends Component<ItemPickerSignature> {
 					{{trigger.modifiers}}
 				>
 					{{#if @selected.length}}
-						{{@selected.length}}
-						Gegenstand{{if
-							this.manySelected
-							"e"
+						{{t
+							"rentals.picker.items-selected"
+							count=@selected.length
 						}}
-						ausgewählt
 					{{else}}
-						Gegenstand hinzufügen...
+						{{t "rentals.picker.add-item"}}
 					{{/if}}
 					<ChevronsUpDownIcon
 						class="ml-2 h-4 w-4 shrink-0 opacity-50"
@@ -180,14 +179,18 @@ class ItemPicker extends Component<ItemPickerSignature> {
 			>
 				<Command>
 					<CommandInput
-						@placeholder="Gegenstand suchen (Name, Nr, Marke)..."
+						@placeholder={{t
+							"rentals.picker.item-search"
+						}}
 						{{on "input" this.setSearch}}
 					/>
 					<CommandList>
 						{{#if this.isSearching}}
 							<div
 								class="py-6 text-center text-sm"
-							>Suche...</div>
+							>{{t
+									"rentals.picker.searching"
+								}}</div>
 						{{else if this.results.length}}
 							<CommandGroup>
 								{{#each
@@ -265,15 +268,16 @@ class ItemPicker extends Component<ItemPickerSignature> {
 								{{/each}}
 							</CommandGroup>
 						{{else if this.searched}}
-							<CommandEmpty>Kein
-								Gegenstand
-								gefunden.</CommandEmpty>
+							<CommandEmpty>{{t
+									"rentals.picker.no-item"
+								}}</CommandEmpty>
 						{{else}}
 							<div
 								class="py-6 text-center text-sm text-muted-foreground"
 							>
-								Tippen Sie, um
-								zu suchen...
+								{{t
+									"rentals.picker.type-to-search"
+								}}
 							</div>
 						{{/if}}
 					</CommandList>

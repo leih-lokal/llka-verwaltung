@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 
 import type ApplicationInstance from '@ember/application/instance';
 import type { TOC } from '@ember/component/template-only';
+import { t } from 'ember-intl';
 
 import XIcon from '~icons/lucide/x';
 
@@ -356,7 +357,9 @@ class DialogContent extends Component<DialogContentSignature> {
 							<XIcon />
 							<span
 								class="sr-only"
-							>Schließen</span>
+							>{{t
+									"common.close"
+								}}</span>
 						</DialogClose>
 					{{/if}}
 				</div>

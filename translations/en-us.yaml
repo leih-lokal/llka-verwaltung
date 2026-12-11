@@ -207,6 +207,53 @@ docs:
     Internal notes about the user. They are shown together with the color at the top.
 
     **Important**: These notes are only visible to staff!
+  rental-form: |
+    ## Select user
+
+    Search by user ID or name. **Tip**: The search ignores leading zeros (0451 finds 451).
+
+    ## Select items
+
+    Search by item ID, name, brand or model. **Multiple selection**: You can add several items to one rental. If an item has **instances**, i.e. several copies, as many can be rented as are available.
+
+    ## Dates
+
+    ### Rented on
+    The checkout date (today by default).
+
+    ### Return expected
+    The planned return date.
+
+    **Standard loan period**: 7 days by default, usually 21 days. Use the 3W button to set 21 days quickly.
+
+    ### Extended on
+    If the rental was extended, the new return date. **Optional**: Only fill in when extending.
+
+    ### Returned on
+    The actual return date. **Leave empty**: As long as the rental is active.
+
+    ## Deposit
+
+    ### Deposit given
+    The deposit paid at checkout. **Automatic**: Calculated from the items, but can be adjusted.
+
+    ### Deposit returned
+    The amount refunded on return. **Deductions**: Part of it can be kept in case of damage or loss.
+
+    ## Staff
+
+    These fields are usually filled in automatically. While an identity is set, they are filled with its initials. Otherwise, enter them by hand.
+
+    ## Tips
+
+    - Always check the item's parts list when taking it back.
+    - Document damage right away and enter it in Linear.
+
+    ## Partial returns
+
+    The software lets you mark single items of a rental as returned without closing the whole rental. Due to a current technical limitation, however, these items only become "available" for new rentals again once the whole rental (all of its items) is closed.
+
+    In practice this is rarely a problem, as users usually bring their items back together or use separate rentals for parallel loans. The limitation is known and will be fixed in a future update.
 empty-state:
   customers:
     prompt: Create a new user to get started.
@@ -599,6 +646,17 @@ overdue:
   subtitle: Focused workspace for managing overdue rentals
   title: Overdue rentals
 rentals:
+  card:
+    available: "({available} of {total} available)"
+    brand: "Brand: {brand}"
+    copies: "({count} copies)"
+    count: "Quantity:"
+    less: "Fewer"
+    model: "Model: {model}"
+    more: "More"
+    outstanding: "{count} still out"
+    remove: "Remove"
+    returned: "{returned}/{total} returned"
   column:
     customer: User
     deposit: Deposit given
@@ -643,6 +701,98 @@ rentals:
     prefill-error: The data could not be prefilled
     returned: returned
     search: Search rentals...
+  partial-return:
+    already-returned: "({count} already back)"
+    amount-hint: "Please enter the amount manually"
+    amount-placeholder: "Enter amount"
+    confirm: "Complete partial return"
+    count: "Quantity:"
+    decrease: "Decrease quantity for {name}"
+    deposit-back: "Return deposit (€)"
+    deposit-per-copy: "{amount} deposit each"
+    description: "Select the items being returned"
+    increase: "Increase quantity for {name}"
+    outstanding: "{remaining} of {requested} still outstanding"
+    title: "Partial return"
+  picker:
+    add-item: "Add item..."
+    choose-date: "Choose date"
+    customer-placeholder: "Select user..."
+    customer-search: "Search user (name, no.)..."
+    date-placeholder: "Choose day..."
+    item-search: "Search item (name, no., brand)..."
+    items-selected: "{count, plural, one {# item selected} other {# items selected}}"
+    no-customer: "No user found."
+    no-item: "No item found."
+    searching: "Searching..."
+    type-to-search: "Type to search..."
+  sheet:
+    call: "Click to call"
+    customer-label: "Select user *"
+    delete:
+      description: "Do you really want to delete this rental? This cannot be undone."
+      title: "Delete rental?"
+    deposit-back: "Deposit returned (€) *"
+    deposit-given: "Deposit given (€) *"
+    discard:
+      confirm: "Discard"
+      description: "You have unsaved changes. Do you really want to discard them?"
+      title: "Discard changes?"
+    edit-title: "Edit rental"
+    employee: "Checkout *"
+    employee-back: "Return"
+    error:
+      customer-required: "User is required"
+      deposit-back-negative: "Returned deposit must be positive"
+      deposit-negative: "Deposit must be positive"
+      employee-required: "Staff (checkout) is required"
+      items-required: "At least one item is required"
+    expected-on: "Due on *"
+    expected-on-info: "Due: {date}"
+    extended-on: "Extended on"
+    items-label: "Select items *"
+    new-title: "New rental"
+    partial-return: "Partial return"
+    remaining-deposit: "Remaining deposit:"
+    remark: "Remark"
+    rented-on: "Rented on *"
+    rented-on-info: "Rented: {date}"
+    return-all: "Return all"
+    returned-on: "Returned on"
+    returned-today: "Returned today"
+    section:
+      customer-items: "User & items"
+      deposit: "Deposit"
+      employee: "Staff"
+      period: "Period"
+    toast:
+      all-returned: "All items returned"
+      already-returned: "This rental has been fully returned in the meantime"
+      availability-error: "Availability could not be checked — please try again"
+      booking-not-closed: "Rental created, but the booking could not be updated — please close it manually"
+      copies-limit: "Only {available} of {total} copies available"
+      created: "Rental created"
+      customer-has-items: "This user already has these items: {items}"
+      customer-has-many: "This user already has more than 2 items: {items}"
+      customer-highlighted: "This user is highlighted: {description}"
+      delete-error: "Error deleting the rental"
+      deleted: "Rental deleted"
+      identity: "Please choose your identity in the navigation bar"
+      item-already-added: "This item has already been added"
+      item-copies-limit: "{item}: only {available} of {total} copies available"
+      item-highlighted: "{item} is highlighted: {description}"
+      item-unavailable: "{item} is not available, status: {status}"
+      items-unavailable: "These items are not available: {items}"
+      partial-return-error: "Error during the partial return"
+      partial-returned: "Partial return completed"
+      popup-blocked: "The print window could not be opened. Please check your pop-up blocker."
+      reservation-not-closed: "Rental created, but the reservation could not be updated — please close it manually"
+      return-error: "Error returning the items"
+      save-error: "Error saving the rental"
+      updated: "Rental updated"
+    today: "Today"
+    total-deposit: "Total deposit:"
+    weeks: "{count, plural, one {# week} other {# weeks}}"
 reservations:
   column:
     actions: Actions
@@ -683,6 +833,66 @@ reservations:
     no-email: No email
     open-row: "Open reservation of {who} (pickup {pickup})"
     search: Search reservations...
+sequential:
+  customer:
+    none: "No user found"
+    placeholder: "Enter name or number..."
+    results: "Users"
+    search-label: "Search user"
+  finalize:
+    create: "Create rental"
+    create-error: "Error creating the rental"
+    creating: "Creating rental..."
+    customer: "User:"
+    customer-required: "Please select a user"
+    deposit: "Deposit:"
+    differs: "Differs from current identity ({identity})"
+    employee: "Staff initials *"
+    employee-hint: "These initials are only used for this rental"
+    employee-placeholder: "e.g. AB"
+    employee-required: "Please enter the staff initials"
+    expected-on: "Due on:"
+    items: "Items:"
+    items-required: "Please add at least one item"
+    plus-weeks: "{count, plural, one {+# week} other {+# weeks}}"
+  items:
+    already-added: "This item has already been added"
+    availability-warning: "Availability could not be checked"
+    available: "{available} of {total} available"
+    copies: "{count} copies"
+    decrease: "Decrease quantity of {name}"
+    empty: "No items selected"
+    increase: "Increase quantity of {name}"
+    no-copy: "{item}: no copy available"
+    none: "No item found"
+    only-available: "Only {available} of {total} available"
+    placeholder: "Item name or number..."
+    remove: "Remove {name}"
+    results: "Items"
+    search-label: "Search items"
+    search-more: "Search more items or press Tab+Enter to continue"
+    selected: "Items ({count})"
+  next: "Next"
+  step:
+    customer: "User"
+    done: "Done"
+    finalize: "Finalize"
+    items: "Items"
+  summary:
+    customer: "User:"
+    deposit: "Deposit:"
+    done: "Done"
+    enter-hint: "Press Enter or click Done"
+    items: "Items:"
+    note-on-envelope: "Please note on the envelope"
+    return: "Return:"
+  title:
+    customer: "Select user"
+    done: "Note the deposit"
+    finalize: "Return date & confirmation"
+    items: "Add items"
+  too-short: "Type at least 2 characters to search"
+  total-deposit: "Total deposit:"
 settings:
   appearance:
     color-description: The main color of the application. Used for accents, buttons and highlights.

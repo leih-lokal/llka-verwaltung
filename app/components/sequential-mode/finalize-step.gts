@@ -23,7 +23,7 @@ import {
 } from '@/components/ui/popover';
 import { onDocumentKeydown } from '@/lib/keyboard-shortcuts/dom-modifiers';
 import { collections } from '@/lib/pocketbase/client';
-import { dateToLocalString } from '@/lib/utils/formatting';
+import { dateToLocalString, formatCurrency } from '@/lib/utils/formatting';
 import { getMultipleItemAvailability } from '@/lib/utils/item-availability';
 
 import type { ItemAvailability } from '@/lib/utils/item-availability';
@@ -32,11 +32,12 @@ import type ToastService from '@/services/toast';
 import type UiService from '@/services/ui';
 import type { Rental } from '@/types';
 import type Owner from '@ember/owner';
+import { t } from 'ember-intl';
 
 import CalendarIcon from '~icons/lucide/calendar';
 import CheckCircle2 from '~icons/lucide/circle-check';
 import Loader2 from '~icons/lucide/loader-circle';
-import { currentLocale } from '@/lib/i18n';
+import { currentLocale, translate } from '@/lib/i18n';
 
 function padIid(iid: number | undefined) {
 	return String(iid).padStart(4, '0');
@@ -119,7 +120,7 @@ export default class FinalizeStep extends Component {
 	}
 
 	get depositDisplay() {
-		return this.seq.totalDeposit.toFixed(2);
+		return formatCurrency(this.seq.totalDeposit);
 	}
 
 	get expectedDateDisplay() {
@@ -159,19 +160,27 @@ export default class FinalizeStep extends Component {
 		const employee = this.trimmedEmployee;
 
 		if (!selectedCustomer) {
-			this.toast.error('Bitte Nutzer auswählen');
+			this.toast.error(
+				translate(
+					'sequential.finalize.customer-required',
+				),
+			);
 			return;
 		}
 
 		if (selectedItems.length === 0) {
 			this.toast.error(
-				'Bitte mindestens einen Artikel hinzufügen',
+				translate('sequential.finalize.items-required'),
 			);
 			return;
 		}
 
 		if (!employee) {
-			this.toast.error('Bitte Mitarbeiter-Kürzel eingeben');
+			this.toast.error(
+				translate(
+					'sequential.finalize.employee-required',
+				),
+			);
 			document.querySelector<HTMLInputElement>(
 				'#employee',
 			)?.focus();
@@ -194,7 +203,9 @@ export default class FinalizeStep extends Component {
 			} catch {
 				if (this.isGone()) return;
 				this.toast.error(
-					'Verfügbarkeit konnte nicht geprüft werden — bitte erneut versuchen',
+					translate(
+						'rentals.sheet.toast.availability-error',
+					),
 				);
 				return;
 			}
@@ -210,7 +221,18 @@ export default class FinalizeStep extends Component {
 						itemAvailability.availableCopies
 				) {
 					this.toast.error(
-						`${item.name} (#${padIid(item.iid)}): Nur ${itemAvailability?.availableCopies ?? 0} von ${itemAvailability?.totalCopies ?? 0} Exemplaren verfügbar`,
+						translate(
+							'rentals.sheet.toast.item-copies-limit',
+							{
+								item: `${item.name} (#${padIid(item.iid)})`,
+								available:
+									itemAvailability?.availableCopies ??
+									0,
+								total:
+									itemAvailability?.totalCopies ??
+									0,
+							},
+						),
 					);
 					return;
 				}
@@ -248,12 +270,16 @@ export default class FinalizeStep extends Component {
 			this.seq.pickedDate = expectedDate;
 			this.seq.employee = employee;
 
-			this.toast.success('Leihvorgang erfolgreich erstellt');
+			this.toast.success(
+				translate('rentals.sheet.toast.created'),
+			);
 			this.seq.goNext();
 		} catch (err) {
 			console.error('Error creating rental:', err);
 			if (this.isGone()) return;
-			this.toast.error('Fehler beim Erstellen der Ausleihe');
+			this.toast.error(
+				translate('sequential.finalize.create-error'),
+			);
 		} finally {
 			if (!this.isGone()) this.isCreating = false;
 		}
@@ -269,7 +295,9 @@ export default class FinalizeStep extends Component {
 				<div>
 					<Label
 						@class="text-lg font-semibold mb-4 block"
-					>Zurückerwartet am:</Label>
+					>{{t
+							"sequential.finalize.expected-on"
+						}}</Label>
 					<div class="space-y-4">
 						<div
 							class="grid grid-cols-3 gap-4"
@@ -289,7 +317,10 @@ export default class FinalizeStep extends Component {
 									)
 								}}
 							>
-								+1 Woche
+								{{t
+									"sequential.finalize.plus-weeks"
+									count=1
+								}}
 							</Button>
 							<Button
 								@type="button"
@@ -306,7 +337,10 @@ export default class FinalizeStep extends Component {
 									)
 								}}
 							>
-								+2 Wochen
+								{{t
+									"sequential.finalize.plus-weeks"
+									count=2
+								}}
 							</Button>
 							<Button
 								@type="button"
@@ -323,7 +357,10 @@ export default class FinalizeStep extends Component {
 									)
 								}}
 							>
-								+3 Wochen
+								{{t
+									"sequential.finalize.plus-weeks"
+									count=3
+								}}
 							</Button>
 						</div>
 
@@ -366,14 +403,18 @@ export default class FinalizeStep extends Component {
 						@for="employee"
 						@class="text-lg font-semibold mb-4 block"
 					>
-						Mitarbeiter-Kürzel *
+						{{t
+							"sequential.finalize.employee"
+						}}
 					</Label>
 					<div class="space-y-2">
 						<Input
 							@class="h-14 text-xl"
 							id="employee"
 							value={{this.localEmployee}}
-							placeholder="z.B. AB"
+							placeholder={{t
+								"sequential.finalize.employee-placeholder"
+							}}
 							autocomplete="off"
 							{{on
 								"input"
@@ -387,21 +428,19 @@ export default class FinalizeStep extends Component {
 								<p
 									class="text-sm text-amber-600"
 								>
-									Abweichend
-									von
-									aktueller
-									Identität
-									({{this.ui.currentIdentity}})
+									{{t
+										"sequential.finalize.differs"
+										identity=this.ui.currentIdentity
+									}}
 								</p>
 							{{/if}}
 						{{else}}
 							<p
 								class="text-sm text-muted-foreground"
 							>
-								Das Kürzel wird
-								nur für diese
-								Ausleihe
-								verwendet
+								{{t
+									"sequential.finalize.employee-hint"
+								}}
 							</p>
 						{{/if}}
 					</div>
@@ -421,12 +460,16 @@ export default class FinalizeStep extends Component {
 							<Loader2
 								class="mr-2 h-6 w-6 animate-spin"
 							/>
-							Erstelle Ausleihe...
+							{{t
+								"sequential.finalize.creating"
+							}}
 						{{else}}
 							<CheckCircle2
 								class="mr-2 h-6 w-6"
 							/>
-							Ausleihe erstellen
+							{{t
+								"sequential.finalize.create"
+							}}
 						{{/if}}
 					</Button>
 				{{/if}}
@@ -439,7 +482,9 @@ export default class FinalizeStep extends Component {
 					<div class="flex justify-between">
 						<span
 							class="text-muted-foreground"
-						>Nutzer:</span>
+						>{{t
+								"sequential.finalize.customer"
+							}}</span>
 						<span class="font-semibold">
 							#{{padIid
 								this.seq.selectedCustomer.iid
@@ -451,7 +496,9 @@ export default class FinalizeStep extends Component {
 					<div class="flex justify-between">
 						<span
 							class="text-muted-foreground"
-						>Artikel:</span>
+						>{{t
+								"sequential.finalize.items"
+							}}</span>
 						<span
 							class="font-semibold"
 						>{{this.seq.selectedItems.length}}</span>
@@ -459,12 +506,13 @@ export default class FinalizeStep extends Component {
 					<div class="flex justify-between">
 						<span
 							class="text-muted-foreground"
-						>Pfand:</span>
+						>{{t
+								"sequential.finalize.deposit"
+							}}</span>
 						<span
 							class="font-semibold text-lg"
 						>
 							{{this.depositDisplay}}
-							€
 						</span>
 					</div>
 				</div>

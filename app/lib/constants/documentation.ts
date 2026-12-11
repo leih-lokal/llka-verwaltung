@@ -34,55 +34,10 @@ export const DOCUMENTATION = {
 		});
 	},
 
-	rentalForm: `
-
-## Nutzer auswählen
-
-Suche nach Nutzer-ID oder Name. **Tipp**: Die Suche ignoriert führende Nullen (0451 findet 451).
-
-## Artikel auswählen
-
-Suche nach Artikel-ID, Name, Marke oder Modell. **Mehrfachauswahl**: Du kannst mehrere Artikel zu einer Ausleihe hinzufügen. Hat ein Gegenstand **Instanzen**, also mehrere Exemplare, können so viele ausgeliehen werden, wie verfügbar sind.
-
-## Datum
-
-### Ausgeliehen am
-Das Datum der Ausgabe (standardmäßig heute).
-
-### Rückgabe erwartet
-Das geplante Rückgabedatum.
-
-**Standard-Leihfrist**: Standardmäßig 7, üblicherweise 21 Tage. Verwende die Taste 3W um schnell 21 Tage zu setzen.
-
-### Verlängert am
-Falls die Ausleihe verlängert wurde, das neue Rückgabedatum. **Optional**: Nur ausfüllen bei Verlängerung.
-
-### Zurückgegeben am
-Das tatsächliche Rückgabedatum. **Leer lassen**: Solange die Ausleihe aktiv ist.
-
-## Kaution (Pfand)
-
-### Pfand gegeben
-Der bei Ausgabe hinterlegte Kautionsbetrag. **Automatik**: Wird aus den Artikeln berechnet, kann aber angepasst werden.
-
-### Pfand zurück
-Der bei Rückgabe erstattete Betrag. **Abzüge**: Bei Beschädigung oder Verlust kann ein Teil einbehalten werden.
-
-## Mitarbeiter
-
-Normalerweise werden diese Felder automatisch gefüllt. Solange eine Identität gesetzt ist, werden die Felder mit dem Kürzel der Identität gefüllt. Ansonsten werden diese Felder manuell eingetragen.
-
-## Tipps
-
-- Prüfe bei Rücknahme immer die Teileliste des Artikels.
-- Dokumentiere Beschädigungen sofort und trage sie in Linear ein.
-
-## Teilrückgaben
-
-Die Software erlaubt es dir, einzelne Gegenstände eines Leihvorgangs als zurückgegeben zu markieren, ohne den gesamten Vorgang schließen zu müssen. Aufgrund einer aktuellen technischen Einschränkung werden diese Gegenstände jedoch erst wieder für neue Ausleihen als „verfügbar“ freigegeben, sobald der gesamte Leihvorgang (also alle zugehörigen Objekte) vollständig abgeschlossen ist.
-
-In der Praxis stellt dies selten ein Problem dar, da Nutzer ihre Gegenstände meist gesammelt zurückbringen oder für parallele Ausleihen separate Vorgänge nutzen. Die Einschränkung ist bekannt und wird in einem zukünftigen Update behoben.
-`,
+	// Translated (docs.rental-form); a getter so it follows the UI locale
+	get rentalForm() {
+		return translate('docs.rental-form');
+	},
 
 	reservationForm: `
   

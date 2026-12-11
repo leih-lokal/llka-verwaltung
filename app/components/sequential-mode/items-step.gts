@@ -12,6 +12,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { and, eq, gt, not, or } from 'ember-truth-helpers';
 
+import { translate } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -28,6 +29,7 @@ import type GlobalSequentialModeService from '@/services/global-sequential-mode'
 import type ToastService from '@/services/toast';
 import type { Item } from '@/types';
 import type Owner from '@ember/owner';
+import { t } from 'ember-intl';
 
 import ChevronRight from '~icons/lucide/chevron-right';
 import Loader2 from '~icons/lucide/loader-circle';
@@ -108,7 +110,12 @@ export default class ItemsStep extends Component {
 						?.availableCopies ?? 0) === 0
 				) {
 					this.toast.error(
-						`${item.name} (#${padIid(item.iid)}): Kein Exemplar verfügbar`,
+						translate(
+							'sequential.items.no-copy',
+							{
+								item: `${item.name} (#${padIid(item.iid)})`,
+							},
+						),
 					);
 				}
 			}
@@ -119,7 +126,9 @@ export default class ItemsStep extends Component {
 			)
 				return;
 			this.toast.warning(
-				'Verfügbarkeit konnte nicht geprüft werden',
+				translate(
+					'sequential.items.availability-warning',
+				),
 			);
 		}
 	};
@@ -259,7 +268,7 @@ export default class ItemsStep extends Component {
 			)
 		) {
 			this.toast.warning(
-				'Dieser Artikel wurde bereits hinzugefügt',
+				translate('sequential.items.already-added'),
 			);
 			return;
 		}
@@ -308,7 +317,9 @@ export default class ItemsStep extends Component {
 						@type="text"
 						@class="h-14 text-2xl border-2 border-primary/20 focus-visible:border-primary"
 						role="combobox"
-						aria-label="Artikel suchen"
+						aria-label={{t
+							"sequential.items.search-label"
+						}}
 						aria-autocomplete="list"
 						aria-expanded={{if
 							this.showResults
@@ -320,7 +331,9 @@ export default class ItemsStep extends Component {
 							this.listboxId
 						}}
 						aria-activedescendant={{this.activeDescendant}}
-						placeholder="Artikel-Name oder Nummer..."
+						placeholder={{t
+							"sequential.items.placeholder"
+						}}
 						value={{this.searchQuery}}
 						autocomplete="off"
 						{{on "input" this.handleInput}}
@@ -347,8 +360,12 @@ export default class ItemsStep extends Component {
 						>
 							{{if
 								this.hasSelection
-								"Weitere Artikel suchen oder Tab+Enter für weiter"
-								"Tippen Sie mindestens 2 Zeichen, um zu suchen"
+								(t
+									"sequential.items.search-more"
+								)
+								(t
+									"sequential.too-short"
+								)
 							}}
 						</div>
 					{{else if this.showResults}}
@@ -356,7 +373,9 @@ export default class ItemsStep extends Component {
 						<div
 							id={{this.listboxId}}
 							role="listbox"
-							aria-label="Artikel"
+							aria-label={{t
+								"sequential.items.results"
+							}}
 							class="space-y-2"
 						>
 							{{#each
@@ -473,8 +492,10 @@ export default class ItemsStep extends Component {
 															class="mx-2"
 														>•</span>
 														<span
-														>{{item.copies}}
-															Exemplare</span>
+														>{{t
+																"sequential.items.copies"
+																count=item.copies
+															}}</span>
 													{{/if}}
 												</div>
 											</div>
@@ -497,7 +518,9 @@ export default class ItemsStep extends Component {
 						<div
 							class="text-center py-12 text-muted-foreground"
 						>
-							Kein Artikel gefunden
+							{{t
+								"sequential.items.none"
+							}}
 						</div>
 					{{/if}}
 				</div>
@@ -513,7 +536,7 @@ export default class ItemsStep extends Component {
 								this.seq.goNext
 							}}
 						>
-							Weiter
+							{{t "sequential.next"}}
 							<ChevronRight
 								class="ml-2 h-6 w-6"
 							/>
@@ -524,7 +547,10 @@ export default class ItemsStep extends Component {
 
 			<div class="w-80 border-l pl-6 flex flex-col">
 				<h3 class="text-lg font-semibold mb-4">
-					Artikel ({{this.seq.selectedItems.length}})
+					{{t
+						"sequential.items.selected"
+						count=this.seq.selectedItems.length
+					}}
 				</h3>
 
 				<div class="flex-1 overflow-y-auto space-y-2">
@@ -556,7 +582,10 @@ export default class ItemsStep extends Component {
 									@variant="ghost"
 									@size="sm"
 									@class="h-6 w-6 p-0 shrink-0"
-									aria-label="{{row.item.name}} entfernen"
+									aria-label={{t
+										"sequential.items.remove"
+										name=row.item.name
+									}}
 									{{on
 										"click"
 										(fn
@@ -591,7 +620,10 @@ export default class ItemsStep extends Component {
 													1
 												)
 											}}
-											aria-label="Anzahl {{row.item.name}} verringern"
+											aria-label={{t
+												"sequential.items.decrease"
+												name=row.item.name
+											}}
 											{{on
 												"click"
 												(fn
@@ -620,7 +652,10 @@ export default class ItemsStep extends Component {
 													row.quantity
 												)
 											}}
-											aria-label="Anzahl {{row.item.name}} erhöhen"
+											aria-label={{t
+												"sequential.items.increase"
+												name=row.item.name
+											}}
 											{{on
 												"click"
 												(fn
@@ -675,11 +710,17 @@ export default class ItemsStep extends Component {
 									>
 										{{if
 											row.isShort
-											"Nur "
-										}}{{row.availability.availableCopies}}
-										von
-										{{row.availability.totalCopies}}
-										verfügbar
+											(t
+												"sequential.items.only-available"
+												available=row.availability.availableCopies
+												total=row.availability.totalCopies
+											)
+											(t
+												"sequential.items.available"
+												available=row.availability.availableCopies
+												total=row.availability.totalCopies
+											)
+										}}
 									</div>
 								{{/if}}
 							{{/if}}
@@ -688,7 +729,9 @@ export default class ItemsStep extends Component {
 						<div
 							class="text-center py-12 text-muted-foreground text-sm"
 						>
-							Keine Artikel ausgewählt
+							{{t
+								"sequential.items.empty"
+							}}
 						</div>
 					{{/each}}
 				</div>
@@ -702,7 +745,9 @@ export default class ItemsStep extends Component {
 						>
 							<span
 								class="text-lg font-semibold text-primary"
-							>Gesamt Pfand:</span>
+							>{{t
+									"sequential.total-deposit"
+								}}</span>
 							<span
 								class="text-2xl font-bold text-primary"
 							>
