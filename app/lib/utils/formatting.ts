@@ -59,6 +59,9 @@ function parsePhone(
 		: undefined;
 }
 
+/** Receipts go to the user and stay German whatever the UI language */
+export const RECEIPT_LOCALE: AppLocale = 'de-de';
+
 /** Numeric date patterns per UI locale (date-fns tokens). */
 const DATE_PATTERNS: Record<
 	AppLocale,
@@ -102,7 +105,8 @@ export function formatDate(
 }
 
 /**
- * Short weekday and day in the UI locale (Mo 14.12. / Mo 12/14)
+ * Short weekday and day in the UI locale: "Mo 14.12." in de-de,
+ * "Mo 12/14" in en-us
  */
 export function formatWeekdayDay(date: Date): string {
 	return formatDate(date, DATE_PATTERNS[currentLocale()].weekdayDay);

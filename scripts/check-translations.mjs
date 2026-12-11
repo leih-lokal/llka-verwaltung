@@ -70,17 +70,27 @@ for (const locale of localeNames) {
 	}
 }
 
-// Placeholders: the argument names of a message ({name}, {count, plural, …})
-const placeholders = (message) =>
-	[
-		...new Set(
-			[...message.matchAll(/\{\s*(\w+)\s*[,}]/g)].map(
-				(m) => m[1],
-			),
-		),
-	]
-		.sort()
-		.join(', ');
+// Placeholders: the argument names of a message ({name}, {count, plural, …}).
+// Arguments open at even brace depth; odd depths are plural/select branch
+// bodies (`one {item}`), whose text is not an argument name.
+const placeholders = (message) => {
+	const names = new Set();
+	let depth = 0;
+	for (let i = 0; i < message.length; i++) {
+		if (message[i] === '{') {
+			if (depth % 2 === 0) {
+				const name = /^\{\s*(\w+)/.exec(
+					message.slice(i),
+				)?.[1];
+				if (name) names.add(name);
+			}
+			depth++;
+		} else if (message[i] === '}') {
+			depth--;
+		}
+	}
+	return [...names].sort().join(', ');
+};
 const [first, ...others] = localeNames;
 for (const key of allKeys) {
 	const expected = locales[first][key];

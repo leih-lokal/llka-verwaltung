@@ -6,7 +6,7 @@ import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { on } from '@ember/modifier';
 import { t } from 'ember-intl';
 import { translate } from '@/lib/i18n';
-import { formatDate } from '@/lib/utils/formatting';
+import { formatDate, localStringToDate } from '@/lib/utils/formatting';
 import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
@@ -52,9 +52,7 @@ interface BookingDetailPopoverSignature {
 
 /** Date-only field ("2026-12-14 00:00:00.000Z") in the UI locale */
 function formatDay(dateStr: string): string {
-	const d = dateStr.split(' ')[0] || dateStr.split('T')[0];
-	const [y, m, day] = d.split('-').map(Number);
-	return formatDate(new Date(y, m - 1, day));
+	return formatDate(localStringToDate(dateStr.slice(0, 10)));
 }
 
 const focusOnInsert = modifier((element: HTMLElement) => element.focus());

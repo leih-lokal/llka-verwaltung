@@ -7,10 +7,11 @@ import { tracked } from '@glimmer/tracking';
 import { addDays } from 'date-fns';
 import {
 	dateToLocalString,
+	formatDate,
 	localStringToDate,
 	toBusinessDay,
 } from '@/lib/utils/formatting';
-import { currentLocale, translate, translatedRecord } from '@/lib/i18n';
+import { translate, translatedRecord } from '@/lib/i18n';
 import type {
 	EntityFilterConfig,
 	FilterConfig,
@@ -131,10 +132,10 @@ export function chipLabel(filter: FilterSpec, config: FilterConfig): string {
 				? // Date-only values are calendar days: parse them as
 					// local dates, not UTC, or they shift west of UTC
 					value.map((day) =>
-						localStringToDate(
-							String(day),
-						).toLocaleDateString(
-							currentLocale(),
+						formatDate(
+							localStringToDate(
+								String(day),
+							),
 						),
 					)
 				: value.map(String);

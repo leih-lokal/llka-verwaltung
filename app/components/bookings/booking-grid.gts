@@ -82,11 +82,6 @@ interface BookingGridSignature {
 	};
 }
 
-/** "Mo 14.12." / "Mo 12/14" */
-function formatGridDate(date: Date): string {
-	return formatWeekdayDay(date);
-}
-
 function isSameDay(a: Date, b: Date): boolean {
 	return (
 		a.getFullYear() === b.getFullYear() &&
@@ -193,7 +188,7 @@ class BookingGrid extends Component<BookingGridSignature> {
 				const gridRow = dateIndex + 2;
 				return {
 					dateIndex,
-					label: formatGridDate(date),
+					label: formatWeekdayDay(date),
 					labelClass: cn(
 						'sticky left-0 z-10 border-b border-r px-3 py-1 text-xs font-mono whitespace-nowrap flex items-center bg-background',
 						closed && 'bg-muted',

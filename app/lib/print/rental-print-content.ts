@@ -4,15 +4,15 @@
  * Follows print standards: no fills, borders/outlines only, proper margins
  */
 
-import { formatCurrency } from '@/lib/utils/formatting';
-import { localStringToDate } from '@/lib/utils/formatting';
+import {
+	formatCurrency,
+	localStringToDate,
+	RECEIPT_LOCALE,
+} from '@/lib/utils/formatting';
 import { getCopyCount, type InstanceData } from '@/lib/utils/instance-data';
 import { getReturnedCopyCount } from '@/lib/utils/partial-returns';
 import { escapeHtml } from '@/lib/utils/html-escape';
 import type { RentalExpanded, Customer, Item } from '@/types';
-
-/** Receipts go to the user and stay German whatever the UI language */
-const RECEIPT_LOCALE = 'de-de';
 
 interface RentalPrintContentProps {
 	rental: RentalExpanded;
@@ -27,7 +27,7 @@ function formatPrintDate(dateStr: string | undefined): string {
 	if (!dateStr) return '-';
 	try {
 		const date = localStringToDate(dateStr.split(/[T\s]/)[0]);
-		return date.toLocaleDateString('de-DE', {
+		return date.toLocaleDateString(RECEIPT_LOCALE, {
 			day: '2-digit',
 			month: 'long',
 			year: 'numeric',
@@ -363,7 +363,7 @@ export function generateRentalPrintContent({
       </div>
 
       <div class="footer">
-        <p>Gedruckt am ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+        <p>Gedruckt am ${new Date().toLocaleDateString(RECEIPT_LOCALE, { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
         <p>Dies ist eine Nutzerquittung und dient nur zur Information.</p>
       </div>
     </body>
