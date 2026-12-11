@@ -2,6 +2,7 @@ import Service, { service } from '@ember/service';
 import { cached, tracked } from '@glimmer/tracking';
 import config from 'llka-verwaltung/config/environment';
 import { collections, pb } from '@/lib/pocketbase/client';
+import { translate } from '@/lib/i18n';
 import {
 	settingsFromRecord,
 	type AppSettings,
@@ -184,9 +185,7 @@ export default class SettingsService extends Service {
 			return true;
 		} catch (error) {
 			console.error('Failed to update settings:', error);
-			this.toast.error(
-				'Einstellungen konnten nicht gespeichert werden',
-			);
+			this.toast.error(translate('settings.not-saved'));
 			return false;
 		}
 	};

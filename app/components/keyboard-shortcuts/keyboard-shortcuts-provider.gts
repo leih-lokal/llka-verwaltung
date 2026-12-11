@@ -6,6 +6,7 @@
 
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
+import { translate } from '@/lib/i18n';
 import { tracked } from '@glimmer/tracking';
 
 import KeyboardShortcutToast from '@/components/keyboard-shortcuts/keyboard-shortcut-toast';
@@ -120,7 +121,10 @@ export default class KeyboardShortcutsProvider extends Component {
 
 		if (!match) {
 			this.toast.error(
-				`Unbekannter Shortcut: ${firstKey.toUpperCase()} → ${key.toUpperCase()}`,
+				translate('shortcuts.unknown', {
+					first: firstKey.toUpperCase(),
+					second: key.toUpperCase(),
+				}),
 				{ timeout: 2000 },
 			);
 			return;
@@ -152,7 +156,7 @@ export default class KeyboardShortcutsProvider extends Component {
 				});
 		} catch (error) {
 			console.error('Shortcut handler error:', error);
-			this.toast.error('Shortcut fehlgeschlagen');
+			this.toast.error(translate('shortcuts.failed'));
 		}
 	};
 

@@ -103,6 +103,7 @@ common:
   saving: Speichern...
   show-all: "Alle {count} anzeigen"
   show-less: Weniger anzeigen
+  unknown-error: "Unbekannter Fehler"
   "yes": Ja
 customers:
   column:
@@ -901,6 +902,7 @@ login:
   connecting: Verbinde...
   default-tagline: Verwaltungszugang
   error:
+    check-credentials: "Anmeldung fehlgeschlagen. Bitte überprüfen Sie Ihre Anmeldedaten."
     failed: Anmeldung fehlgeschlagen
     invalid-url: Bitte geben Sie eine gültige Server-URL ein (http:// oder https://)
     missing-fields: Bitte füllen Sie alle Felder aus
@@ -910,6 +912,17 @@ login:
   success: Erfolgreich angemeldet
   username: Benutzername
 logs:
+  collection:
+    customer: "Nutzer"
+    item: "Gegenstand"
+    items: "Gegenstände"
+    log: "Protokoll"
+    note: "Notiz"
+    rental: "Ausleihe"
+    rentals: "Ausleihen"
+    reservation: "Reservierung"
+    reservations: "Reservierungen"
+    user: "Benutzer"
   column:
     created: Zeitstempel
     level: Level
@@ -935,6 +948,32 @@ logs:
   params: "Params:"
   pretty: Formatiert
   raw: Roh
+  request:
+    auth-refresh-failed: "Autorisierung Aktualisierung Fehlgeschlagen"
+    auth-refreshed: "PocketBase-Autorisierung Aktualisiert"
+    email-verified: "E-Mail Verifiziert"
+    failed: "{method}-Anfrage Fehlgeschlagen"
+    file-delete-failed: "Datei-Löschung Fehlgeschlagen"
+    file-deleted: "Datei Gelöscht"
+    file-fetched: "Datei Abgerufen"
+    file-other: "Datei {method}"
+    file-upload-failed: "Datei-Upload Fehlgeschlagen"
+    file-uploaded: "Datei Hochgeladen"
+    list-fetched: "{name}-Liste Abgerufen"
+    logs-fetched: "Protokolle Abgerufen"
+    other: "{method} Anfrage"
+    realtime: "Echtzeit-Verbindung Aufgebaut"
+    record-create-failed: "{name} Erstellung Fehlgeschlagen"
+    record-created: "{name} Erstellt"
+    record-delete-failed: "{name} Löschung Fehlgeschlagen"
+    record-deleted: "{name} Gelöscht"
+    record-fetched: "{name} Abgerufen"
+    record-update-failed: "{name} Aktualisierung Fehlgeschlagen"
+    record-updated: "{name} Aktualisiert"
+    sign-in-failed: "Anmeldung Fehlgeschlagen"
+    signed-in: "Benutzer Angemeldet"
+    verification-failed: "Verifizierung Fehlgeschlagen"
+    verification-requested: "Verifizierung Angefordert"
   search: Logs durchsuchen...
   show-pretty: Formatierte Ansicht anzeigen
   show-raw: Rohe Nachricht anzeigen
@@ -986,6 +1025,15 @@ nav:
   reservations: Reservierungen
   reservations-disabled: Reservierungen sind in den Einstellungen deaktiviert
   sequential-mode-hint: Doppelklick für Sequential Mode
+on-premises:
+  details: "Details anzeigen"
+  dismiss: "Benachrichtigung schließen"
+  items: "Gegenstände ({count})"
+  new-customer: "Neunutzer"
+  otp: "ABHOLCODE"
+  pickup: "Abholung:"
+  subtitle: "Terminal-Reservierung"
+  title: "Abholung vor Ort!"
 overdue:
   card:
     days-overdue: "{count, plural, one {# Tag} other {# Tage}} überfällig"
@@ -1046,6 +1094,13 @@ overdue:
     total: Gesamt Überfällig
   subtitle: Fokussierter Arbeitsbereich für das Management überfälliger Ausleihen
   title: Überfällige Ausleihen
+realtime:
+  disabled: "Echtzeit-Updates sind deaktiviert"
+  disconnected: "Verbindung getrennt"
+  lost: "Echtzeit-Verbindung unterbrochen"
+  no-server: "Keine Verbindung zum Server"
+  outage: "Keine Verbindung zum Echtzeit-Server"
+  reconnect: "Neu verbinden"
 rentals:
   card:
     available: "({available} von {total} verfügbar)"
@@ -1287,6 +1342,40 @@ reservations:
     email-invalid: "Ungültige E-Mail-Adresse"
     items-required: "Mindestens ein Artikel ist erforderlich"
     phone-invalid: "Ungültige Telefonnummer"
+search:
+  close: "Schließen"
+  description: "Suche nach Kund:innen, Gegenständen, Reservierungen und Leihvorgängen"
+  find:
+    description: "4-stellige ID eingeben, um Kund:innen, Gegenstände, Leihvorgänge und Reservierungen zu durchsuchen"
+    group:
+      customers: "KUND:INNEN ({count})"
+      items: "GEGENSTÄNDE ({count})"
+      rentals: "LEIHVORGÄNGE ({count})"
+      reservations: "RESERVIERUNGEN ({count})"
+    hint: "↑↓ oder 0–9 zum Auswählen • Enter zum Öffnen"
+    id: "ID: {iid}"
+    item-count: "{count, plural, one {# Gegenstand} other {# Gegenstände}}"
+    none: "Keine Ergebnisse für ID {id}"
+    title: "Schnellsuche"
+  group:
+    customers: "Kund:innen ({count})"
+    items: "Gegenstände ({count})"
+    rentals: "Leihvorgänge ({count})"
+    reservations: "Reservierungen ({count})"
+  nav:
+    customers: "Kund:innen"
+    items: "Gegenstände"
+    rentals: "Leihvorgänge"
+    reservations: "Reservierungen"
+  navigate: "Navigieren"
+  no-results: "Keine Ergebnisse gefunden"
+  placeholder: "Suche Kund:innen, Gegenstände, Reservierungen, Leihvorgänge..."
+  quick-nav: "Schnellnavigation"
+  result-count: "{count, plural, one {# Ergebnis gefunden} other {# Ergebnisse gefunden}}"
+  results: "Suchergebnisse"
+  select: "Auswählen"
+  title: "Globale Suche"
+  unknown: "Unbekannt"
 sequential:
   customer:
     none: "Kein/e Nutzer:in gefunden"
@@ -1459,6 +1548,7 @@ settings:
     saved: Funktionseinstellungen gespeichert
     skip-kb: Mindestgröße zum Komprimieren (KB)
     skip-kb-hint: Kleinere Dateien werden unverändert hochgeladen.
+  loading: "Lädt Einstellungen..."
   missing-collection:
     back: Zurück
     create: Collection erstellen
@@ -1472,6 +1562,7 @@ settings:
     type-after: "ein, um die Collection zu erstellen:"
     type-before: Tippe
     unknown-error: Unbekannter Fehler
+  not-saved: "Einstellungen konnten nicht gespeichert werden"
   opening-hours:
     closed: Geschlossen
     day:
@@ -1547,6 +1638,42 @@ setup:
     expect-name: Wähle einen Namen für deine Anwendung
     logo-alt: Logo
     title: Willkommen bei der Einrichtung
+shortcuts:
+  action:
+    gi: "Inventaranalyse"
+    gl: "Logs"
+    go: "Überfällige Ausleihen"
+    gp: "Label Designer"
+    gs: "Systemcheck"
+    gw: "Identitätswahl"
+    ng: "Neuer Gegenstand"
+    nl: "Neuer Leihvorgang"
+    nn: "Neuer Nutzer"
+    nr: "Neue Reservierung"
+    of: "Finden öffnen"
+    oo: "Sequenzmodus öffnen"
+    os: "Suche öffnen"
+    shift-shift: "Suche öffnen (Alternative)"
+    vd: "Dashboard"
+    vg: "Gegenstände"
+    vl: "Leihvorgänge"
+    vn: "Nutzer:innen"
+    vr: "Reservierungen"
+  cancel-after: "zum Abbrechen"
+  description: "Alle verfügbaren Shortcuts für schnellere Navigation und Verwaltung"
+  enabled: "Tastaturkürzel aktiv"
+  enabled-hint: "Alle Kürzel bestehen aus einzelnen Tasten ohne Strg/Alt/⌘ und können versehentlich auslösen, z. B. bei Spracheingabe. Diese Übersicht bleibt über das Menü erreichbar."
+  failed: "Shortcut fehlgeschlagen"
+  press: "Drücke"
+  section:
+    create: "Erstellen"
+    goto: "Gehe zu"
+    open: "Öffnen"
+    view: "Ansicht"
+  tip: "Tipp:"
+  tip-after: "um diese Ansicht jederzeit zu öffnen"
+  title: "Tastaturkürzel"
+  unknown: "Unbekannter Shortcut: {first} → {second}"
 status:
   booking:
     active: Aktiv

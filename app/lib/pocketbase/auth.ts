@@ -2,6 +2,7 @@
  * Authentication utilities for PocketBase
  */
 
+import { translate } from '@/lib/i18n';
 import {
 	pb,
 	isValidPocketBaseUrl,
@@ -25,7 +26,7 @@ export async function login(
 		if (!isValidPocketBaseUrl(serverUrl)) {
 			return {
 				success: false,
-				error: 'Bitte geben Sie eine gültige Server-URL ein (http:// oder https://)',
+				error: translate('login.error.invalid-url'),
 			};
 		}
 		setPendingServerUrl(serverUrl);
@@ -56,7 +57,9 @@ export async function login(
 			error:
 				error instanceof Error
 					? error.message
-					: 'Anmeldung fehlgeschlagen. Bitte überprüfen Sie Ihre Anmeldedaten.',
+					: translate(
+							'login.error.check-credentials',
+						),
 		};
 	}
 }

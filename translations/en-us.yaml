@@ -103,6 +103,7 @@ common:
   saving: Saving...
   show-all: "Show all {count}"
   show-less: Show less
+  unknown-error: "Unknown error"
   "yes": "Yes"
 customers:
   column:
@@ -901,6 +902,7 @@ login:
   connecting: Connecting...
   default-tagline: Staff access
   error:
+    check-credentials: "Sign-in failed. Please check your credentials."
     failed: Sign-in failed
     invalid-url: Please enter a valid server URL (http:// or https://)
     missing-fields: Please fill in all fields
@@ -910,6 +912,17 @@ login:
   success: Signed in successfully
   username: Username
 logs:
+  collection:
+    customer: "User"
+    item: "Item"
+    items: "Items"
+    log: "Log"
+    note: "Note"
+    rental: "Rental"
+    rentals: "Rentals"
+    reservation: "Reservation"
+    reservations: "Reservations"
+    user: "Account"
   column:
     created: Timestamp
     level: Level
@@ -935,6 +948,32 @@ logs:
   params: "Params:"
   pretty: Formatted
   raw: Raw
+  request:
+    auth-refresh-failed: "Authorization refresh failed"
+    auth-refreshed: "PocketBase authorization refreshed"
+    email-verified: "Email verified"
+    failed: "{method} request failed"
+    file-delete-failed: "File deletion failed"
+    file-deleted: "File deleted"
+    file-fetched: "File fetched"
+    file-other: "File {method}"
+    file-upload-failed: "File upload failed"
+    file-uploaded: "File uploaded"
+    list-fetched: "{name} list fetched"
+    logs-fetched: "Logs fetched"
+    other: "{method} request"
+    realtime: "Realtime connection established"
+    record-create-failed: "{name} creation failed"
+    record-created: "{name} created"
+    record-delete-failed: "{name} deletion failed"
+    record-deleted: "{name} deleted"
+    record-fetched: "{name} fetched"
+    record-update-failed: "{name} update failed"
+    record-updated: "{name} updated"
+    sign-in-failed: "Sign-in failed"
+    signed-in: "User signed in"
+    verification-failed: "Verification failed"
+    verification-requested: "Verification requested"
   search: Search logs...
   show-pretty: Show formatted view
   show-raw: Show raw message
@@ -986,6 +1025,15 @@ nav:
   reservations: Reservations
   reservations-disabled: Reservations are turned off in the settings
   sequential-mode-hint: Double-click for sequential mode
+on-premises:
+  details: "Show details"
+  dismiss: "Close notification"
+  items: "Items ({count})"
+  new-customer: "New user"
+  otp: "PICKUP CODE"
+  pickup: "Pickup:"
+  subtitle: "Terminal reservation"
+  title: "Pickup on site!"
 overdue:
   card:
     days-overdue: "{count, plural, one {# day} other {# days}} overdue"
@@ -1046,6 +1094,13 @@ overdue:
     total: Total overdue
   subtitle: Focused workspace for managing overdue rentals
   title: Overdue rentals
+realtime:
+  disabled: "Realtime updates are off"
+  disconnected: "Disconnected"
+  lost: "Realtime connection lost"
+  no-server: "No connection to the server"
+  outage: "No connection to the realtime server"
+  reconnect: "Reconnect"
 rentals:
   card:
     available: "({available} of {total} available)"
@@ -1287,6 +1342,40 @@ reservations:
     email-invalid: "Invalid email address"
     items-required: "At least one item is required"
     phone-invalid: "Invalid phone number"
+search:
+  close: "Close"
+  description: "Search for customers, items, reservations and rentals"
+  find:
+    description: "Enter a 4-digit ID to search customers, items, rentals and reservations"
+    group:
+      customers: "CUSTOMERS ({count})"
+      items: "ITEMS ({count})"
+      rentals: "RENTALS ({count})"
+      reservations: "RESERVATIONS ({count})"
+    hint: "↑↓ or 0–9 to select • Enter to open"
+    id: "ID: {iid}"
+    item-count: "{count, plural, one {# item} other {# items}}"
+    none: "No results for ID {id}"
+    title: "Quick find"
+  group:
+    customers: "Customers ({count})"
+    items: "Items ({count})"
+    rentals: "Rentals ({count})"
+    reservations: "Reservations ({count})"
+  nav:
+    customers: "Customers"
+    items: "Items"
+    rentals: "Rentals"
+    reservations: "Reservations"
+  navigate: "Navigate"
+  no-results: "No results found"
+  placeholder: "Search customers, items, reservations, rentals..."
+  quick-nav: "Quick navigation"
+  result-count: "{count, plural, one {# result found} other {# results found}}"
+  results: "Search results"
+  select: "Select"
+  title: "Global search"
+  unknown: "Unknown"
 sequential:
   customer:
     none: "No user found"
@@ -1459,6 +1548,7 @@ settings:
     saved: Feature settings saved
     skip-kb: Minimum size for compression (KB)
     skip-kb-hint: Smaller files are uploaded unchanged.
+  loading: "Loading settings..."
   missing-collection:
     back: Back
     create: Create collection
@@ -1472,6 +1562,7 @@ settings:
     type-after: "to create the collection:"
     type-before: Type
     unknown-error: Unknown error
+  not-saved: "The settings could not be saved"
   opening-hours:
     closed: Closed
     day:
@@ -1547,6 +1638,42 @@ setup:
     expect-name: Choose a name for your application
     logo-alt: Logo
     title: Welcome to the setup
+shortcuts:
+  action:
+    gi: "Inventory analysis"
+    gl: "Logs"
+    go: "Overdue rentals"
+    gp: "Label designer"
+    gs: "System check"
+    gw: "Choose identity"
+    ng: "New item"
+    nl: "New rental"
+    nn: "New user"
+    nr: "New reservation"
+    of: "Open find"
+    oo: "Open sequential mode"
+    os: "Open search"
+    shift-shift: "Open search (alternative)"
+    vd: "Dashboard"
+    vg: "Items"
+    vl: "Rentals"
+    vn: "Users"
+    vr: "Reservations"
+  cancel-after: "to cancel"
+  description: "All available shortcuts for faster navigation and management"
+  enabled: "Keyboard shortcuts on"
+  enabled-hint: "All shortcuts are single keys without Ctrl/Alt/⌘ and can fire by accident, e.g. during voice input. This overview stays available in the menu."
+  failed: "Shortcut failed"
+  press: "Press"
+  section:
+    create: "Create"
+    goto: "Go to"
+    open: "Open"
+    view: "View"
+  tip: "Tip:"
+  tip-after: "to open this overview at any time"
+  title: "Keyboard shortcuts"
+  unknown: "Unknown shortcut: {first} → {second}"
 status:
   booking:
     active: Active

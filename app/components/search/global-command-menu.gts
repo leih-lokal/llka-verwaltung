@@ -10,6 +10,7 @@ import { isDestroyed, isDestroying } from '@ember/destroyable';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { eq, gt } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 
 import {
 	Dialog,
@@ -38,7 +39,7 @@ import Loader2 from '~icons/lucide/loader-circle';
 import Package from '~icons/lucide/package';
 import Search from '~icons/lucide/search';
 import User from '~icons/lucide/user';
-import { currentLocale } from '@/lib/i18n';
+import { currentLocale, translate } from '@/lib/i18n';
 
 type Icon = ComponentLike<{ Element: SVGElement }>;
 
@@ -49,10 +50,34 @@ interface QuickNavEntry {
 }
 
 const QUICK_NAV: QuickNavEntry[] = [
-	{ label: 'Kund:innen', path: '/customers', icon: User },
-	{ label: 'Gegenstände', path: '/items', icon: Package },
-	{ label: 'Reservierungen', path: '/reservations', icon: Calendar },
-	{ label: 'Leihvorgänge', path: '/rentals', icon: FileText },
+	{
+		get label() {
+			return translate('search.nav.customers');
+		},
+		path: '/customers',
+		icon: User,
+	},
+	{
+		get label() {
+			return translate('search.nav.items');
+		},
+		path: '/items',
+		icon: Package,
+	},
+	{
+		get label() {
+			return translate('search.nav.reservations');
+		},
+		path: '/reservations',
+		icon: Calendar,
+	},
+	{
+		get label() {
+			return translate('search.nav.rentals');
+		},
+		path: '/rentals',
+		icon: FileText,
+	},
 ];
 
 interface ResultRow {
@@ -230,7 +255,9 @@ class CommandMenuBody extends Component<{
 			{
 				key: 'customers',
 				route: 'customers',
-				heading: `Kund:innen (${customers.length})`,
+				heading: translate('search.group.customers', {
+					count: customers.length,
+				}),
 				headingClass: '',
 				icon: User,
 				metaClass: 'text-xs font-mono shrink-0',
@@ -245,7 +272,9 @@ class CommandMenuBody extends Component<{
 			{
 				key: 'items',
 				route: 'items',
-				heading: `Gegenstände (${items.length})`,
+				heading: translate('search.group.items', {
+					count: items.length,
+				}),
 				headingClass: 'mt-2',
 				icon: Package,
 				metaClass: 'text-xs font-mono shrink-0',
@@ -260,7 +289,12 @@ class CommandMenuBody extends Component<{
 			{
 				key: 'reservations',
 				route: 'reservations',
-				heading: `Reservierungen (${reservations.length})`,
+				heading: translate(
+					'search.group.reservations',
+					{
+						count: reservations.length,
+					},
+				),
 				headingClass: 'mt-2',
 				icon: Calendar,
 				metaClass: 'text-xs shrink-0',
@@ -276,7 +310,9 @@ class CommandMenuBody extends Component<{
 			{
 				key: 'rentals',
 				route: 'rentals',
-				heading: `Leihvorgänge (${rentals.length})`,
+				heading: translate('search.group.rentals', {
+					count: rentals.length,
+				}),
 				headingClass: 'mt-2',
 				icon: FileText,
 				metaClass: 'text-xs shrink-0',
@@ -288,7 +324,9 @@ class CommandMenuBody extends Component<{
 						index: index++,
 						primaryText: customer
 							? `${customer.firstname} ${customer.lastname}`
-							: 'Unbekannt',
+							: translate(
+									'search.unknown',
+								),
 						metaText: localeDate(
 							rental.rented_on,
 						),
@@ -314,15 +352,16 @@ class CommandMenuBody extends Component<{
 	}
 
 	get resultCountText() {
-		const total = this.totalResults;
-		return `${total} Ergebnis${total !== 1 ? 'se' : ''} gefunden`;
+		return translate('search.result-count', {
+			count: this.totalResults,
+		});
 	}
 
 	get statusText() {
 		if (!this.query || this.isSearching) return '';
 		return this.totalResults > 0
 			? this.resultCountText
-			: 'Keine Ergebnisse gefunden';
+			: translate('search.no-results');
 	}
 
 	get activeDescendant() {
@@ -391,7 +430,7 @@ class CommandMenuBody extends Component<{
 				@type="text"
 				@class="border-0 shadow-none focus-visible:ring-0 text-base h-auto p-0"
 				role="combobox"
-				aria-label="Globale Suche"
+				aria-label={{t "search.title"}}
 				aria-autocomplete="list"
 				aria-expanded={{if
 					(gt this.paths.length 0)
@@ -403,7 +442,7 @@ class CommandMenuBody extends Component<{
 					this.listboxId
 				}}
 				aria-activedescendant={{this.activeDescendant}}
-				placeholder="Suche Kund:innen, Gegenstände, Reservierungen, Leihvorgänge..."
+				placeholder={{t "search.placeholder"}}
 				value={{this.query}}
 				{{on "input" this.handleInput}}
 				{{on "keydown" this.handleKeyDown}}
@@ -426,7 +465,9 @@ class CommandMenuBody extends Component<{
 						class="p-2"
 						role="listbox"
 						id={{this.listboxId}}
-						aria-label="Suchergebnisse"
+						aria-label={{t
+							"search.results"
+						}}
 					>
 						{{#each
 							this.groups key="key"
@@ -551,7 +592,7 @@ class CommandMenuBody extends Component<{
 					<div
 						class="py-12 text-center text-sm text-muted-foreground"
 					>
-						Keine Ergebnisse gefunden
+						{{t "search.no-results"}}
 					</div>
 				{{/if}}
 			{{else}}
@@ -560,13 +601,13 @@ class CommandMenuBody extends Component<{
 					class="p-2"
 					role="listbox"
 					id={{this.listboxId}}
-					aria-label="Schnellnavigation"
+					aria-label={{t "search.quick-nav"}}
 				>
 					<div
 						aria-hidden="true"
 						class="px-3 py-2 text-xs font-medium text-muted-foreground"
 					>
-						Schnellnavigation
+						{{t "search.quick-nav"}}
 					</div>
 					{{#each
 						QUICK_NAV key="path"
@@ -630,19 +671,19 @@ class CommandMenuBody extends Component<{
 					<kbd
 						class="px-1.5 py-0.5 bg-muted rounded text-xs"
 					>↑↓</kbd>
-					<span>Navigieren</span>
+					<span>{{t "search.navigate"}}</span>
 				</div>
 				<div class="flex items-center gap-1">
 					<kbd
 						class="px-1.5 py-0.5 bg-muted rounded text-xs"
 					>↵</kbd>
-					<span>Auswählen</span>
+					<span>{{t "search.select"}}</span>
 				</div>
 				<div class="flex items-center gap-1">
 					<kbd
 						class="px-1.5 py-0.5 bg-muted rounded text-xs"
 					>Esc</kbd>
-					<span>Schließen</span>
+					<span>{{t "search.close"}}</span>
 				</div>
 			</div>
 		</div>
@@ -668,11 +709,11 @@ export default class GlobalCommandMenu extends Component {
 				@showCloseButton={{false}}
 			>
 				<DialogHeader @class="sr-only">
-					<DialogTitle>Globale Suche</DialogTitle>
+					<DialogTitle>{{t
+							"search.title"
+						}}</DialogTitle>
 					<DialogDescription>
-						Suche nach Kund:innen,
-						Gegenständen, Reservierungen und
-						Leihvorgängen
+						{{t "search.description"}}
 					</DialogDescription>
 				</DialogHeader>
 				<CommandMenuBody @onClose={{this.close}} />

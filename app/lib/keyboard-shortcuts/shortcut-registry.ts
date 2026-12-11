@@ -2,6 +2,7 @@
  * Centralized keyboard shortcut registry
  * Defines all Linear-style sequential shortcuts
  */
+import { translate } from '@/lib/i18n';
 
 /** Stand-in for the Next.js router: push() goes to a path of the Ember router. */
 interface ShortcutRouter {
@@ -39,28 +40,36 @@ export const SHORTCUT_REGISTRY: Record<string, ShortcutDefinition[]> = {
 	n: [
 		{
 			sequence: ['n', 'n'],
-			description: 'Neuer Nutzer',
+			get description() {
+				return translate('shortcuts.action.nn');
+			},
 			category: 'create',
 			handler: ({ router }) =>
 				router.push('/customers?action=new'),
 		},
 		{
 			sequence: ['n', 'g'],
-			description: 'Neuer Gegenstand',
+			get description() {
+				return translate('shortcuts.action.ng');
+			},
 			category: 'create',
 			handler: ({ router }) =>
 				router.push('/items?action=new'),
 		},
 		{
 			sequence: ['n', 'l'],
-			description: 'Neuer Leihvorgang',
+			get description() {
+				return translate('shortcuts.action.nl');
+			},
 			category: 'create',
 			handler: ({ router }) =>
 				router.push('/rentals?action=new'),
 		},
 		{
 			sequence: ['n', 'r'],
-			description: 'Neue Reservierung',
+			get description() {
+				return translate('shortcuts.action.nr');
+			},
 			category: 'create',
 			handler: ({ router }) =>
 				router.push('/reservations?action=new'),
@@ -71,21 +80,27 @@ export const SHORTCUT_REGISTRY: Record<string, ShortcutDefinition[]> = {
 	o: [
 		{
 			sequence: ['o', 's'],
-			description: 'Suche öffnen',
+			get description() {
+				return translate('shortcuts.action.os');
+			},
 			category: 'open',
 			handler: ({ setCommandMenuOpen }) =>
 				setCommandMenuOpen(true),
 		},
 		{
 			sequence: ['o', 'f'],
-			description: 'Finden öffnen',
+			get description() {
+				return translate('shortcuts.action.of');
+			},
 			category: 'open',
 			handler: ({ setQuickFindOpen }) =>
 				setQuickFindOpen(true),
 		},
 		{
 			sequence: ['o', 'o'],
-			description: 'Sequenzmodus öffnen',
+			get description() {
+				return translate('shortcuts.action.oo');
+			},
 			category: 'open',
 			handler: ({ setSequentialModeOpen }) =>
 				setSequentialModeOpen(true),
@@ -96,38 +111,50 @@ export const SHORTCUT_REGISTRY: Record<string, ShortcutDefinition[]> = {
 	g: [
 		{
 			sequence: ['g', 'o'],
-			description: 'Überfällige Ausleihen',
+			get description() {
+				return translate('shortcuts.action.go');
+			},
 			category: 'goto',
 			handler: ({ router }) => router.push('/overdue'),
 		},
 		{
 			sequence: ['g', 'i'],
-			description: 'Inventaranalyse',
+			get description() {
+				return translate('shortcuts.action.gi');
+			},
 			category: 'goto',
 			handler: ({ router }) =>
 				router.push('/items/analytics'),
 		},
 		{
 			sequence: ['g', 's'],
-			description: 'Systemcheck',
+			get description() {
+				return translate('shortcuts.action.gs');
+			},
 			category: 'goto',
 			handler: ({ router }) => router.push('/system-check'),
 		},
 		{
 			sequence: ['g', 'p'],
-			description: 'Label Designer',
+			get description() {
+				return translate('shortcuts.action.gp');
+			},
 			category: 'goto',
 			handler: ({ router }) => router.push('/label-designer'),
 		},
 		{
 			sequence: ['g', 'l'],
-			description: 'Logs',
+			get description() {
+				return translate('shortcuts.action.gl');
+			},
 			category: 'goto',
 			handler: ({ router }) => router.push('/logs'),
 		},
 		{
 			sequence: ['g', 'w'],
-			description: 'Identitätswahl',
+			get description() {
+				return translate('shortcuts.action.gw');
+			},
 			category: 'goto',
 			handler: ({ setIdentityPickerOpen }) =>
 				setIdentityPickerOpen(true),
@@ -138,31 +165,41 @@ export const SHORTCUT_REGISTRY: Record<string, ShortcutDefinition[]> = {
 	v: [
 		{
 			sequence: ['v', 'd'],
-			description: 'Dashboard',
+			get description() {
+				return translate('shortcuts.action.vd');
+			},
 			category: 'view',
 			handler: ({ router }) => router.push('/dashboard'),
 		},
 		{
 			sequence: ['v', 'n'],
-			description: 'Nutzer:innen',
+			get description() {
+				return translate('shortcuts.action.vn');
+			},
 			category: 'view',
 			handler: ({ router }) => router.push('/customers'),
 		},
 		{
 			sequence: ['v', 'g'],
-			description: 'Gegenstände',
+			get description() {
+				return translate('shortcuts.action.vg');
+			},
 			category: 'view',
 			handler: ({ router }) => router.push('/items'),
 		},
 		{
 			sequence: ['v', 'l'],
-			description: 'Leihvorgänge',
+			get description() {
+				return translate('shortcuts.action.vl');
+			},
 			category: 'view',
 			handler: ({ router }) => router.push('/rentals'),
 		},
 		{
 			sequence: ['v', 'r'],
-			description: 'Reservierungen',
+			get description() {
+				return translate('shortcuts.action.vr');
+			},
 			category: 'view',
 			handler: ({ router }) => router.push('/reservations'),
 		},

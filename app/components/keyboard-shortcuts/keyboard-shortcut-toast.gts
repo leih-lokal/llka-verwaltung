@@ -4,6 +4,7 @@
  */
 
 import type { TOC } from '@ember/component/template-only';
+import { t } from 'ember-intl';
 
 import ArrowRight from '~icons/lucide/arrow-right';
 import Keyboard from '~icons/lucide/keyboard';
@@ -59,13 +60,13 @@ const KeyboardShortcutToast: TOC<KeyboardShortcutToastSignature> = <template>
 		{{/if}}
 
 		<div class="text-xs text-muted-foreground pl-6">
-			Drücke
+			{{t "shortcuts.press"}}
 			<kbd
 				class="px-1 py-0.5 bg-muted border border-border rounded"
 			>
 				ESC
 			</kbd>
-			zum Abbrechen
+			{{t "shortcuts.cancel-after"}}
 		</div>
 	</div>
 </template>;
