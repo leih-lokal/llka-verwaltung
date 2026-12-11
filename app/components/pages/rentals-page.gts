@@ -35,7 +35,7 @@ import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import { buildRentalsListFilter } from '@/lib/rentals/list-filter';
 import { rentalsColumnConfig, headerLabel } from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
-import { formatDate } from '@/lib/utils/formatting';
+import { formatDate, formatEuroOrDash } from '@/lib/utils/formatting';
 import { createRentalTemplate } from '@/lib/utils/rental-template';
 import type ToastService from '@/services/toast';
 import type { Rental, RentalExpanded } from '@/types';
@@ -47,7 +47,7 @@ import Coins from '~icons/lucide/coins';
 import Plus from '~icons/lucide/plus';
 import Smile from '~icons/lucide/smile';
 import Wallet from '~icons/lucide/wallet';
-import { currentLocale, translate } from '@/lib/i18n';
+import { translate } from '@/lib/i18n';
 
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['customer', 'rented_on'];
@@ -57,19 +57,6 @@ const PER_PAGE = 50;
 
 function dateOrDash(value?: string) {
 	return value ? formatDate(value) : '—';
-}
-
-/** Deposit in the UI locale (20 € / €20); cents only when there are any */
-function euroOrDash(amount: number) {
-	return amount > 0
-		? new Intl.NumberFormat(currentLocale(), {
-				style: 'currency',
-				currency: 'EUR',
-				minimumFractionDigits: Number.isInteger(amount)
-					? 0
-					: 2,
-			}).format(amount)
-		: '—';
 }
 
 interface OpenableSignature {
@@ -938,7 +925,7 @@ export class RentalsPage extends Component {
 													"px-4 py-3 text-sm"
 												}}
 											>
-												{{euroOrDash
+												{{formatEuroOrDash
 													row.rental.deposit
 												}}
 											</td>
@@ -953,7 +940,7 @@ export class RentalsPage extends Component {
 													"px-4 py-3 text-sm"
 												}}
 											>
-												{{euroOrDash
+												{{formatEuroOrDash
 													row.rental.deposit_back
 												}}
 											</td>

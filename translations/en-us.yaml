@@ -207,6 +207,132 @@ docs:
     Internal notes about the user. They are shown together with the color at the top.
 
     **Important**: These notes are only visible to staff!
+  item-form: |
+    ### ID
+    Unique item ID. The first two digits determine the shelf where the item is kept.
+
+    - **00-19:** Main storage
+    - **20-39:** Annex
+    - **4X:** Office & Frei_Räume
+    - **5X:** Garden shed
+    - **6X:** Party shed
+
+    **Important**: The ID is assigned automatically on creation and should not normally be changed, as it is used on printed labels.
+
+    ### Name
+    The main name of the item, as shown in lists and in search. Use a short, descriptive name without brands.
+
+    **Examples**:
+    - "Waffle iron" ✓
+    - "Device for baking waffles" ✗ (not searchable)
+    - "Waffle iron, Belgian, red" ✗ (too much detail)
+    - "Cuisinart waffle iron" ✗ (no brands)
+
+    ### Brand
+    The manufacturer or brand of the item. Always shown in sentence case. Manufacturers with abbreviations (HP, AEG, WMF) are written in capitals only up to three letters. Can be empty, in which case enter a slash ( **/** ).
+
+    **Examples**:
+    - "Parkside" ✓
+    - "Aeg" ✗ (abbreviation under 4, AEG)
+    - "PROFI COOK" ✗ (all caps, Profi Cook)
+    - "king craft" ✗ (sentence case, King Craft)
+
+    ### Model
+    The manufacturer's exact model name. Usually found on a sticker on the device or in the manual. Cannot stand on its own, but may be empty. In that case, enter a slash ( **/** ).
+
+    **Examples**:
+    - "X1 Carbon" ✓
+    - "Bambu Lab X1 Carbon" ✗ (contains the brand)
+    - "SN77218482" ✗ (serial number)
+
+    ### Description
+    A detailed description of the item for users.
+
+    - Describe functions and special features
+    - Mention size, capacity or power if relevant
+    - Keep it friendly and easy to understand
+
+    **Example**: "Belgian waffle iron for heart-shaped waffles. 1000 W, non-stick coating, dishwasher-safe plates. Makes 2 waffles at once."
+
+    ### Categories
+    Assign the item to one or more categories.
+
+    **Available categories**:
+    - **Kitchen**: Kitchen appliances and cooking utensils
+    - **Household**: Cleaning, laundry, general household helpers
+    - **Garden**: Garden tools and outdoor
+    - **Children**: Toys and children's items
+    - **Leisure**: Sports, camping, hobbies
+    - **DIY**: Tools and building equipment
+    - **Other**: Everything else
+
+    ### Deposit
+    The deposit in euros that users leave when renting. The total deposit of a rental is calculated automatically from all its items.
+
+    **Recommendation**: Go by the replacement value (about 10-30% of the new price). For items with a high theft risk (e.g. bolt cutters), a high amount is recommended. It is recommended to choose a deposit ending in 5. That way, €5 more often ends up in the donation box.
+
+    ### MSRP (manufacturer's suggested retail price)
+    The approximate new price of the item in euros. If you can't find the price, estimates are fine. Used in the statistics to calculate how much money a user has saved by renting.
+
+    ### Number of copies
+    Number of identical copies of this item in stock.
+
+    ### Status
+    Current availability of the item.
+
+    **Status options**:
+    - **Available**: Can be rented (green)
+    - **Rented out**: Currently on loan (set automatically)
+    - **Reserved**: Reserved for a user
+    - **Being repaired**: In repair, not available
+    - **Lost**: Can no longer be found
+    - **For sale**: Being removed from the range
+    - **Deleted**: Archived (no longer visible)
+
+    **Automatic**: The status "Rented out" is set automatically on checkout.
+
+    ### Images
+
+    Upload product photos (several at once are possible).
+
+    **Recommendations**:
+    - The **first image** is used as the main image in tables
+    - Show the item from different angles
+    - Photograph important details (controls, connectors)
+    - Show accessories and individual parts
+    - **At most 5 images** per item recommended
+
+    ### Synonyms
+    Alternative search terms, comma-separated. **Important**: These make the item much easier to find in search!
+
+    **Examples**:
+    - Waffle iron: "Belgian waffles, heart waffles, Waffeleisen"
+    - Hand blender: "Mixer, stick blender, blender, Pürierstab"
+    - Cordless screwdriver: "Drill, hammer drill, cordless drill"
+
+    **Tip**: Think of colloquial terms and names in other languages.
+
+    ### Packaging
+    Description of the original packaging (if any).
+
+    **Examples**:
+    - "Cardboard box with foam insert"
+    - "Plastic case with molded tray"
+    - "Cloth bag"
+    - "No original packaging"
+
+    **Why it matters**: Helps to check on return that everything is complete.
+
+    ### Manual
+    URL of the online manual, if possible. Otherwise, instructions can be entered here directly.
+
+    ### Parts
+    Number of parts.
+
+    ### Highlight color
+    Visual highlight in the item list.
+
+    {colors}
   rental-form: |
     ## Select user
 
@@ -331,6 +457,7 @@ highlight:
     yellow: Item with special notes
   marker: "Marker: {color}"
   marker-with-meaning: "Marker: {color} – {meaning}"
+  none: "No highlight"
 identity:
   description: Choose your initials to manage rentals quickly.
   input-label: Your initials
@@ -426,6 +553,25 @@ items:
     parts: Parts
     status: Status
     total-rentals: All rentals
+  field:
+    added-on: "Added on"
+    brand: "Brand"
+    categories: "Categories *"
+    copies: "Copies *"
+    deposit: "Deposit (€) *"
+    description: "Description"
+    highlight-color: "Highlight color"
+    iid: "ID *"
+    internal-note: "Internal note"
+    manual: "Manual"
+    model: "Model"
+    msrp: "MSRP (€)"
+    name: "Name *"
+    packaging: "Packaging"
+    parts: "Parts"
+    protected: "Protected item (cannot be reserved)"
+    status: "Status *"
+    synonyms: "Synonyms"
   filter:
     added-on: Added
     category: Category
@@ -440,6 +586,70 @@ items:
     open-row: "Open item {iid} {name}"
     search: Search items...
     total-rentals-title: Total rentals
+  sheet:
+    choose-date: "Choose date"
+    choose-date-placeholder: "Choose date..."
+    delete:
+      description: "Do you really want to delete this item? This cannot be undone."
+      title: "Delete item?"
+    discard:
+      confirm: "Discard"
+      description: "You have unsaved changes. Do you really want to discard them?"
+      title: "Discard changes?"
+    history:
+      customer: "User"
+      empty: "No rentals"
+      expected-on: "Due"
+      rented-on: "Rented"
+      returned-on: "Returned"
+      status: "Status"
+      title: "Rental history"
+    images:
+      empty: "No images"
+      hint: "You can select several images at once"
+      new-alt: "New image"
+      remove: "Remove image"
+      upload: "Upload images"
+    new-title: "New item"
+    not-available: "Item is not available"
+    print-label: "Print label"
+    protected: "Protected"
+    protected-hint: "Protected items cannot be reserved through the reservation system."
+    rent: "Rent out"
+    section:
+      additional: "Additional information"
+      basic: "Basic data"
+      details: "Details"
+      images: "Images"
+    stats:
+      active: "Currently rented out"
+      deposit: "Deposit"
+      rentals: "Rentals"
+    synonyms-placeholder: "Comma-separated"
+    toast:
+      compress-error: "Image compression failed, images are added unchanged"
+      created: "Item created"
+      delete-error: "Error deleting the item"
+      deleted: "Item deleted"
+      next-iid-error: "Could not load the next free ID. Please enter the ID manually."
+      rental-created: "Rental created"
+      save-error: "Error saving the item"
+      updated: "Item updated"
+    view:
+      categories: "Categories"
+      copies: "Number of copies"
+      further: "More details"
+      history: "Rental history"
+      history-limited: "Showing 5 of {count} rentals"
+      msrp: "MSRP"
+  validation:
+    copies-min: "Copies must be at least 1"
+    deposit-min: "Deposit must be positive"
+    iid-min: "ID must be at least 1"
+    iid-required: "ID is required"
+    msrp-min: "MSRP must be positive"
+    name-required: "Name is required"
+    parts-min: "Parts must be positive"
 label-designer:
   action:
     download-error-jpg: Error downloading the JPG files

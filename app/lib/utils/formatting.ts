@@ -111,6 +111,22 @@ export function formatCurrency(
 }
 
 /**
+ * EUR in the UI locale with cents only when there are any (20 € / €20,
+ * 7,50 € / €7.50); a dash for zero or less
+ */
+export function formatEuroOrDash(amount: number): string {
+	return amount > 0
+		? new Intl.NumberFormat(currentLocale(), {
+				style: 'currency',
+				currency: 'EUR',
+				minimumFractionDigits: Number.isInteger(amount)
+					? 0
+					: 2,
+			}).format(amount)
+		: '—';
+}
+
+/**
  * Calculate rental status based on dates and partial returns
  */
 export function calculateRentalStatus(rental: Rental): RentalStatus {
