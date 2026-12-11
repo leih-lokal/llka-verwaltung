@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { concat } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -129,22 +130,27 @@ class PartialReturnRow extends Component<RowSignature> {
 							}}
 							class="text-sm text-muted-foreground ml-6"
 						>
-							{{this.remainingCopies}}
-							von
-							{{@requestedCopies}}
-							noch ausstehend
+							{{t
+								"rentals.partial-return.outstanding"
+								remaining=this.remainingCopies
+								requested=@requestedCopies
+							}}
 							{{#if @alreadyReturned}}
-								({{@alreadyReturned}}
-								bereits zurück)
+								{{t
+									"rentals.partial-return.already-returned"
+									count=@alreadyReturned
+								}}
 							{{/if}}
 							{{#if
 								this.depositPerCopy
 							}}
 								•
-								{{formatCurrency
-									this.depositPerCopy
+								{{t
+									"rentals.partial-return.deposit-per-copy"
+									amount=(formatCurrency
+										this.depositPerCopy
+									)
 								}}
-								Pfand/Stück
 							{{/if}}
 						</div>
 
@@ -154,12 +160,17 @@ class PartialReturnRow extends Component<RowSignature> {
 							>
 								<Label
 									@class="text-xs"
-								>Anzahl:</Label>
+								>{{t
+										"rentals.partial-return.count"
+									}}</Label>
 								<Button
 									@variant="outline"
 									@size="sm"
 									@disabled={{this.atMinimum}}
-									aria-label="Anzahl für {{@item.name}} verringern"
+									aria-label={{t
+										"rentals.partial-return.decrease"
+										name=@item.name
+									}}
 									{{on
 										"click"
 										this.less
@@ -178,7 +189,10 @@ class PartialReturnRow extends Component<RowSignature> {
 									@variant="outline"
 									@size="sm"
 									@disabled={{this.atMaximum}}
-									aria-label="Anzahl für {{@item.name}} erhöhen"
+									aria-label={{t
+										"rentals.partial-return.increase"
+										name=@item.name
+									}}
 									{{on
 										"click"
 										this.more
@@ -269,10 +283,13 @@ class PartialReturnDialog extends Component<PartialReturnDialogSignature> {
 				@class="max-w-2xl max-h-[80vh] overflow-y-auto"
 			>
 				<DialogHeader>
-					<DialogTitle>Teilrückgabe</DialogTitle>
+					<DialogTitle>{{t
+							"rentals.partial-return.title"
+						}}</DialogTitle>
 					<DialogDescription>
-						Wählen Sie die Gegenstände aus,
-						die zurückgegeben werden
+						{{t
+							"rentals.partial-return.description"
+						}}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -296,14 +313,18 @@ class PartialReturnDialog extends Component<PartialReturnDialogSignature> {
 					<div class="border-t pt-4">
 						<Label
 							@for="partial_deposit_back"
-						>Pfand zurückgeben (€)</Label>
+						>{{t
+								"rentals.partial-return.deposit-back"
+							}}</Label>
 						<Input
 							id="partial_deposit_back"
 							@type="number"
 							step="0.01"
 							value={{this.deposit}}
 							@class="mt-1"
-							placeholder="Betrag eingeben"
+							placeholder={{t
+								"rentals.partial-return.amount-placeholder"
+							}}
 							{{on
 								"input"
 								this.setDeposit
@@ -312,8 +333,9 @@ class PartialReturnDialog extends Component<PartialReturnDialogSignature> {
 						<p
 							class="text-xs text-muted-foreground mt-1"
 						>
-							Bitte geben Sie den
-							Betrag manuell ein
+							{{t
+								"rentals.partial-return.amount-hint"
+							}}
 						</p>
 					</div>
 				</div>
@@ -323,13 +345,15 @@ class PartialReturnDialog extends Component<PartialReturnDialogSignature> {
 						@variant="outline"
 						{{on "click" this.cancel}}
 					>
-						Abbrechen
+						{{t "common.cancel"}}
 					</Button>
 					<Button
 						@disabled={{this.nothingSelected}}
 						{{on "click" this.confirm}}
 					>
-						Teilrückgabe durchführen
+						{{t
+							"rentals.partial-return.confirm"
+						}}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

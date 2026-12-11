@@ -135,7 +135,9 @@ export const itemsFilterConfig: EntityFilterConfig = {
 	statusFilters: [
 		{
 			id: 'status',
-			label: 'Status',
+			get label() {
+				return translate('items.filter.status');
+			},
 			type: 'status',
 			field: 'status',
 			options: ITEM_STATUS_OPTIONS,
@@ -145,14 +147,20 @@ export const itemsFilterConfig: EntityFilterConfig = {
 	categoryFilters: [
 		{
 			id: 'category',
-			label: 'Kategorie',
+			get label() {
+				return translate('items.filter.category');
+			},
 			type: 'category',
 			field: 'category',
 			options: CATEGORY_OPTIONS, // Uses German category names as stored in PocketBase
 		},
 		{
 			id: 'highlight_color',
-			label: 'Markierung',
+			get label() {
+				return translate(
+					'items.filter.highlight-color',
+				);
+			},
 			type: 'category',
 			field: 'highlight_color',
 			options: getHighlightColorFilterOptions(),
@@ -162,29 +170,43 @@ export const itemsFilterConfig: EntityFilterConfig = {
 	dateFilters: [
 		{
 			id: 'added_on',
-			label: 'Hinzugefügt',
+			get label() {
+				return translate('items.filter.added-on');
+			},
 			type: 'date',
 			field: 'added_on',
-			placeholder: 'Datum auswählen',
+			get placeholder() {
+				return translate(
+					'filters.placeholder.choose-date',
+				);
+			},
 		},
 	],
 
 	numericFilters: [
 		{
 			id: 'deposit',
-			label: 'Kaution',
+			get label() {
+				return translate('items.filter.deposit');
+			},
 			type: 'numeric',
 			field: 'deposit',
-			placeholder: 'Betrag',
+			get placeholder() {
+				return translate('filters.placeholder.amount');
+			},
 			min: 0,
 			max: 1000,
 		},
 		{
 			id: 'copies',
-			label: 'Anzahl Exemplare',
+			get label() {
+				return translate('items.filter.copies');
+			},
 			type: 'numeric',
 			field: 'copies',
-			placeholder: 'Anzahl',
+			get placeholder() {
+				return translate('filters.placeholder.count');
+			},
 			min: 0,
 			max: 100,
 		},
@@ -209,7 +231,9 @@ export const rentalsFilterConfig: EntityFilterConfig = {
 	statusFilters: [
 		{
 			id: 'status',
-			label: 'Status',
+			get label() {
+				return translate('rentals.filter.status');
+			},
 			type: 'status',
 			field: '__computed_status__', // Translated to date conditions in buildPocketBaseFilter
 			// "Teilweise zurück" depends on returned_items (a JSON object) compared
@@ -229,34 +253,56 @@ export const rentalsFilterConfig: EntityFilterConfig = {
 	dateFilters: [
 		{
 			id: 'rented_on',
-			label: 'Ausgeliehen',
+			get label() {
+				return translate('rentals.filter.rented-on');
+			},
 			type: 'date',
 			field: 'rented_on',
-			placeholder: 'Datum auswählen',
+			get placeholder() {
+				return translate(
+					'filters.placeholder.choose-date',
+				);
+			},
 		},
 		{
 			id: 'expected_on',
-			label: 'Erwartet',
+			get label() {
+				return translate('rentals.filter.expected-on');
+			},
 			type: 'date',
 			field: 'expected_on',
-			placeholder: 'Datum auswählen',
+			get placeholder() {
+				return translate(
+					'filters.placeholder.choose-date',
+				);
+			},
 		},
 		{
 			id: 'returned_on',
-			label: 'Zurückgegeben',
+			get label() {
+				return translate('rentals.filter.returned-on');
+			},
 			type: 'date',
 			field: 'returned_on',
-			placeholder: 'Datum auswählen',
+			get placeholder() {
+				return translate(
+					'filters.placeholder.choose-date',
+				);
+			},
 		},
 	],
 
 	numericFilters: [
 		{
 			id: 'deposit',
-			label: 'Kaution',
+			get label() {
+				return translate('rentals.filter.deposit');
+			},
 			type: 'numeric',
 			field: 'deposit',
-			placeholder: 'Betrag',
+			get placeholder() {
+				return translate('filters.placeholder.amount');
+			},
 			min: 0,
 			max: 1000,
 		},
@@ -265,17 +311,31 @@ export const rentalsFilterConfig: EntityFilterConfig = {
 	textFilters: [
 		{
 			id: 'employee',
-			label: 'Mitarbeiter (Ausgabe)',
+			get label() {
+				return translate('rentals.filter.employee');
+			},
 			type: 'text',
 			field: 'employee',
-			placeholder: 'Name eingeben',
+			get placeholder() {
+				return translate(
+					'filters.placeholder.enter-name',
+				);
+			},
 		},
 		{
 			id: 'employee_back',
-			label: 'Mitarbeiter (Rücknahme)',
+			get label() {
+				return translate(
+					'rentals.filter.employee-back',
+				);
+			},
 			type: 'text',
 			field: 'employee_back',
-			placeholder: 'Name eingeben',
+			get placeholder() {
+				return translate(
+					'filters.placeholder.enter-name',
+				);
+			},
 		},
 	],
 };
@@ -298,36 +358,54 @@ export const reservationsFilterConfig: EntityFilterConfig = {
 	statusFilters: [
 		{
 			id: 'done',
-			label: 'Status',
+			get label() {
+				return translate('reservations.filter.done');
+			},
 			type: 'boolean',
 			field: 'done',
-			options: [
-				{ value: 'false', label: 'Offen' },
-				{ value: 'true', label: 'Erledigt' },
-			],
+			options: translatedOptions(
+				['false', 'true'],
+				(value) =>
+					value === 'true'
+						? 'reservations.filter.done-true'
+						: 'reservations.filter.done-false',
+			),
 		},
 	],
 
 	categoryFilters: [
 		{
 			id: 'is_new_customer',
-			label: 'Nutzertyp',
+			get label() {
+				return translate(
+					'reservations.filter.is-new-customer',
+				);
+			},
 			type: 'boolean',
 			field: 'is_new_customer',
-			options: [
-				{ value: 'true', label: 'Townie' },
-				{ value: 'false', label: 'Bestandsnutzer' },
-			],
+			options: translatedOptions(
+				['true', 'false'],
+				(value) =>
+					value === 'true'
+						? 'reservations.filter.new-customer-true'
+						: 'reservations.filter.new-customer-false',
+			),
 		},
 	],
 
 	dateFilters: [
 		{
 			id: 'pickup',
-			label: 'Abholung',
+			get label() {
+				return translate('reservations.filter.pickup');
+			},
 			type: 'date',
 			field: 'pickup',
-			placeholder: 'Datum auswählen',
+			get placeholder() {
+				return translate(
+					'filters.placeholder.choose-date',
+				);
+			},
 		},
 	],
 };
@@ -342,21 +420,25 @@ export const logsFilterConfig: EntityFilterConfig = {
 	statusFilters: [
 		{
 			id: 'level',
-			label: 'Level',
+			get label() {
+				return translate('logs.filter.level');
+			},
 			type: 'status',
 			field: 'level',
-			options: [
-				{ value: '0', label: 'Info' },
-				{ value: '4', label: 'Warnung' },
-				{ value: '8', label: 'Fehler' },
-			],
+			options: translatedOptions(
+				['0', '4', '8'],
+				(value) =>
+					`logs.level.${({ '0': 'info', '4': 'warn', '8': 'error' } as const)[value]}`,
+			),
 		},
 	],
 
 	categoryFilters: [
 		{
 			id: 'request_method',
-			label: 'Request-Typ',
+			get label() {
+				return translate('logs.filter.request-method');
+			},
 			type: 'category',
 			field: 'data.method',
 			options: [
@@ -367,7 +449,11 @@ export const logsFilterConfig: EntityFilterConfig = {
 				{ value: 'DELETE', label: 'DELETE' },
 				{
 					value: '__none__',
-					label: 'Keine (Nicht-REST)',
+					get label() {
+						return translate(
+							'logs.filter.method-none',
+						);
+					},
 				},
 			],
 		},
@@ -376,10 +462,16 @@ export const logsFilterConfig: EntityFilterConfig = {
 	dateFilters: [
 		{
 			id: 'created',
-			label: 'Erstellt',
+			get label() {
+				return translate('logs.filter.created');
+			},
 			type: 'date',
 			field: 'created',
-			placeholder: 'Datum auswählen',
+			get placeholder() {
+				return translate(
+					'filters.placeholder.choose-date',
+				);
+			},
 		},
 	],
 };

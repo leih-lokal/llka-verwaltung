@@ -11,6 +11,7 @@ import { isDestroyed, isDestroying } from '@ember/destroyable';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { and, eq } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 
 import { Input } from '@/components/ui/input';
 import {
@@ -166,7 +167,9 @@ export default class CustomerStep extends Component {
 					@type="text"
 					@class="h-14 text-2xl border-2 border-primary/20 focus-visible:border-primary"
 					role="combobox"
-					aria-label="Nutzer:in suchen"
+					aria-label={{t
+						"sequential.customer.search-label"
+					}}
 					aria-autocomplete="list"
 					aria-expanded={{if
 						this.showResults
@@ -178,7 +181,9 @@ export default class CustomerStep extends Component {
 						this.listboxId
 					}}
 					aria-activedescendant={{this.activeDescendant}}
-					placeholder="Name oder Nummer eingeben..."
+					placeholder={{t
+						"sequential.customer.placeholder"
+					}}
 					value={{this.searchQuery}}
 					autocomplete="off"
 					{{on "input" this.handleInput}}
@@ -200,15 +205,16 @@ export default class CustomerStep extends Component {
 					<div
 						class="text-center py-12 text-muted-foreground"
 					>
-						Tippen Sie mindestens 2 Zeichen,
-						um zu suchen
+						{{t "sequential.too-short"}}
 					</div>
 				{{else if this.showResults}}
 					{{! template-lint-disable require-context-role }}
 					<div
 						id={{this.listboxId}}
 						role="listbox"
-						aria-label="Nutzer:innen"
+						aria-label={{t
+							"sequential.customer.results"
+						}}
 						class="space-y-2"
 					>
 						{{#each
@@ -328,7 +334,7 @@ export default class CustomerStep extends Component {
 					<div
 						class="text-center py-12 text-muted-foreground"
 					>
-						Kein/e Nutzer:in gefunden
+						{{t "sequential.customer.none"}}
 					</div>
 				{{/if}}
 			</div>

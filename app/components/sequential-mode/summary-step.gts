@@ -6,6 +6,7 @@
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
+import { t } from 'ember-intl';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -64,7 +65,7 @@ export default class SummaryStep extends Component {
 				<div class="text-center mb-4">
 					<h2
 						class="text-3xl font-bold text-muted-foreground mb-2"
-					>Pfand:</h2>
+					>{{t "sequential.summary.deposit"}}</h2>
 				</div>
 				<div class="relative">
 					<div
@@ -87,7 +88,7 @@ export default class SummaryStep extends Component {
 			<div
 				class="text-2xl font-semibold text-muted-foreground mb-12"
 			>
-				Bitte auf Umschlag notieren
+				{{t "sequential.summary.note-on-envelope"}}
 			</div>
 
 			<div
@@ -98,7 +99,9 @@ export default class SummaryStep extends Component {
 				>
 					<span
 						class="text-muted-foreground font-medium"
-					>Nutzer:</span>
+					>{{t
+							"sequential.summary.customer"
+						}}</span>
 					<span class="font-semibold text-lg">
 						#{{padIid
 							this.seq.selectedCustomer.iid
@@ -113,7 +116,7 @@ export default class SummaryStep extends Component {
 				>
 					<span
 						class="text-muted-foreground font-medium"
-					>Artikel:</span>
+					>{{t "sequential.summary.items"}}</span>
 					<span
 						class="font-semibold text-lg"
 					>{{this.itemIds}}</span>
@@ -124,7 +127,9 @@ export default class SummaryStep extends Component {
 				>
 					<span
 						class="text-muted-foreground font-medium"
-					>Rückgabe:</span>
+					>{{t
+							"sequential.summary.return"
+						}}</span>
 					<span
 						class="font-semibold text-lg"
 					>{{this.returnDate}}</span>
@@ -139,11 +144,11 @@ export default class SummaryStep extends Component {
 				{{autofocus}}
 			>
 				<CheckCircle2 class="mr-2 h-6 w-6" />
-				Fertig
+				{{t "sequential.summary.done"}}
 			</Button>
 
 			<div class="mt-4 text-muted-foreground text-sm">
-				Drücken Sie Enter oder klicken Sie auf Fertig
+				{{t "sequential.summary.enter-hint"}}
 			</div>
 		</div>
 	</template>

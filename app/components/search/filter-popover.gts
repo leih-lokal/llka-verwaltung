@@ -8,6 +8,7 @@ import type { TOC } from '@ember/component/template-only';
 import { concat, fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { eq } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,6 +23,8 @@ import { getHighlightColorClasses } from '@/lib/constants/colors';
 import type { FilterConfig } from '@/lib/filters/filter-configs';
 import {
 	DATE_PRESET_LABELS,
+	DATE_PRESETS,
+	type FilterSpec,
 	type ActiveFilter,
 	type DatePreset,
 } from '@/lib/list/filters';
@@ -29,7 +32,6 @@ import { cn } from '@/lib/utils';
 import Calendar from '~icons/lucide/calendar';
 import Check from '~icons/lucide/check';
 import Minus from '~icons/lucide/minus';
-import { currentLocale } from '@/lib/i18n';
 
 type TriState = 'unchecked' | 'checked' | 'excluded';
 
@@ -134,9 +136,13 @@ function maxPlaceholder(config: FilterConfig) {
 	return `Max (${config.max || '∞'})`;
 }
 
-const DATE_PRESETS = (
-	Object.entries(DATE_PRESET_LABELS) as [DatePreset, string][]
-).map(([preset, label]) => ({ preset, label }));
+// Labels are read when rendered, after the UI language is set
+const DATE_PRESET_BUTTONS = DATE_PRESETS.map((preset) => ({
+	preset,
+	get label() {
+		return DATE_PRESET_LABELS[preset];
+	},
+}));
 
 export interface FilterPopoverSignature {
 	Args: {
@@ -150,7 +156,7 @@ export interface FilterPopoverSignature {
 		textFilters?: FilterConfig[];
 		/** Current active filters */
 		activeFilters: ActiveFilter[];
-		onAddFilter: (filter: Omit<ActiveFilter, 'id'>) => void;
+		onAddFilter: (filter: FilterSpec) => void;
 		onRemoveFilter: (filterId: string) => void;
 		onClearAll: () => void;
 	};
@@ -232,7 +238,7 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 	textEmpty = (id: string) => !this.textValues[id]?.trim();
 
 	// unchecked → checked → excluded → unchecked
-	toggleFilter = (config: FilterConfig, value: string, label: string) => {
+	toggleFilter = (config: FilterConfig, value: string) => {
 		const current = this.stateOf(config.field, value);
 		const next: TriState =
 			current === 'unchecked'
@@ -250,7 +256,6 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 				field: config.field,
 				operator: next === 'excluded' ? '!=' : '=',
 				value,
-				label: `${config.label}: ${next === 'excluded' ? 'NICHT ' : ''}${label}`,
 				exclude: next === 'excluded',
 			});
 		}
@@ -291,7 +296,6 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 				field: config.field,
 				operator: '>=',
 				value: [range.start, range.end],
-				label: `${config.label}: ${new Date(range.start).toLocaleDateString(currentLocale())} - ${new Date(range.end).toLocaleDateString(currentLocale())}`,
 			});
 			this.dateRanges = {
 				...this.dateRanges,
@@ -308,7 +312,6 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 			field: config.field,
 			operator: '>=',
 			value: preset,
-			label: `${config.label}: ${DATE_PRESET_LABELS[preset]}`,
 		});
 	};
 
@@ -327,7 +330,6 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 				field: config.field,
 				operator: '>=',
 				value: [min, max],
-				label: `${config.label}: ${min} - ${max}`,
 			});
 			this.numericRanges = {
 				...this.numericRanges,
@@ -344,7 +346,6 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 				field: config.field,
 				operator: '~',
 				value,
-				label: `${config.label}: ${value}`,
 			});
 			this.textValues = {
 				...this.textValues,
@@ -377,7 +378,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 						>
 							<h4
 								class="font-semibold text-sm"
-							>Filter</h4>
+							>{{t
+									"filters.popover.title"
+								}}</h4>
 							{{#if
 								@activeFilters.length
 							}}
@@ -389,8 +392,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 										@onClearAll
 									}}
 								>
-									Alle
-									löschen
+									{{t
+										"filters.popover.clear-all"
+									}}
 								</Button>
 							{{/if}}
 						</div>
@@ -411,7 +415,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 										@value="status"
 										@class="text-xs relative"
 									>
-										Status
+										{{t
+											"filters.popover.tab.status"
+										}}
 										<TabCount
 											@count={{this.statusCount}}
 										/>
@@ -424,7 +430,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 										@value="date"
 										@class="text-xs relative"
 									>
-										Datum
+										{{t
+											"filters.popover.tab.date"
+										}}
 										<TabCount
 											@count={{this.dateCount}}
 										/>
@@ -437,7 +445,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 										@value="category"
 										@class="text-xs relative"
 									>
-										Kategorie
+										{{t
+											"filters.popover.tab.category"
+										}}
 										<TabCount
 											@count={{this.categoryCount}}
 										/>
@@ -450,7 +460,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 										@value="numeric"
 										@class="text-xs relative"
 									>
-										Wert
+										{{t
+											"filters.popover.tab.value"
+										}}
 										<TabCount
 											@count={{this.numericCount}}
 										/>
@@ -463,7 +475,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 										@value="text"
 										@class="text-xs relative"
 									>
-										Text
+										{{t
+											"filters.popover.tab.text"
+										}}
 										<TabCount
 											@count={{this.textCount}}
 										/>
@@ -519,7 +533,6 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 																	this.toggleFilter
 																	config
 																	opt.value
-																	opt.label
 																}}
 															/>
 															<label
@@ -537,7 +550,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 																}}
 																	<span
 																		class="ml-1.5 text-xs text-destructive font-normal"
-																	>(ausgeschlossen)</span>
+																	>{{t
+																			"filters.popover.excluded"
+																		}}</span>
 																{{/if}}
 															</label>
 														</div>
@@ -578,7 +593,7 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 													class="grid grid-cols-2 gap-2"
 												>
 													{{#each
-														DATE_PRESETS
+														DATE_PRESET_BUTTONS
 														key="preset"
 														as |entry|
 													}}
@@ -606,15 +621,18 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 
 												<Label
 													@class="text-xs text-muted-foreground"
-												>Eigener
-													Zeitraum</Label>
+												>{{t
+														"filters.popover.custom-range"
+													}}</Label>
 												<div
 													class="grid grid-cols-2 gap-2"
 												>
 													<Input
 														@type="date"
 														@class="text-xs"
-														placeholder="Von"
+														placeholder={{t
+															"filters.popover.from"
+														}}
 														value={{range.start}}
 														{{on
 															"input"
@@ -628,7 +646,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 													<Input
 														@type="date"
 														@class="text-xs"
-														placeholder="Bis"
+														placeholder={{t
+															"filters.popover.to"
+														}}
 														value={{range.end}}
 														{{on
 															"input"
@@ -658,7 +678,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 													<Calendar
 														class="h-3 w-3 mr-1"
 													/>
-													Anwenden
+													{{t
+														"filters.popover.apply"
+													}}
 												</Button>
 											</div>
 										{{/let}}
@@ -714,7 +736,6 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 																	this.toggleFilter
 																	config
 																	opt.value
-																	opt.label
 																}}
 															/>
 															<label
@@ -747,7 +768,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 																	}}
 																		<span
 																			class="ml-1.5 text-xs text-destructive font-normal"
-																		>(ausgeschlossen)</span>
+																		>{{t
+																				"filters.popover.excluded"
+																			}}</span>
 																	{{/if}}
 																</span>
 															</label>
@@ -839,7 +862,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 														)
 													}}
 												>
-													Anwenden
+													{{t
+														"filters.popover.apply"
+													}}
 												</Button>
 											</div>
 										{{/let}}
@@ -895,7 +920,9 @@ export class FilterPopover extends Component<FilterPopoverSignature> {
 													)
 												}}
 											>
-												Anwenden
+												{{t
+													"filters.popover.apply"
+												}}
 											</Button>
 										</div>
 									{{/each}}

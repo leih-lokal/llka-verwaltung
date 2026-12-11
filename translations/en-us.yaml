@@ -1,3 +1,70 @@
+bookings:
+  block:
+    booking: "Booking: {name}"
+    copies: "{count} copies"
+    overbooked: "Overbooked"
+    range: "{start} to {end}"
+  capacity:
+    none: "All {copies} copies are already booked for this period"
+    single: "The item is already booked for this period"
+    some: "Only {available} of {copies} copies are free in this period"
+  create-error: "Error creating the booking"
+  created: "{count, plural, one {Booking created} other {# bookings created}}"
+  customer-name-required: "Please enter a customer name"
+  form:
+    change: "change"
+    create: "Create"
+    creating: "Creating..."
+    customer: "User *"
+    end: "End date *"
+    error:
+      end: "End date is required"
+      item: "Item is required"
+      name: "Name is required"
+      order: "The start date must be before the end date"
+      start: "Start date is required"
+    item: "Item *"
+    item-placeholder: "Select item..."
+    notes: "Notes"
+    notes-placeholder: "Internal notes..."
+    of: "of {count}"
+    quantity: "Quantity"
+    start: "Start date *"
+    title: "New booking"
+  grid:
+    empty: "No protected items"
+    empty-hint: 'Mark items as "protected" to manage them here.'
+    new-booking: "Create new booking"
+  picker:
+    group: "Users"
+    manual: "Or enter a name manually:"
+    name-placeholder: "Name..."
+    not-found: "No user found."
+    search: "Search users (name, no.)..."
+    searching: "Searching..."
+    type: "Type to search..."
+  popover:
+    delete-error: "Error deleting"
+    deleted: "{count, plural, one {Booking deleted} other {# bookings deleted}}"
+    show-rental: "Show rental"
+    to-rental: "Rental"
+    unknown-item: "Unknown"
+  rental-not-found: "Linked rental not found"
+  rollback-error: "Error creating the booking. {count} booking(s) already created could not be removed – please check the grid."
+  toolbar:
+    active: "active"
+    bookings: "bookings"
+    customers: "customers"
+    next-month: "Next month"
+    overdue: "overdue"
+    prev-month: "Previous month"
+    reserved: "reserved"
+    returned: "completed"
+    today: "Today"
+  unsupported:
+    after: " collection to use bookings."
+    before: "Your PocketBase server does not support this feature yet. Please create a"
+    title: "Bookings not available"
 category:
   diy: DIY
   garden: Garden
@@ -6,6 +73,18 @@ category:
   kitchen: Kitchen
   leisure: Leisure
   other: Other
+columns:
+  button: Columns
+  cancelled: "Move cancelled. Column {column} stays in place."
+  dropped: "Column {column} dropped."
+  instructions: To move the column, press Space or Enter, move it with the arrow keys and drop it with Space or Enter. Escape cancels.
+  move: "Move column {column}"
+  moved: "Column {column} is now at {other}."
+  picked-up: "Column {column} picked up."
+  reset-order: Reset order
+  reset-visibility: Reset visibility
+  title: Customize columns
+  vertical-dividers: Vertical dividers
 common:
   back: Back
   cancel: Cancel
@@ -18,11 +97,13 @@ common:
   loading-more: Loading more...
   new: New
   "no": "No"
+  none: None
   print: Print
   save: Save
   saving: Saving...
   show-all: "Show all {count}"
   show-less: Show less
+  unknown-error: "Unknown error"
   "yes": "Yes"
 customers:
   column:
@@ -150,6 +231,112 @@ customers:
     lastname-required: Last name is required
     newsletter-required: Please choose yes or no
     phone-invalid: Invalid phone number
+dashboard:
+  action:
+    analytics: "Inventory analysis"
+    new-customer: "New user"
+    new-item: "New item"
+    new-rental: "New rental"
+    new-reservation: "New reservation"
+    overdue: "Overdue"
+  active:
+    due-today: "Due today ({count})"
+    due-today-badge: "Due today"
+    empty: "No active rentals."
+    open: "Open rental"
+    open-label: "Open rental: {name}, {items}"
+    other: "Other rentals ({count})"
+    overdue: "Overdue ({count})"
+    overdue-badge: "Overdue"
+    return: "Return:"
+    show-all: "Show all {count} rentals"
+  chart:
+    active-customers: "Active users"
+    empty: "No statistics found"
+    items: "Number of items"
+    new-customers: "New users"
+    rentals: "Number of rentals"
+    subtitle: "Trend over the last 2 years"
+  collapse: "Collapse"
+  collapse-label: "Collapse {title}"
+  due:
+    days: "{count} days"
+    due: "Due:"
+    empty: "No rentals due this week"
+    empty-hint: "The next 7 days are free"
+    more: "+ {count} more rentals"
+    today: "Today"
+    tomorrow: "Tomorrow"
+  expand: "Expand"
+  expand-label: "Expand {title}"
+  item-count: "{count, plural, one {# item} other {# items}}"
+  loading: "Loading..."
+  notes:
+    background: "Background color"
+    color:
+      blue: "Blue"
+      gray: "Gray"
+      green: "Green"
+      orange: "Orange"
+      purple: "Purple"
+      red: "Red"
+      yellow: "Yellow"
+    confirm-delete: "Really delete this note?"
+    content: "Content (Markdown supported)"
+    created: "Note created"
+    delete: "Delete note"
+    delete-error: "Error deleting the note"
+    deleted: "Note deleted"
+    edit: "Edit note"
+    empty: "No notes yet. Create a new one!"
+    empty-note: "*(Empty note)*"
+    load-error: "Error loading the notes"
+    move: "Move note"
+    new: "New note"
+    order-error: "Error updating the order"
+    placeholder: "# Heading\n\n- Item 1\n- Item 2\n\n**Bold** and *italic*"
+    preview: "Preview"
+    save-error: "Error saving the note"
+    updated: "Note updated"
+  overdue:
+    count: "{count, plural, one {Overdue rental} other {Overdue rentals}}"
+    details: "Show details"
+    empty: "No overdue rentals"
+    empty-hint: "All rentals are on time"
+  rentals-load-error: "Error loading the rentals"
+  reservations:
+    confirm-done: "Mark the reservation as done?"
+    details: "Show details"
+    done: "Reservation marked as done"
+    done-error: "Error updating the reservation"
+    empty: "No reservations planned for today."
+    load-error: "Error loading the reservations"
+    mark-done: "Mark as done"
+  section:
+    active-rentals: "Active rentals"
+    dashboard-notes: "Notes"
+    due-this-week: "Due this week"
+    overdue-alert: "Overdue rentals"
+    stats-chart: "Statistics"
+    today-activity: "Activity today"
+    todays-reservations: "Reservations today"
+  stats-load-error: "Error loading the statistics"
+  stats-refresh: "Refresh statistics"
+  stats-refreshing: "Refreshing statistics..."
+  today:
+    customers: "New users"
+    customers-hint: "Registered today"
+    load-error: "Error loading the activity"
+    rentals: "Rentals"
+    rentals-hint: "Handed out today"
+    reservations: "Reservations"
+    reservations-hint: "Created today"
+    returns: "Returns"
+    returns-hint: "Returned today"
+  unknown-customer: "Unknown"
+  view:
+    button: "View"
+    label: "Dashboard sections"
 docs:
   customer-form: |
     ## Basic data
@@ -194,6 +381,194 @@ docs:
     Internal notes about the user. They are shown together with the color at the top.
 
     **Important**: These notes are only visible to staff!
+  item-form: |
+    ### ID
+    Unique item ID. The first two digits determine the shelf where the item is kept.
+
+    - **00-19:** Main storage
+    - **20-39:** Annex
+    - **4X:** Office & Frei_Räume
+    - **5X:** Garden shed
+    - **6X:** Party shed
+
+    **Important**: The ID is assigned automatically on creation and should not normally be changed, as it is used on printed labels.
+
+    ### Name
+    The main name of the item, as shown in lists and in search. Use a short, descriptive name without brands.
+
+    **Examples**:
+    - "Waffle iron" ✓
+    - "Device for baking waffles" ✗ (not searchable)
+    - "Waffle iron, Belgian, red" ✗ (too much detail)
+    - "Cuisinart waffle iron" ✗ (no brands)
+
+    ### Brand
+    The manufacturer or brand of the item. Always shown in sentence case. Manufacturers with abbreviations (HP, AEG, WMF) are written in capitals only up to three letters. Can be empty, in which case enter a slash ( **/** ).
+
+    **Examples**:
+    - "Parkside" ✓
+    - "Aeg" ✗ (abbreviation under 4, AEG)
+    - "PROFI COOK" ✗ (all caps, Profi Cook)
+    - "king craft" ✗ (sentence case, King Craft)
+
+    ### Model
+    The manufacturer's exact model name. Usually found on a sticker on the device or in the manual. Cannot stand on its own, but may be empty. In that case, enter a slash ( **/** ).
+
+    **Examples**:
+    - "X1 Carbon" ✓
+    - "Bambu Lab X1 Carbon" ✗ (contains the brand)
+    - "SN77218482" ✗ (serial number)
+
+    ### Description
+    A detailed description of the item for users.
+
+    - Describe functions and special features
+    - Mention size, capacity or power if relevant
+    - Keep it friendly and easy to understand
+
+    **Example**: "Belgian waffle iron for heart-shaped waffles. 1000 W, non-stick coating, dishwasher-safe plates. Makes 2 waffles at once."
+
+    ### Categories
+    Assign the item to one or more categories.
+
+    **Available categories**:
+    - **Kitchen**: Kitchen appliances and cooking utensils
+    - **Household**: Cleaning, laundry, general household helpers
+    - **Garden**: Garden tools and outdoor
+    - **Children**: Toys and children's items
+    - **Leisure**: Sports, camping, hobbies
+    - **DIY**: Tools and building equipment
+    - **Other**: Everything else
+
+    ### Deposit
+    The deposit in euros that users leave when renting. The total deposit of a rental is calculated automatically from all its items.
+
+    **Recommendation**: Go by the replacement value (about 10-30% of the new price). For items with a high theft risk (e.g. bolt cutters), a high amount is recommended. It is recommended to choose a deposit ending in 5. That way, €5 more often ends up in the donation box.
+
+    ### MSRP (manufacturer's suggested retail price)
+    The approximate new price of the item in euros. If you can't find the price, estimates are fine. Used in the statistics to calculate how much money a user has saved by renting.
+
+    ### Number of copies
+    Number of identical copies of this item in stock.
+
+    ### Status
+    Current availability of the item.
+
+    **Status options**:
+    - **Available**: Can be rented (green)
+    - **Rented out**: Currently on loan (set automatically)
+    - **Reserved**: Reserved for a user
+    - **Being repaired**: In repair, not available
+    - **Lost**: Can no longer be found
+    - **For sale**: Being removed from the range
+    - **Deleted**: Archived (no longer visible)
+
+    **Automatic**: The status "Rented out" is set automatically on checkout.
+
+    ### Images
+
+    Upload product photos (several at once are possible).
+
+    **Recommendations**:
+    - The **first image** is used as the main image in tables
+    - Show the item from different angles
+    - Photograph important details (controls, connectors)
+    - Show accessories and individual parts
+    - **At most 5 images** per item recommended
+
+    ### Synonyms
+    Alternative search terms, comma-separated. **Important**: These make the item much easier to find in search!
+
+    **Examples**:
+    - Waffle iron: "Belgian waffles, heart waffles, Waffeleisen"
+    - Hand blender: "Mixer, stick blender, blender, Pürierstab"
+    - Cordless screwdriver: "Drill, hammer drill, cordless drill"
+
+    **Tip**: Think of colloquial terms and names in other languages.
+
+    ### Packaging
+    Description of the original packaging (if any).
+
+    **Examples**:
+    - "Cardboard box with foam insert"
+    - "Plastic case with molded tray"
+    - "Cloth bag"
+    - "No original packaging"
+
+    **Why it matters**: Helps to check on return that everything is complete.
+
+    ### Manual
+    URL of the online manual, if possible. Otherwise, instructions can be entered here directly.
+
+    ### Parts
+    Number of parts.
+
+    ### Highlight color
+    Visual highlight in the item list.
+
+    {colors}
+  rental-form: |
+    ## Select user
+
+    Search by user ID or name. **Tip**: The search ignores leading zeros (0451 finds 451).
+
+    ## Select items
+
+    Search by item ID, name, brand or model. **Multiple selection**: You can add several items to one rental. If an item has **instances**, i.e. several copies, as many can be rented as are available.
+
+    ## Dates
+
+    ### Rented on
+    The checkout date (today by default).
+
+    ### Return expected
+    The planned return date.
+
+    **Standard loan period**: 7 days by default, usually 21 days. Use the 3W button to set 21 days quickly.
+
+    ### Extended on
+    If the rental was extended, the new return date. **Optional**: Only fill in when extending.
+
+    ### Returned on
+    The actual return date. **Leave empty**: As long as the rental is active.
+
+    ## Deposit
+
+    ### Deposit given
+    The deposit paid at checkout. **Automatic**: Calculated from the items, but can be adjusted.
+
+    ### Deposit returned
+    The amount refunded on return. **Deductions**: Part of it can be kept in case of damage or loss.
+
+    ## Staff
+
+    These fields are usually filled in automatically. While an identity is set, they are filled with its initials. Otherwise, enter them by hand.
+
+    ## Tips
+
+    - Always check the item's parts list when taking it back.
+    - Document damage right away and enter it in Linear.
+
+    ## Partial returns
+
+    The software lets you mark single items of a rental as returned without closing the whole rental. Due to a current technical limitation, however, these items only become "available" for new rentals again once the whole rental (all of its items) is closed.
+
+    In practice this is rarely a problem, as users usually bring their items back together or use separate rentals for parallel loans. The limitation is known and will be fixed in a future update.
+  reservation-form: |
+    ## Pickup code
+
+    The pickup code (internally OTP) is sent to the user in the reservation email. It lets you match reservations easily, even ones with similar items.
+
+    ### New user ("Townie")
+
+    A person who is not yet registered in the system. When this field is active, a new user can be created directly from the data. At least a name must be entered for this, an email alone is not enough.
+
+    ### Item search
+    Search by item ID, name or category. **Multiple selection**: Several items can be reserved. **Copies are ignored here and only available in the rental.**
+
+    ### Pickup date
+
+    The planned pickup date. **Must be in the future and during opening hours.**
 empty-state:
   customers:
     prompt: Create a new user to get started.
@@ -208,6 +583,38 @@ empty-state:
   reservations:
     prompt: Create a new reservation to get started.
     title: No reservations yet
+filters:
+  button: Filter
+  chip:
+    excluded: "{field}: NOT {value}"
+    range: "{from} - {to}"
+    remove: Remove filter
+    value: "{field}: {value}"
+  placeholder:
+    amount: Amount
+    choose-date: Choose date
+    count: Number
+    enter-name: Enter name
+  popover:
+    apply: Apply
+    clear-all: Clear all
+    custom-range: Custom range
+    excluded: (excluded)
+    from: From
+    tab:
+      category: Category
+      date: Date
+      status: Status
+      text: Text
+      value: Value
+    title: Filters
+    to: To
+  preset:
+    last_week: Last week
+    this_week: This week
+    today: Today
+    yesterday: Yesterday
+  search: Search...
 help-panel:
   hide: Hide help
   label: Help
@@ -239,6 +646,7 @@ highlight:
     yellow: Item with special notes
   marker: "Marker: {color}"
   marker-with-meaning: "Marker: {color} – {meaning}"
+  none: "No highlight"
 identity:
   description: Choose your initials to manage rentals quickly.
   input-label: Your initials
@@ -315,6 +723,122 @@ item-analytics:
       too-new: Too new to assess
       watch: Watch
     title: Underutilized items
+items:
+  column:
+    added-on: Added
+    brand: Brand
+    category: Category
+    copies: Copies
+    deposit: Deposit
+    description: Description
+    iid: ID
+    images: Image
+    internal-note: Internal note
+    manual: Manual
+    model: Model
+    msrp: MSRP
+    name: Name
+    packaging: Packaging
+    parts: Parts
+    status: Status
+    total-rentals: All rentals
+  field:
+    added-on: "Added on"
+    brand: "Brand"
+    categories: "Categories *"
+    copies: "Copies *"
+    deposit: "Deposit (€) *"
+    description: "Description"
+    highlight-color: "Highlight color"
+    iid: "ID *"
+    internal-note: "Internal note"
+    manual: "Manual"
+    model: "Model"
+    msrp: "MSRP (€)"
+    name: "Name *"
+    packaging: "Packaging"
+    parts: "Parts"
+    protected: "Protected item (cannot be reserved)"
+    status: "Status *"
+    synonyms: "Synonyms"
+  filter:
+    added-on: Added
+    category: Category
+    copies: Number of copies
+    deposit: Deposit
+    highlight-color: Highlight
+    status: Status
+  list:
+    all-loaded: All items loaded
+    deposit-title: Deposit/tare
+    load-error: Error loading the items
+    open-row: "Open item {iid} {name}"
+    search: Search items...
+    total-rentals-title: Total rentals
+  sheet:
+    choose-date: "Choose date"
+    choose-date-placeholder: "Choose date..."
+    delete:
+      description: "Do you really want to delete this item? This cannot be undone."
+      title: "Delete item?"
+    discard:
+      confirm: "Discard"
+      description: "You have unsaved changes. Do you really want to discard them?"
+      title: "Discard changes?"
+    history:
+      customer: "User"
+      empty: "No rentals"
+      expected-on: "Due"
+      rented-on: "Rented"
+      returned-on: "Returned"
+      status: "Status"
+      title: "Rental history"
+    images:
+      empty: "No images"
+      hint: "You can select several images at once"
+      new-alt: "New image"
+      remove: "Remove image"
+      upload: "Upload images"
+    new-title: "New item"
+    not-available: "Item is not available"
+    print-label: "Print label"
+    protected: "Protected"
+    protected-hint: "Protected items cannot be reserved through the reservation system."
+    rent: "Rent out"
+    section:
+      additional: "Additional information"
+      basic: "Basic data"
+      details: "Details"
+      images: "Images"
+    stats:
+      active: "Currently rented out"
+      deposit: "Deposit"
+      rentals: "Rentals"
+    synonyms-placeholder: "Comma-separated"
+    toast:
+      compress-error: "Image compression failed, images are added unchanged"
+      created: "Item created"
+      delete-error: "Error deleting the item"
+      deleted: "Item deleted"
+      next-iid-error: "Could not load the next free ID. Please enter the ID manually."
+      rental-created: "Rental created"
+      save-error: "Error saving the item"
+      updated: "Item updated"
+    view:
+      categories: "Categories"
+      copies: "Number of copies"
+      further: "More details"
+      history: "Rental history"
+      history-limited: "Showing 5 of {count} rentals"
+      msrp: "MSRP"
+  validation:
+    copies-min: "Copies must be at least 1"
+    deposit-min: "Deposit must be positive"
+    iid-min: "ID must be at least 1"
+    iid-required: "ID is required"
+    msrp-min: "MSRP must be positive"
+    name-required: "Name is required"
+    parts-min: "Parts must be positive"
 label-designer:
   action:
     download-error-jpg: Error downloading the JPG files
@@ -378,6 +902,7 @@ login:
   connecting: Connecting...
   default-tagline: Staff access
   error:
+    check-credentials: "Sign-in failed. Please check your credentials."
     failed: Sign-in failed
     invalid-url: Please enter a valid server URL (http:// or https://)
     missing-fields: Please fill in all fields
@@ -387,11 +912,31 @@ login:
   success: Signed in successfully
   username: Username
 logs:
+  collection:
+    customer: "User"
+    item: "Item"
+    items: "Items"
+    log: "Log"
+    note: "Note"
+    rental: "Rental"
+    rentals: "Rentals"
+    reservation: "Reservation"
+    reservations: "Reservations"
+    user: "Account"
+  column:
+    created: Timestamp
+    level: Level
+    message: Message
+    method: Request type
   connection-hint: Please check your PocketBase connection
-  default-filter: "Request type: none (non-REST)"
   empty: No logs found
   endpoint: "Endpoint:"
   error: "Error: {error}"
+  filter:
+    created: Created
+    level: Level
+    method-none: None (non-REST)
+    request-method: Request type
   level:
     error: Error
     info: Info
@@ -403,6 +948,32 @@ logs:
   params: "Params:"
   pretty: Formatted
   raw: Raw
+  request:
+    auth-refresh-failed: "Authorization refresh failed"
+    auth-refreshed: "PocketBase authorization refreshed"
+    email-verified: "Email verified"
+    failed: "{method} request failed"
+    file-delete-failed: "File deletion failed"
+    file-deleted: "File deleted"
+    file-fetched: "File fetched"
+    file-other: "File {method}"
+    file-upload-failed: "File upload failed"
+    file-uploaded: "File uploaded"
+    list-fetched: "{name} list fetched"
+    logs-fetched: "Logs fetched"
+    other: "{method} request"
+    realtime: "Realtime connection established"
+    record-create-failed: "{name} creation failed"
+    record-created: "{name} created"
+    record-delete-failed: "{name} deletion failed"
+    record-deleted: "{name} deleted"
+    record-fetched: "{name} fetched"
+    record-update-failed: "{name} update failed"
+    record-updated: "{name} updated"
+    sign-in-failed: "Sign-in failed"
+    signed-in: "User signed in"
+    verification-failed: "Verification failed"
+    verification-requested: "Verification requested"
   search: Search logs...
   show-pretty: Show formatted view
   show-raw: Show raw message
@@ -454,6 +1025,15 @@ nav:
   reservations: Reservations
   reservations-disabled: Reservations are turned off in the settings
   sequential-mode-hint: Double-click for sequential mode
+on-premises:
+  details: "Show details"
+  dismiss: "Close notification"
+  items: "Items ({count})"
+  new-customer: "New user"
+  otp: "PICKUP CODE"
+  pickup: "Pickup:"
+  subtitle: "Terminal reservation"
+  title: "Pickup on site!"
 overdue:
   card:
     days-overdue: "{count, plural, one {# day} other {# days}} overdue"
@@ -486,6 +1066,9 @@ overdue:
     success: "New due date: {date}"
     title: Extend rental
   last-refresh: "Last updated: {time}"
+  level-days:
+    from: "{min}+ days"
+    range: "{from}-{to} days"
   loading: Loading rentals...
   refresh: Refresh
   refreshed: Data refreshed
@@ -511,6 +1094,348 @@ overdue:
     total: Total overdue
   subtitle: Focused workspace for managing overdue rentals
   title: Overdue rentals
+realtime:
+  disabled: "Realtime updates are off"
+  disconnected: "Disconnected"
+  lost: "Realtime connection lost"
+  no-server: "No connection to the server"
+  outage: "No connection to the realtime server"
+  reconnect: "Reconnect"
+rentals:
+  card:
+    available: "({available} of {total} available)"
+    brand: "Brand: {brand}"
+    copies: "({count} copies)"
+    count: "Quantity:"
+    less: "Fewer"
+    model: "Model: {model}"
+    more: "More"
+    outstanding: "{count} still out"
+    remove: "Remove"
+    returned: "{returned}/{total} returned"
+  column:
+    customer: User
+    deposit: Deposit given
+    deposit-back: Deposit returned
+    employee: Staff (checkout)
+    employee-back: Staff (return)
+    expected-on: Due
+    extended-on: Extended on
+    items: Items
+    remark: Remark
+    rented-on: Rented
+    returned-on: Returned
+    status: Status
+  filter:
+    deposit: Deposit
+    employee: Staff (checkout)
+    employee-back: Staff (return)
+    expected-on: Due
+    rented-on: Rented
+    returned-on: Returned
+    status: Status
+  header:
+    customer: User
+    deposit: Deposit
+    deposit-back: Deposit returned
+    employee: Staff (checkout)
+    employee-back: Staff (return)
+    expected-on: Due
+    extended-on: Extended
+    items: Items
+    remark: Remark
+    rented-on: Rented
+    returned-on: Returned
+    status: Status
+  list:
+    all-loaded: All rentals loaded
+    item-count: "{count, plural, one {# item} other {# items}}"
+    load-error: Error loading the rentals
+    open-row: "Open rental of {iid} {name} from {date}"
+    open-row-no-customer: "Open rental from {date}"
+    partly-returned: "{returned}/{total} back"
+    prefill-error: The data could not be prefilled
+    returned: returned
+    search: Search rentals...
+  partial-return:
+    already-returned: "({count} already back)"
+    amount-hint: "Please enter the amount manually"
+    amount-placeholder: "Enter amount"
+    confirm: "Complete partial return"
+    count: "Quantity:"
+    decrease: "Decrease quantity for {name}"
+    deposit-back: "Return deposit (€)"
+    deposit-per-copy: "{amount} deposit each"
+    description: "Select the items being returned"
+    increase: "Increase quantity for {name}"
+    outstanding: "{remaining} of {requested} still outstanding"
+    title: "Partial return"
+  picker:
+    add-item: "Add item..."
+    choose-date: "Choose date"
+    customer-placeholder: "Select user..."
+    customer-search: "Search user (name, no.)..."
+    date-placeholder: "Choose day..."
+    item-search: "Search item (name, no., brand)..."
+    items-selected: "{count, plural, one {# item selected} other {# items selected}}"
+    no-customer: "No user found."
+    no-item: "No item found."
+    searching: "Searching..."
+    type-to-search: "Type to search..."
+  sheet:
+    call: "Click to call"
+    customer-label: "Select user *"
+    delete:
+      description: "Do you really want to delete this rental? This cannot be undone."
+      title: "Delete rental?"
+    deposit-back: "Deposit returned (€) *"
+    deposit-given: "Deposit given (€) *"
+    discard:
+      confirm: "Discard"
+      description: "You have unsaved changes. Do you really want to discard them?"
+      title: "Discard changes?"
+    edit-title: "Edit rental"
+    employee: "Checkout *"
+    employee-back: "Return"
+    error:
+      customer-required: "User is required"
+      deposit-back-negative: "Returned deposit must be positive"
+      deposit-negative: "Deposit must be positive"
+      employee-required: "Staff (checkout) is required"
+      items-required: "At least one item is required"
+    expected-on: "Due on *"
+    expected-on-info: "Due: {date}"
+    extended-on: "Extended on"
+    items-label: "Select items *"
+    new-title: "New rental"
+    partial-return: "Partial return"
+    remaining-deposit: "Remaining deposit:"
+    remark: "Remark"
+    rented-on: "Rented on *"
+    rented-on-info: "Rented: {date}"
+    return-all: "Return all"
+    returned-on: "Returned on"
+    returned-today: "Returned today"
+    section:
+      customer-items: "User & items"
+      deposit: "Deposit"
+      employee: "Staff"
+      period: "Period"
+    toast:
+      all-returned: "All items returned"
+      already-returned: "This rental has been fully returned in the meantime"
+      availability-error: "Availability could not be checked — please try again"
+      booking-not-closed: "Rental created, but the booking could not be updated — please close it manually"
+      copies-limit: "Only {available} of {total} copies available"
+      created: "Rental created"
+      customer-has-items: "This user already has these items: {items}"
+      customer-has-many: "This user already has more than 2 items: {items}"
+      customer-highlighted: "This user is highlighted: {description}"
+      delete-error: "Error deleting the rental"
+      deleted: "Rental deleted"
+      identity: "Please choose your identity in the navigation bar"
+      item-already-added: "This item has already been added"
+      item-copies-limit: "{item}: only {available} of {total} copies available"
+      item-highlighted: "{item} is highlighted: {description}"
+      item-unavailable: "{item} is not available, status: {status}"
+      items-unavailable: "These items are not available: {items}"
+      partial-return-error: "Error during the partial return"
+      partial-returned: "Partial return completed"
+      popup-blocked: "The print window could not be opened. Please check your pop-up blocker."
+      reservation-not-closed: "Rental created, but the reservation could not be updated — please close it manually"
+      return-error: "Error returning the items"
+      save-error: "Error saving the rental"
+      updated: "Rental updated"
+    today: "Today"
+    total-deposit: "Total deposit:"
+    weeks: "{count, plural, one {# week} other {# weeks}}"
+reservations:
+  column:
+    actions: Actions
+    comments: Comments
+    customer-email: Email
+    customer-iid: User ID
+    customer-name: User
+    customer-phone: Phone
+    is-new-customer: New user?
+    items: Items
+    on-premises: On site
+    otp: OTP
+    pickup: Pickup date
+    status: Status
+  filter:
+    done: Status
+    done-false: Open
+    done-true: Done
+    is-new-customer: User type
+    new-customer-false: Existing user
+    new-customer-true: Townie
+    pickup: Pickup
+  header:
+    comments: Comments
+    customer-email: Email
+    customer-iid: User ID
+    customer-name: User
+    customer-phone: Phone
+    items: Items
+    on-premises: On site
+    pickup: Pickup
+    status: Status
+  list:
+    all-loaded: All reservations loaded
+    convert: Convert to rental
+    item-count: "{count, plural, one {# item} other {# items}}"
+    load-error: Error loading the reservations
+    no-email: No email
+    open-row: "Open reservation of {who} (pickup {pickup})"
+    search: Search reservations...
+  sheet:
+    add-item: "Add item..."
+    add-items: "Add items *"
+    choose-date-placeholder: "Choose date..."
+    create-customer: "Create as new user"
+    create-customer-hint: "Save the user data to the database"
+    customer-placeholder: "Select user..."
+    customer-search: "Search users (name, no.)..."
+    delete:
+      deleting: "Deleting..."
+      description: "Do you really want to delete this reservation? This cannot be undone."
+      title: "Delete reservation?"
+    discard:
+      confirm: "Discard"
+      description: "You have unsaved changes. Do you really want to discard them?"
+      title: "Discard changes?"
+    existing-customer: "Select existing user"
+    field:
+      comments: "Comment"
+      done: "Reservation done"
+      email: "Email"
+      name: "Name"
+      on-premises: "Pickup on site"
+      phone: "Phone"
+      pickup: "Pickup (date & time) *"
+    new-customer: "New user (not yet registered)"
+    new-title: "New reservation"
+    otp:
+      hint: "Compare this code with the email the user received"
+      title: "Pickup code"
+    pickup-info: "Pickup: {date}"
+    pickup-time: "Pickup time"
+    section:
+      customer-items: "User & items"
+      details: "Reservation details"
+    status-done: "Done"
+    status-open: "Open"
+    title: "Reservation"
+    toast:
+      already-added: "This item has already been added"
+      created: "Reservation created"
+      customer-created: "User {name} created"
+      delete-error: "Error deleting the reservation"
+      deleted: "Reservation deleted"
+      protected: "This item is protected and cannot be reserved"
+      protected-items: "These items are protected and cannot be reserved: {items}"
+      save-error: "Error saving the reservation"
+      unavailable-items: "These items are not available: {items}"
+      updated: "Reservation updated"
+  validation:
+    email-invalid: "Invalid email address"
+    items-required: "At least one item is required"
+    phone-invalid: "Invalid phone number"
+search:
+  close: "Close"
+  description: "Search for customers, items, reservations and rentals"
+  find:
+    description: "Enter a 4-digit ID to search customers, items, rentals and reservations"
+    group:
+      customers: "CUSTOMERS ({count})"
+      items: "ITEMS ({count})"
+      rentals: "RENTALS ({count})"
+      reservations: "RESERVATIONS ({count})"
+    hint: "↑↓ or 0–9 to select • Enter to open"
+    id: "ID: {iid}"
+    item-count: "{count, plural, one {# item} other {# items}}"
+    none: "No results for ID {id}"
+    title: "Quick find"
+  group:
+    customers: "Customers ({count})"
+    items: "Items ({count})"
+    rentals: "Rentals ({count})"
+    reservations: "Reservations ({count})"
+  nav:
+    customers: "Customers"
+    items: "Items"
+    rentals: "Rentals"
+    reservations: "Reservations"
+  navigate: "Navigate"
+  no-results: "No results found"
+  placeholder: "Search customers, items, reservations, rentals..."
+  quick-nav: "Quick navigation"
+  result-count: "{count, plural, one {# result found} other {# results found}}"
+  results: "Search results"
+  select: "Select"
+  title: "Global search"
+  unknown: "Unknown"
+sequential:
+  customer:
+    none: "No user found"
+    placeholder: "Enter name or number..."
+    results: "Users"
+    search-label: "Search user"
+  finalize:
+    create: "Create rental"
+    create-error: "Error creating the rental"
+    creating: "Creating rental..."
+    customer: "User:"
+    customer-required: "Please select a user"
+    deposit: "Deposit:"
+    differs: "Differs from current identity ({identity})"
+    employee: "Staff initials *"
+    employee-hint: "These initials are only used for this rental"
+    employee-placeholder: "e.g. AB"
+    employee-required: "Please enter the staff initials"
+    expected-on: "Due on:"
+    items: "Items:"
+    items-required: "Please add at least one item"
+    plus-weeks: "{count, plural, one {+# week} other {+# weeks}}"
+  items:
+    already-added: "This item has already been added"
+    availability-warning: "Availability could not be checked"
+    available: "{available} of {total} available"
+    copies: "{count} copies"
+    decrease: "Decrease quantity of {name}"
+    empty: "No items selected"
+    increase: "Increase quantity of {name}"
+    no-copy: "{item}: no copy available"
+    none: "No item found"
+    only-available: "Only {available} of {total} available"
+    placeholder: "Item name or number..."
+    remove: "Remove {name}"
+    results: "Items"
+    search-label: "Search items"
+    search-more: "Search more items or press Tab+Enter to continue"
+    selected: "Items ({count})"
+  next: "Next"
+  step:
+    customer: "User"
+    done: "Done"
+    finalize: "Finalize"
+    items: "Items"
+  summary:
+    customer: "User:"
+    deposit: "Deposit:"
+    done: "Done"
+    enter-hint: "Press Enter or click Done"
+    items: "Items:"
+    note-on-envelope: "Please note on the envelope"
+    return: "Return:"
+  title:
+    customer: "Select user"
+    done: "Note the deposit"
+    finalize: "Return date & confirmation"
+    items: "Add items"
+  too-short: "Type at least 2 characters to search"
+  total-deposit: "Total deposit:"
 settings:
   appearance:
     color-description: The main color of the application. Used for accents, buttons and highlights.
@@ -623,6 +1548,7 @@ settings:
     saved: Feature settings saved
     skip-kb: Minimum size for compression (KB)
     skip-kb-hint: Smaller files are uploaded unchanged.
+  loading: "Loading settings..."
   missing-collection:
     back: Back
     create: Create collection
@@ -636,6 +1562,7 @@ settings:
     type-after: "to create the collection:"
     type-before: Type
     unknown-error: Unknown error
+  not-saved: "The settings could not be saved"
   opening-hours:
     closed: Closed
     day:
@@ -711,6 +1638,42 @@ setup:
     expect-name: Choose a name for your application
     logo-alt: Logo
     title: Welcome to the setup
+shortcuts:
+  action:
+    gi: "Inventory analysis"
+    gl: "Logs"
+    go: "Overdue rentals"
+    gp: "Label designer"
+    gs: "System check"
+    gw: "Choose identity"
+    ng: "New item"
+    nl: "New rental"
+    nn: "New user"
+    nr: "New reservation"
+    of: "Open find"
+    oo: "Open sequential mode"
+    os: "Open search"
+    shift-shift: "Open search (alternative)"
+    vd: "Dashboard"
+    vg: "Items"
+    vl: "Rentals"
+    vn: "Users"
+    vr: "Reservations"
+  cancel-after: "to cancel"
+  description: "All available shortcuts for faster navigation and management"
+  enabled: "Keyboard shortcuts on"
+  enabled-hint: "All shortcuts are single keys without Ctrl/Alt/⌘ and can fire by accident, e.g. during voice input. This overview stays available in the menu."
+  failed: "Shortcut failed"
+  press: "Press"
+  section:
+    create: "Create"
+    goto: "Go to"
+    open: "Open"
+    view: "View"
+  tip: "Tip:"
+  tip-after: "to open this overview at any time"
+  title: "Keyboard shortcuts"
+  unknown: "Unknown shortcut: {first} → {second}"
 status:
   booking:
     active: Active

@@ -2,6 +2,7 @@
  * Utility functions for parsing log entries
  */
 
+import { translate } from '@/lib/i18n';
 import type { LogEntry } from '@/types';
 
 export interface ParsedRestRequest {
@@ -143,7 +144,7 @@ export function formatQueryParams(
 	const entries = Object.entries(params);
 
 	if (entries.length === 0) {
-		return 'Keine';
+		return translate('common.none');
 	}
 
 	const formatted = entries.map(([key, value]) => {
@@ -174,24 +175,24 @@ export function generateRequestTitle(
 		endpoint.includes('auth-refresh')
 	) {
 		return isSuccess
-			? 'PocketBase-Autorisierung Aktualisiert'
-			: 'Autorisierung Aktualisierung Fehlgeschlagen';
+			? translate('logs.request.auth-refreshed')
+			: translate('logs.request.auth-refresh-failed');
 	}
 	if (
 		endpoint.includes('/auth-with-password') ||
 		endpoint.includes('auth-with-password')
 	) {
 		return isSuccess
-			? 'Benutzer Angemeldet'
-			: 'Anmeldung Fehlgeschlagen';
+			? translate('logs.request.signed-in')
+			: translate('logs.request.sign-in-failed');
 	}
 	if (endpoint.includes('/request-verification')) {
-		return 'Verifizierung Angefordert';
+		return translate('logs.request.verification-requested');
 	}
 	if (endpoint.includes('/confirm-verification')) {
 		return isSuccess
-			? 'E-Mail Verifiziert'
-			: 'Verifizierung Fehlgeschlagen';
+			? translate('logs.request.email-verified')
+			: translate('logs.request.verification-failed');
 	}
 
 	// Collection operations
@@ -211,16 +212,41 @@ export function generateRequestTitle(
 				// Operations on specific record
 				switch (method) {
 					case 'GET':
-						return `${collectionName} Abgerufen`;
+						return translate(
+							'logs.request.record-fetched',
+							{
+								name: collectionName,
+							},
+						);
 					case 'PATCH':
 					case 'PUT':
 						return isSuccess
-							? `${collectionName} Aktualisiert`
-							: `${collectionName} Aktualisierung Fehlgeschlagen`;
+							? translate(
+									'logs.request.record-updated',
+									{
+										name: collectionName,
+									},
+								)
+							: translate(
+									'logs.request.record-update-failed',
+									{
+										name: collectionName,
+									},
+								);
 					case 'DELETE':
 						return isSuccess
-							? `${collectionName} Gelöscht`
-							: `${collectionName} Löschung Fehlgeschlagen`;
+							? translate(
+									'logs.request.record-deleted',
+									{
+										name: collectionName,
+									},
+								)
+							: translate(
+									'logs.request.record-delete-failed',
+									{
+										name: collectionName,
+									},
+								);
 					default:
 						return `${collectionName} ${method}`;
 				}
@@ -228,11 +254,26 @@ export function generateRequestTitle(
 				// List/Create operations
 				switch (method) {
 					case 'GET':
-						return `${collectionName}-Liste Abgerufen`;
+						return translate(
+							'logs.request.list-fetched',
+							{
+								name: collectionName,
+							},
+						);
 					case 'POST':
 						return isSuccess
-							? `${collectionName} Erstellt`
-							: `${collectionName} Erstellung Fehlgeschlagen`;
+							? translate(
+									'logs.request.record-created',
+									{
+										name: collectionName,
+									},
+								)
+							: translate(
+									'logs.request.record-create-failed',
+									{
+										name: collectionName,
+									},
+								);
 					default:
 						return `${collectionName} ${method}`;
 				}
@@ -244,60 +285,69 @@ export function generateRequestTitle(
 
 	// Logs endpoint
 	if (endpoint.includes('/api/logs')) {
-		return 'Protokolle Abgerufen';
+		return translate('logs.request.logs-fetched');
 	}
 
 	// Realtime/subscriptions
 	if (endpoint.includes('/realtime') || endpoint.includes('/subscribe')) {
-		return 'Echtzeit-Verbindung Aufgebaut';
+		return translate('logs.request.realtime');
 	}
 
 	// Files/storage
 	if (endpoint.includes('/files/') || endpoint.includes('/api/files')) {
 		switch (method) {
 			case 'GET':
-				return 'Datei Abgerufen';
+				return translate('logs.request.file-fetched');
 			case 'POST':
 				return isSuccess
-					? 'Datei Hochgeladen'
-					: 'Datei-Upload Fehlgeschlagen';
+					? translate(
+							'logs.request.file-uploaded',
+						)
+					: translate(
+							'logs.request.file-upload-failed',
+						);
 			case 'DELETE':
 				return isSuccess
-					? 'Datei Gelöscht'
-					: 'Datei-Löschung Fehlgeschlagen';
+					? translate('logs.request.file-deleted')
+					: translate(
+							'logs.request.file-delete-failed',
+						);
 			default:
-				return `Datei ${method}`;
+				return translate('logs.request.file-other', {
+					method,
+				});
 		}
 	}
 
 	// Generic fallback based on method and status
 	if (isError) {
-		return `${method}-Anfrage Fehlgeschlagen`;
+		return translate('logs.request.failed', { method });
 	}
 
-	return `${method} Anfrage`;
+	return translate('logs.request.other', { method });
 }
 
 /**
  * Get display name for PocketBase collection
  */
 function getCollectionDisplayName(collection: string): string {
-	const displayNames: Record<string, string> = {
-		customer: 'Nutzer',
-		customers: 'Nutzer',
-		item: 'Gegenstand',
-		items: 'Gegenstände',
-		rental: 'Ausleihe',
-		rentals: 'Ausleihen',
-		reservation: 'Reservierung',
-		reservations: 'Reservierungen',
-		note: 'Notiz',
-		notes: 'Notiz',
-		log: 'Protokoll',
-		logs: 'Protokoll',
-		users: 'Benutzer',
-		user: 'Benutzer',
+	const displayKeys: Record<string, string> = {
+		customer: 'logs.collection.customer',
+		customers: 'logs.collection.customer',
+		item: 'logs.collection.item',
+		items: 'logs.collection.items',
+		rental: 'logs.collection.rental',
+		rentals: 'logs.collection.rentals',
+		reservation: 'logs.collection.reservation',
+		reservations: 'logs.collection.reservations',
+		note: 'logs.collection.note',
+		notes: 'logs.collection.note',
+		log: 'logs.collection.log',
+		logs: 'logs.collection.log',
+		users: 'logs.collection.user',
+		user: 'logs.collection.user',
 	};
 
-	return displayNames[collection.toLowerCase()] || collection;
+	const key = displayKeys[collection.toLowerCase()];
+	return key ? translate(key) : collection;
 }

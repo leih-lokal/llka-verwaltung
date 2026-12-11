@@ -3,6 +3,7 @@
  */
 
 import { translate } from '@/lib/i18n';
+import { headerLabelKey, type HeaderList } from './header-columns';
 
 export interface ColumnConfig {
 	id: string;
@@ -150,103 +151,137 @@ export const itemsColumnConfig: EntityColumnConfig = {
 	columns: [
 		{
 			id: 'iid',
-			label: 'ID',
+			get label() {
+				return translate('items.column.iid');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'images',
-			label: 'Bild',
+			get label() {
+				return translate('items.column.images');
+			},
 			defaultVisible: true,
 			sortable: false, // Array field
 		},
 		{
 			id: 'name',
-			label: 'Name',
+			get label() {
+				return translate('items.column.name');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'brand',
-			label: 'Marke',
+			get label() {
+				return translate('items.column.brand');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'model',
-			label: 'Modell',
+			get label() {
+				return translate('items.column.model');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'deposit',
-			label: 'Pfand',
+			get label() {
+				return translate('items.column.deposit');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'msrp',
-			label: 'UVP',
+			get label() {
+				return translate('items.column.msrp');
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'parts',
-			label: 'Teile',
+			get label() {
+				return translate('items.column.parts');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'copies',
-			label: 'Exemplare',
+			get label() {
+				return translate('items.column.copies');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'total_rentals',
-			label: 'Alle Ausleihen',
+			get label() {
+				return translate('items.column.total-rentals');
+			},
 			defaultVisible: true,
 			sortable: false, // Stats computed client-side, cannot sort server-side
 		},
 		{
 			id: 'status',
-			label: 'Status',
+			get label() {
+				return translate('items.column.status');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'category',
-			label: 'Kategorie',
+			get label() {
+				return translate('items.column.category');
+			},
 			defaultVisible: false,
 			sortable: false, // Category is an array
 		},
 		{
 			id: 'description',
-			label: 'Beschreibung',
+			get label() {
+				return translate('items.column.description');
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'packaging',
-			label: 'Verpackung',
+			get label() {
+				return translate('items.column.packaging');
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'manual',
-			label: 'Anleitung',
+			get label() {
+				return translate('items.column.manual');
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'internal_note',
-			label: 'Interne Notiz',
+			get label() {
+				return translate('items.column.internal-note');
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'added_on',
-			label: 'Hinzugefügt',
+			get label() {
+				return translate('items.column.added-on');
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
@@ -262,74 +297,100 @@ export const rentalsColumnConfig: EntityColumnConfig = {
 	columns: [
 		{
 			id: 'customer',
-			label: 'Nutzer:in',
+			get label() {
+				return translate('rentals.column.customer');
+			},
 			defaultVisible: true,
 			sortable: true,
 			sortField: 'customer.firstname',
 		},
 		{
 			id: 'items',
-			label: 'Gegenstände',
+			get label() {
+				return translate('rentals.column.items');
+			},
 			defaultVisible: true,
 			sortable: false, // Array field
 		},
 		{
 			id: 'rented_on',
-			label: 'Ausgeliehen',
+			get label() {
+				return translate('rentals.column.rented-on');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'employee',
-			label: 'Mitarbeiter Ausgabe',
+			get label() {
+				return translate('rentals.column.employee');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'deposit',
-			label: 'Pfand gegeben',
+			get label() {
+				return translate('rentals.column.deposit');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'expected_on',
-			label: 'Erwartet',
+			get label() {
+				return translate('rentals.column.expected-on');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'returned_on',
-			label: 'Zurück',
+			get label() {
+				return translate('rentals.column.returned-on');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'employee_back',
-			label: 'Mitarbeiter Rücknahme',
+			get label() {
+				return translate(
+					'rentals.column.employee-back',
+				);
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'deposit_back',
-			label: 'Pfand zurück',
+			get label() {
+				return translate('rentals.column.deposit-back');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'status',
-			label: 'Status',
+			get label() {
+				return translate('rentals.column.status');
+			},
 			defaultVisible: true,
 			sortable: false, // Computed client-side
 		},
 		{
 			id: 'extended_on',
-			label: 'Verlängert am',
+			get label() {
+				return translate('rentals.column.extended-on');
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'remark',
-			label: 'Bemerkung',
+			get label() {
+				return translate('rentals.column.remark');
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
@@ -345,74 +406,112 @@ export const reservationsColumnConfig: EntityColumnConfig = {
 	columns: [
 		{
 			id: 'otp',
-			label: 'OTP',
+			get label() {
+				return translate('reservations.column.otp');
+			},
 			defaultVisible: true,
 			sortable: false,
 		},
 		{
 			id: 'is_new_customer',
-			label: 'Neunutzer?',
+			get label() {
+				return translate(
+					'reservations.column.is-new-customer',
+				);
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'customer_name',
-			label: 'Nutzer:in',
+			get label() {
+				return translate(
+					'reservations.column.customer-name',
+				);
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'items',
-			label: 'Gegenstände',
+			get label() {
+				return translate('reservations.column.items');
+			},
 			defaultVisible: true,
 			sortable: false, // Array field
 		},
 		{
 			id: 'pickup',
-			label: 'Abholdatum',
+			get label() {
+				return translate('reservations.column.pickup');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'comments',
-			label: 'Kommentare',
+			get label() {
+				return translate(
+					'reservations.column.comments',
+				);
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'status',
-			label: 'Status',
+			get label() {
+				return translate('reservations.column.status');
+			},
 			defaultVisible: true,
 			sortable: true,
 			sortField: 'done',
 		},
 		{
 			id: 'actions',
-			label: 'Aktionen',
+			get label() {
+				return translate('reservations.column.actions');
+			},
 			defaultVisible: true,
 			sortable: false,
 		},
 		{
 			id: 'on_premises',
-			label: 'Vor Ort',
+			get label() {
+				return translate(
+					'reservations.column.on-premises',
+				);
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'customer_phone',
-			label: 'Telefon',
+			get label() {
+				return translate(
+					'reservations.column.customer-phone',
+				);
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'customer_email',
-			label: 'Email',
+			get label() {
+				return translate(
+					'reservations.column.customer-email',
+				);
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'customer_iid',
-			label: 'Nutzer-ID',
+			get label() {
+				return translate(
+					'reservations.column.customer-iid',
+				);
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
@@ -428,25 +527,33 @@ export const logsColumnConfig: EntityColumnConfig = {
 	columns: [
 		{
 			id: 'created',
-			label: 'Zeitstempel',
+			get label() {
+				return translate('logs.column.created');
+			},
 			defaultVisible: true,
 			sortable: true,
 		},
 		{
 			id: 'level',
-			label: 'Level',
+			get label() {
+				return translate('logs.column.level');
+			},
 			defaultVisible: false,
 			sortable: true,
 		},
 		{
 			id: 'method',
-			label: 'Request-Typ',
+			get label() {
+				return translate('logs.column.method');
+			},
 			defaultVisible: true,
 			sortable: false, // Field is nested in data object
 		},
 		{
 			id: 'message',
-			label: 'Nachricht',
+			get label() {
+				return translate('logs.column.message');
+			},
 			defaultVisible: true,
 			sortable: false, // Text field, not useful to sort
 		},
@@ -457,3 +564,9 @@ export const logsColumnConfig: EntityColumnConfig = {
 // ============================================================================
 // HELPER FUNCTIONS
 // ============================================================================
+
+/** Text header of a list column in the UI language; undefined for icon headers */
+export function headerLabel(list: HeaderList, columnId: string) {
+	const key = headerLabelKey(list, columnId);
+	return key ? translate(key) : undefined;
+}

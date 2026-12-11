@@ -13,6 +13,7 @@ import { service } from '@ember/service';
 import type { TOC } from '@ember/component/template-only';
 import { modifier } from 'ember-modifier';
 import { eq } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { RentalDetailSheet } from '@/components/detail-sheets/rental-detail-sheet';
 import { ReservationDetailSheet } from '@/components/detail-sheets/reservation-detail-sheet';
 import { FilterPopover } from '@/components/search/filter-popover';
@@ -25,17 +26,17 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FormattedId } from '@/components/ui/formatted-id';
 import { reservationsFilterConfig } from '@/lib/filters/filter-configs';
-import {
-	buildRecordInListFilter,
-	type ActiveFilter,
-} from '@/lib/filters/filter-utils';
+import { buildRecordInListFilter } from '@/lib/filters/filter-utils';
 import { ColumnVisibility, ListSort } from '@/lib/list/column-visibility';
-import { ListFilters } from '@/lib/list/filters';
+import { ListFilters, type FilterSpec } from '@/lib/list/filters';
 import { watchListQueryParams } from '@/lib/list/query-params';
 import { collections } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import { buildListFilter } from '@/lib/reservations/list-filter';
-import { reservationsColumnConfig } from '@/lib/tables/column-configs';
+import {
+	reservationsColumnConfig,
+	headerLabel,
+} from '@/lib/tables/column-configs';
 import { cn } from '@/lib/utils';
 import { formatDateTime } from '@/lib/utils/formatting';
 import { buildRentalTemplate } from '@/lib/utils/rental-template';
@@ -51,20 +52,10 @@ import CheckCircle2Icon from '~icons/lucide/circle-check';
 import PlusIcon from '~icons/lucide/plus';
 import UserPlus from '~icons/lucide/user-plus';
 import X from '~icons/lucide/x';
+import { translate } from '@/lib/i18n';
 
 /** Columns that can carry the row's open button, by preference */
 const OPEN_BUTTON_COLUMNS = ['customer_name', 'otp', 'pickup'];
-
-const HEADER_LABELS: Record<string, string> = {
-	customer_name: 'Nutzer',
-	items: 'Gegenstände',
-	customer_phone: 'Telefon',
-	pickup: 'Abholung',
-	customer_email: 'Email',
-	customer_iid: 'Nutzer-ID',
-	comments: 'Kommentare',
-	on_premises: 'Vor Ort',
-};
 
 const SEARCH_DEBOUNCE_MS = 500;
 const PER_PAGE = 50;
@@ -80,11 +71,15 @@ function hasName(reservation: ReservationExpanded) {
 function openLabel(reservation: ReservationExpanded) {
 	const name = reservation.customer_name?.trim();
 	const who = !name
-		? reservation.customer_email || 'Keine E-Mail'
+		? reservation.customer_email ||
+			translate('reservations.list.no-email')
 		: reservation.customer_iid
 			? `#${paddedCustomerIid(reservation)} ${name}`
 			: name;
-	return `Reservierung von ${who} (Abholung ${formatDateTime(reservation.pickup)}) öffnen`;
+	return translate('reservations.list.open-row', {
+		who,
+		pickup: formatDateTime(reservation.pickup),
+	});
 }
 
 function otpText(reservation: ReservationExpanded) {
@@ -298,7 +293,9 @@ export class ReservationsPage extends Component {
 			this.error =
 				err instanceof Error
 					? err.message
-					: 'Fehler beim Laden der Reservierungen';
+					: translate(
+							'reservations.list.load-error',
+						);
 		} finally {
 			if (!isStale()) {
 				this.isLoading = false;
@@ -338,7 +335,7 @@ export class ReservationsPage extends Component {
 		return () => observer.disconnect();
 	});
 
-	addFilter = (filter: Omit<ActiveFilter, 'id'>) => {
+	addFilter = (filter: FilterSpec) => {
 		this.filters.addFilter(filter);
 		this.reloadFirstPage();
 	};
@@ -364,7 +361,7 @@ export class ReservationsPage extends Component {
 			const direction = this.sort.direction(id);
 			return {
 				id,
-				label: HEADER_LABELS[id],
+				label: headerLabel('reservations', id),
 				direction,
 				ariaSort: ariaSort(direction),
 			};
@@ -468,7 +465,7 @@ export class ReservationsPage extends Component {
 						}}
 					>
 						<PlusIcon class="size-4 mr-2" />
-						Neu
+						{{t "common.new"}}
 					</Button>
 					<FilterPopover
 						@open={{this.filters.isFilterPopoverOpen}}
@@ -485,7 +482,9 @@ export class ReservationsPage extends Component {
 							<SearchBar
 								@value={{this.searchQuery}}
 								@onChange={{this.setSearchQuery}}
-								@placeholder="Reservierungen suchen..."
+								@placeholder={{t
+									"reservations.list.search"
+								}}
 								@disabled={{this.isLoading}}
 								@filters={{this.filters.activeFilters}}
 								@onRemoveFilter={{this.removeFilter}}
@@ -519,21 +518,24 @@ export class ReservationsPage extends Component {
 							aria-hidden="true"
 							class="h-8 w-8 animate-spin border-4 border-primary border-t-transparent"
 						></div>
-						<span
-							class="sr-only"
-						>Lädt…</span>
+						<span class="sr-only">{{t
+								"common.loading"
+							}}</span>
 					</div>
 				{{else if this.error}}
 					<div class="text-center py-8">
 						<p
 							class="text-destructive font-medium"
-						>Fehler: {{this.error}}</p>
+						>{{t
+								"common.error"
+								error=this.error
+							}}</p>
 						<p
 							class="text-sm text-muted-foreground mt-2"
 						>
-							Bitte überprüfen Sie
-							Ihre
-							PocketBase-Verbindung
+							{{t
+								"common.connection-hint"
+							}}
 						</p>
 					</div>
 				{{else if this.reservations.length}}
@@ -560,7 +562,9 @@ export class ReservationsPage extends Component {
 											<button
 												type="button"
 												class="flex items-center gap-1 hover:text-primary transition-colors"
-												title="Status"
+												title={{t
+													"reservations.header.status"
+												}}
 												{{on
 													"click"
 													(fn
@@ -623,7 +627,9 @@ export class ReservationsPage extends Component {
 										>
 											<span
 												class="text-sm font-medium"
-											>Aktionen</span>
+											>{{t
+													"reservations.column.actions"
+												}}</span>
 										</th>
 									{{else if
 										cell.label
@@ -729,7 +735,9 @@ export class ReservationsPage extends Component {
 																{{if
 																	reservation.customer_email
 																	reservation.customer_email
-																	"Keine E-Mail"
+																	(t
+																		"reservations.list.no-email"
+																	)
 																}}
 															</span>
 														</span>
@@ -767,8 +775,10 @@ export class ReservationsPage extends Component {
 														</span>
 													{{/each}}
 												{{else}}
-													{{reservation.items.length}}
-													Gegenstände
+													{{t
+														"reservations.list.item-count"
+														count=reservation.items.length
+													}}
 												{{/if}}
 											</td>
 										{{else if
@@ -837,8 +847,12 @@ export class ReservationsPage extends Component {
 												>
 													{{if
 														reservation.done
-														"Erledigt"
-														"Offen"
+														(t
+															"reservations.filter.done-true"
+														)
+														(t
+															"reservations.filter.done-false"
+														)
 													}}
 												</Badge>
 											</td>
@@ -906,8 +920,12 @@ export class ReservationsPage extends Component {
 													class="sr-only"
 												>{{if
 														reservation.is_new_customer
-														"Ja"
-														"Nein"
+														(t
+															"common.yes"
+														)
+														(t
+															"common.no"
+														)
 													}}</span>
 											</td>
 										{{else if
@@ -953,8 +971,12 @@ export class ReservationsPage extends Component {
 													class="sr-only"
 												>{{if
 														reservation.on_premises
-														"Ja"
-														"Nein"
+														(t
+															"common.yes"
+														)
+														(t
+															"common.no"
+														)
 													}}</span>
 											</td>
 										{{else if
@@ -1008,7 +1030,9 @@ export class ReservationsPage extends Component {
 														@size="sm"
 														@variant="default"
 														@class="h-8"
-														title="In Ausleihe umwandeln"
+														title={{t
+															"reservations.list.convert"
+														}}
 														{{on
 															"click"
 															(fn
@@ -1051,8 +1075,9 @@ export class ReservationsPage extends Component {
 								<span
 									class="ml-2 text-sm text-muted-foreground"
 								>
-									Lädt
-									mehr...
+									{{t
+										"common.loading-more"
+									}}
 								</span>
 							</div>
 						{{/if}}
@@ -1063,9 +1088,9 @@ export class ReservationsPage extends Component {
 							<p
 								class="text-sm text-muted-foreground"
 							>
-								Alle
-								Reservierungen
-								geladen
+								{{t
+									"reservations.list.all-loaded"
+								}}
 							</p>
 						</div>
 					{{/unless}}

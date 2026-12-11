@@ -1,5 +1,6 @@
 import Component from '@glimmer/component';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { FormattedId } from '@/components/ui/formatted-id';
@@ -119,10 +120,14 @@ class SelectedItemCard extends Component<SelectedItemCardSignature> {
 					<div
 						class="flex gap-3 text-xs text-muted-foreground"
 					>
-						{{#if @item.brand}}<span>Marke:
-								{{@item.brand}}</span>{{/if}}
-						{{#if @item.model}}<span>Modell:
-								{{@item.model}}</span>{{/if}}
+						{{#if @item.brand}}<span>{{t
+									"rentals.card.brand"
+									brand=@item.brand
+								}}</span>{{/if}}
+						{{#if @item.model}}<span>{{t
+									"rentals.card.model"
+									model=@item.model
+								}}</span>{{/if}}
 					</div>
 				</div>
 				<div
@@ -145,7 +150,7 @@ class SelectedItemCard extends Component<SelectedItemCardSignature> {
 					@variant="ghost"
 					@size="sm"
 					@class="shrink-0 h-8 w-8 p-0"
-					title="Entfernen"
+					title={{t "rentals.card.remove"}}
 					{{on "click" this.remove}}
 				>
 					<XIcon class="h-4 w-4" />
@@ -159,7 +164,9 @@ class SelectedItemCard extends Component<SelectedItemCardSignature> {
 					<div class="flex items-center gap-3">
 						<Label
 							@class="text-xs text-muted-foreground"
-						>Anzahl:</Label>
+						>{{t
+								"rentals.card.count"
+							}}</Label>
 						<div
 							class="flex items-center gap-2"
 						>
@@ -169,7 +176,9 @@ class SelectedItemCard extends Component<SelectedItemCardSignature> {
 								@size="sm"
 								@disabled={{this.atMinimum}}
 								@class="h-7 w-7 p-0"
-								title="Weniger"
+								title={{t
+									"rentals.card.less"
+								}}
 								{{on
 									"click"
 									this.less
@@ -190,7 +199,9 @@ class SelectedItemCard extends Component<SelectedItemCardSignature> {
 								@size="sm"
 								@disabled={{this.atMaximum}}
 								@class="h-7 w-7 p-0"
-								title="Mehr"
+								title={{t
+									"rentals.card.more"
+								}}
 								{{on
 									"click"
 									this.more
@@ -205,13 +216,16 @@ class SelectedItemCard extends Component<SelectedItemCardSignature> {
 							class="text-xs text-muted-foreground"
 						>
 							{{#if @availability}}
-								({{@availability.availableCopies}}
-								von
-								{{@availability.totalCopies}}
-								verfügbar)
+								{{t
+									"rentals.card.available"
+									available=@availability.availableCopies
+									total=@availability.totalCopies
+								}}
 							{{else}}
-								({{this.totalCopies}}
-								Exemplare)
+								{{t
+									"rentals.card.copies"
+									count=this.totalCopies
+								}}
 							{{/if}}
 						</span>
 					</div>
@@ -249,12 +263,17 @@ class SelectedItemCard extends Component<SelectedItemCardSignature> {
 						@variant="outline"
 						@class="text-green-700 border-green-700 dark:text-green-400 dark:border-green-400"
 					>
-						{{@returnedCount}}/{{@copyCount}}
-						zurückgegeben
+						{{t
+							"rentals.card.returned"
+							returned=@returnedCount
+							total=@copyCount
+						}}
 						{{#if this.remainingCount}}
 							•
-							{{this.remainingCount}}
-							noch aus
+							{{t
+								"rentals.card.outstanding"
+								count=this.remainingCount
+							}}
 						{{/if}}
 					</Badge>
 				</div>

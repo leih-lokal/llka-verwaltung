@@ -5,6 +5,7 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { format } from 'date-fns';
+import { t } from 'ember-intl';
 import { modifier } from 'ember-modifier';
 import { and, eq, not } from 'ember-truth-helpers';
 import { Badge } from '@/components/ui/badge';
@@ -80,7 +81,7 @@ import {
 	SearchResultGroup,
 	SearchResultItem,
 } from './reservation/search-results';
-import { currentLocale } from '@/lib/i18n';
+import { currentLocale, translate } from '@/lib/i18n';
 
 export interface ReservationDetailSheetSignature {
 	Args: {
@@ -433,14 +434,16 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 	handleAddItem = (item: Item) => {
 		if (item.is_protected) {
 			this.toast.error(
-				'Dieser Artikel ist geschützt und kann nicht reserviert werden',
+				translate('reservations.sheet.toast.protected'),
 			);
 			return;
 		}
 
 		if (this.isItemSelected(item)) {
 			this.toast.warning(
-				'Dieser Artikel wurde bereits hinzugefügt',
+				translate(
+					'reservations.sheet.toast.already-added',
+				),
 			);
 			return;
 		}
@@ -507,7 +510,12 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 					.map(itemLabel)
 					.join(', ');
 				this.toast.error(
-					`Folgende Artikel sind geschützt und können nicht reserviert werden: ${itemNames}`,
+					translate(
+						'reservations.sheet.toast.protected-items',
+						{
+							items: itemNames,
+						},
+					),
 				);
 				return;
 			}
@@ -522,7 +530,12 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 					.map(itemLabel)
 					.join(', ');
 				this.toast.error(
-					`Folgende Artikel sind nicht verfügbar: ${itemNames}`,
+					translate(
+						'reservations.sheet.toast.unavailable-items',
+						{
+							items: itemNames,
+						},
+					),
 				);
 				return;
 			}
@@ -554,7 +567,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 					.reservations()
 					.create<Reservation>(formData);
 				this.toast.success(
-					'Reservierung erfolgreich erstellt',
+					translate(
+						'reservations.sheet.toast.created',
+					),
 				);
 			} else if (reservation) {
 				savedReservation = await collections
@@ -564,7 +579,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 						formData,
 					);
 				this.toast.success(
-					'Reservierung erfolgreich aktualisiert',
+					translate(
+						'reservations.sheet.toast.updated',
+					),
 				);
 			} else {
 				return;
@@ -577,7 +594,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 		} catch (err) {
 			console.error('Error saving reservation:', err);
 			this.toast.error(
-				'Fehler beim Speichern der Reservierung',
+				translate(
+					'reservations.sheet.toast.save-error',
+				),
 			);
 		} finally {
 			this.isSaving = false;
@@ -625,7 +644,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 		this.isLoading = true;
 		try {
 			await collections.reservations().delete(reservation.id);
-			this.toast.success('Reservierung erfolgreich gelöscht');
+			this.toast.success(
+				translate('reservations.sheet.toast.deleted'),
+			);
 			if (this.isGone) return;
 			this.showDeleteDialog = false;
 			this.isDirty = false;
@@ -634,7 +655,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 		} catch (err) {
 			console.error('Error deleting reservation:', err);
 			this.toast.error(
-				'Fehler beim Löschen der Reservierung',
+				translate(
+					'reservations.sheet.toast.delete-error',
+				),
 			);
 		} finally {
 			if (!this.isGone) this.isLoading = false;
@@ -668,7 +691,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 		this.autofillCustomer();
 
 		this.toast.success(
-			`Nutzer ${savedCustomer.firstname} ${savedCustomer.lastname} wurde erstellt`,
+			translate('reservations.sheet.toast.customer-created', {
+				name: `${savedCustomer.firstname} ${savedCustomer.lastname}`,
+			}),
 		);
 	};
 
@@ -694,8 +719,12 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 								>
 									{{if
 										this.isNewReservation
-										"Neue Reservierung"
-										"Reservierung"
+										(t
+											"reservations.sheet.new-title"
+										)
+										(t
+											"reservations.sheet.title"
+										)
 									}}
 								</SheetTitle>
 							</div>
@@ -714,9 +743,11 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 										class="flex gap-2 text-sm text-muted-foreground"
 									>
 										<span
-										>Abholung:
-											{{formatDate
-												@reservation.pickup
+										>{{t
+												"reservations.sheet.pickup-info"
+												date=(formatDate
+													@reservation.pickup
+												)
 											}}</span>
 									</div>
 								{{/if}}
@@ -733,8 +764,12 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 							>
 								{{if
 									@reservation.done
-									"Erledigt"
-									"Offen"
+									(t
+										"reservations.sheet.status-done"
+									)
+									(t
+										"reservations.sheet.status-open"
+									)
 								}}
 							</Badge>
 						{{/if}}
@@ -754,7 +789,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 							<p
 								class="text-xs font-semibold text-primary uppercase tracking-wide mb-2"
 							>
-								Abholcode
+								{{t
+									"reservations.sheet.otp.title"
+								}}
 							</p>
 							<div
 								class="bg-white rounded-lg px-6 py-4 inline-block shadow-sm"
@@ -768,10 +805,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 							<p
 								class="text-xs text-primary mt-3"
 							>
-								Diesen Code mit
-								der Email des
-								Nutzers
-								vergleichen
+								{{t
+									"reservations.sheet.otp.hint"
+								}}
 							</p>
 						</div>
 					</div>
@@ -824,11 +860,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 									<span
 										class="text-base font-medium"
 									>
-										Neuer
-										Nutzer
-										(noch
-										nicht
-										registriert)
+										{{t
+											"reservations.sheet.new-customer"
+										}}
 									</span>
 								</div>
 							</Button>
@@ -840,8 +874,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 							>
 								<h3
 									class="font-semibold text-lg"
-								>Nutzer &
-									Artikel</h3>
+								>{{t
+										"reservations.sheet.section.customer-items"
+									}}</h3>
 							</div>
 							<div
 								class="grid grid-cols-2 gap-4"
@@ -856,9 +891,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 										>
 											<Label
 												@for="reservation-customer"
-											>Bestehenden
-												Nutzer
-												auswählen</Label>
+											>{{t
+													"reservations.sheet.existing-customer"
+												}}</Label>
 											<Popover
 												@open={{this.customerSearchOpen}}
 												@onOpenChange={{this.setCustomerSearchOpen}}
@@ -889,8 +924,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 															{{this.selectedCustomer.firstname}}
 															{{this.selectedCustomer.lastname}}
 														{{else}}
-															Nutzer
-															auswählen...
+															{{t
+																"reservations.sheet.customer-placeholder"
+															}}
 														{{/if}}
 														<ChevronsUpDownIcon
 															class="ml-2 h-4 w-4 shrink-0 opacity-50"
@@ -905,7 +941,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 													<Command
 													>
 														<CommandInput
-															@placeholder="Nutzer suchen (Name, Nr)..."
+															@placeholder={{t
+																"reservations.sheet.customer-search"
+															}}
 															{{on
 																"input"
 																this.setCustomerSearch
@@ -919,7 +957,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 																<div
 																	class="py-6 text-center text-sm"
 																>
-																	Suche...
+																	{{t
+																		"rentals.picker.searching"
+																	}}
 																</div>
 															{{else if
 																this.customerResults.length
@@ -991,29 +1031,25 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 																	<div
 																		class="py-6 text-center text-sm text-muted-foreground"
 																	>
-																		Tippen
-																		Sie,
-																		um
-																		zu
-																		suchen...
+																		{{t
+																			"rentals.picker.type-to-search"
+																		}}
 																	</div>
 																{{else}}
 																	<CommandEmpty
 																	>
-																		Kein/e
-																		Nutzer:in
-																		gefunden.
+																		{{t
+																			"rentals.picker.no-customer"
+																		}}
 																	</CommandEmpty>
 																{{/if}}
 															{{else}}
 																<div
 																	class="py-6 text-center text-sm text-muted-foreground"
 																>
-																	Tippen
-																	Sie,
-																	um
-																	zu
-																	suchen...
+																	{{t
+																		"rentals.picker.type-to-search"
+																	}}
 																</div>
 															{{/if}}
 														</CommandList>
@@ -1092,7 +1128,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 									<div>
 										<Label
 											@for="customer_name"
-										>Name</Label>
+										>{{t
+												"reservations.sheet.field.name"
+											}}</Label>
 										<Input
 											@class="mt-1"
 											id="customer_name"
@@ -1116,7 +1154,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 										>
 											<Label
 												@for="customer_phone"
-											>Telefon</Label>
+											>{{t
+													"reservations.sheet.field.phone"
+												}}</Label>
 											<Input
 												@class="mt-1"
 												id="customer_phone"
@@ -1155,7 +1195,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 										>
 											<Label
 												@for="customer_email"
-											>E-Mail</Label>
+											>{{t
+													"reservations.sheet.field.email"
+												}}</Label>
 											<Input
 												@type="email"
 												@class="mt-1"
@@ -1213,19 +1255,16 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 												<UserPlusIcon
 													class="size-4 mr-2"
 												/>
-												Als
-												neuen
-												Nutzer
-												anlegen
+												{{t
+													"reservations.sheet.create-customer"
+												}}
 											</Button>
 											<p
 												class="text-xs text-muted-foreground mt-2 text-center"
 											>
-												Nutzerdaten
-												in
-												die
-												Datenbank
-												übernehmen
+												{{t
+													"reservations.sheet.create-customer-hint"
+												}}
 											</p>
 										</div>
 									{{/if}}
@@ -1237,9 +1276,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 									<div>
 										<Label
 											@for="reservation-items"
-										>Artikel
-											hinzufügen
-											*</Label>
+										>{{t
+												"reservations.sheet.add-items"
+											}}</Label>
 										<Popover
 											@open={{this.itemSearchOpen}}
 											@onOpenChange={{this.setItemSearchOpen}}
@@ -1274,8 +1313,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 														<PlusIcon
 															class="h-4 w-4"
 														/>
-														Artikel
-														hinzufügen...
+														{{t
+															"reservations.sheet.add-item"
+														}}
 													</span>
 													<ChevronsUpDownIcon
 														class="ml-2 h-4 w-4 shrink-0 opacity-50"
@@ -1290,7 +1330,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 												<Command
 												>
 													<CommandInput
-														@placeholder="Gegenstand suchen (Name, Nr, Marke)..."
+														@placeholder={{t
+															"rentals.picker.item-search"
+														}}
 														{{on
 															"input"
 															this.setItemSearch
@@ -1304,7 +1346,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 															<div
 																class="py-6 text-center text-sm"
 															>
-																Suche...
+																{{t
+																	"rentals.picker.searching"
+																}}
 															</div>
 														{{else if
 															this.itemResults.length
@@ -1393,29 +1437,25 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 																<div
 																	class="py-6 text-center text-sm text-muted-foreground"
 																>
-																	Tippen
-																	Sie,
-																	um
-																	zu
-																	suchen...
+																	{{t
+																		"rentals.picker.type-to-search"
+																	}}
 																</div>
 															{{else}}
 																<CommandEmpty
 																>
-																	Kein
-																	Gegenstand
-																	gefunden.
+																	{{t
+																		"rentals.picker.no-item"
+																	}}
 																</CommandEmpty>
 															{{/if}}
 														{{else}}
 															<div
 																class="py-6 text-center text-sm text-muted-foreground"
 															>
-																Tippen
-																Sie,
-																um
-																zu
-																suchen...
+																{{t
+																	"rentals.picker.type-to-search"
+																}}
 															</div>
 														{{/if}}
 													</CommandList>
@@ -1472,15 +1512,19 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 																item.brand
 															}}
 																<span
-																>Marke:
-																	{{item.brand}}</span>
+																>{{t
+																		"rentals.card.brand"
+																		brand=item.brand
+																	}}</span>
 															{{/if}}
 															{{#if
 																item.model
 															}}
 																<span
-																>Modell:
-																	{{item.model}}</span>
+																>{{t
+																		"rentals.card.model"
+																		model=item.model
+																	}}</span>
 															{{/if}}
 															<span
 																class="font-medium text-foreground"
@@ -1515,7 +1559,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 														@variant="ghost"
 														@size="sm"
 														@class="shrink-0 h-8 w-8 p-0"
-														title="Entfernen"
+														title={{t
+															"rentals.card.remove"
+														}}
 														{{on
 															"click"
 															(fn
@@ -1543,18 +1589,18 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 								<h3
 									class="font-semibold text-lg"
 								>
-									Reservierungsdetails
+									{{t
+										"reservations.sheet.section.details"
+									}}
 								</h3>
 							</div>
 							<div class="space-y-4">
 								<div>
 									<Label
 										@for="pickup_date"
-									>Abholung
-										(Datum
-										&
-										Zeit)
-										*</Label>
+									>{{t
+											"reservations.sheet.field.pickup"
+										}}</Label>
 									<div
 										class="flex gap-2 mt-1"
 									>
@@ -1565,7 +1611,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 												@class="bg-background pr-10 cursor-pointer"
 												id="pickup_date"
 												value={{this.pickupDateLabel}}
-												placeholder="Datum auswählen..."
+												placeholder={{t
+													"reservations.sheet.choose-date-placeholder"
+												}}
 												readonly
 												{{on
 													"click"
@@ -1591,8 +1639,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 														/>
 														<span
 															class="sr-only"
-														>Datum
-															auswählen</span>
+														>{{t
+																"rentals.picker.choose-date"
+															}}</span>
 													</Button>
 												</PopoverTrigger>
 												<PopoverContent
@@ -1615,7 +1664,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 											@type="time"
 											@class="w-24"
 											id="pickup_time"
-											aria-label="Abholzeit"
+											aria-label={{t
+												"reservations.sheet.pickup-time"
+											}}
 											value={{this.pickupTime}}
 											{{on
 												"input"
@@ -1628,7 +1679,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 								<div>
 									<Label
 										@for="comments"
-									>Kommentar</Label>
+									>{{t
+											"reservations.sheet.field.comments"
+										}}</Label>
 									<Textarea
 										@class="mt-1"
 										id="comments"
@@ -1665,8 +1718,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 										@for="done"
 										@class="cursor-pointer"
 									>
-										Reservierung
-										erledigt
+										{{t
+											"reservations.sheet.field.done"
+										}}
 									</Label>
 								</div>
 
@@ -1690,9 +1744,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 										@for="on_premises"
 										@class="cursor-pointer"
 									>
-										Abholung
-										vor
-										Ort
+										{{t
+											"reservations.sheet.field.on-premises"
+										}}
 									</Label>
 								</div>
 							</div>
@@ -1719,7 +1773,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 								<XIcon
 									class="size-4 mr-2"
 								/>
-								Abbrechen
+								{{t
+									"common.cancel"
+								}}
 							</Button>
 							{{#unless
 								this.isNewReservation
@@ -1736,7 +1792,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 									<Trash2Icon
 										class="size-4 mr-2"
 									/>
-									Löschen
+									{{t
+										"common.delete"
+									}}
 								</Button>
 							{{/unless}}
 						</div>
@@ -1762,9 +1820,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 									<ArrowRightIcon
 										class="size-4 mr-2"
 									/>
-									In
-									Ausleihe
-									umwandeln
+									{{t
+										"reservations.list.convert"
+									}}
 								</Button>
 							{{/if}}
 							<Button
@@ -1780,8 +1838,12 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 								/>
 								{{if
 									this.isLoading
-									"Speichern..."
-									"Speichern"
+									(t
+										"common.saving"
+									)
+									(t
+										"common.save"
+									)
 								}}
 							</Button>
 						</div>
@@ -1807,11 +1869,13 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 		>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Änderungen verwerfen?</DialogTitle>
+					<DialogTitle>{{t
+							"reservations.sheet.discard.title"
+						}}</DialogTitle>
 					<DialogDescription>
-						Sie haben ungespeicherte
-						Änderungen. Möchten Sie diese
-						wirklich verwerfen?
+						{{t
+							"reservations.sheet.discard.description"
+						}}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
@@ -1822,7 +1886,7 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 							this.closeCancelDialog
 						}}
 					>
-						Zurück
+						{{t "common.back"}}
 					</Button>
 					<Button
 						@variant="destructive"
@@ -1831,7 +1895,9 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 							this.handleConfirmCancel
 						}}
 					>
-						Verwerfen
+						{{t
+							"reservations.sheet.discard.confirm"
+						}}
 					</Button>
 				</DialogFooter>
 			</DialogContent>
@@ -1843,12 +1909,13 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 		>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Reservierung löschen?</DialogTitle>
+					<DialogTitle>{{t
+							"reservations.sheet.delete.title"
+						}}</DialogTitle>
 					<DialogDescription>
-						Möchten Sie diese Reservierung
-						wirklich löschen? Diese Aktion
-						kann nicht rückgängig gemacht
-						werden.
+						{{t
+							"reservations.sheet.delete.description"
+						}}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
@@ -1860,7 +1927,7 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 							this.closeDeleteDialog
 						}}
 					>
-						Abbrechen
+						{{t "common.cancel"}}
 					</Button>
 					<Button
 						@variant="destructive"
@@ -1869,8 +1936,10 @@ class ReservationDetailSheet extends Component<ReservationDetailSheetSignature> 
 					>
 						{{if
 							this.isLoading
-							"Wird gelöscht..."
-							"Löschen"
+							(t
+								"reservations.sheet.delete.deleting"
+							)
+							(t "common.delete")
 						}}
 					</Button>
 				</DialogFooter>

@@ -1,3 +1,70 @@
+bookings:
+  block:
+    booking: "Buchung: {name}"
+    copies: "{count} Exemplare"
+    overbooked: "Überbucht"
+    range: "{start} bis {end}"
+  capacity:
+    none: "Alle {copies} Exemplare sind in diesem Zeitraum bereits gebucht"
+    single: "Der Gegenstand ist in diesem Zeitraum bereits gebucht"
+    some: "In diesem Zeitraum sind nur noch {available} von {copies} Exemplaren frei"
+  create-error: "Fehler beim Erstellen der Buchung"
+  created: "{count, plural, one {Buchung erstellt} other {# Buchungen erstellt}}"
+  customer-name-required: "Bitte einen Kundennamen eingeben"
+  form:
+    change: "ändern"
+    create: "Erstellen"
+    creating: "Erstelle..."
+    customer: "Nutzer:in *"
+    end: "Enddatum *"
+    error:
+      end: "Enddatum ist erforderlich"
+      item: "Gegenstand ist erforderlich"
+      name: "Name ist erforderlich"
+      order: "Startdatum muss vor dem Enddatum liegen"
+      start: "Startdatum ist erforderlich"
+    item: "Gegenstand *"
+    item-placeholder: "Gegenstand auswählen..."
+    notes: "Notizen"
+    notes-placeholder: "Interne Notizen..."
+    of: "von {count}"
+    quantity: "Anzahl"
+    start: "Startdatum *"
+    title: "Neue Buchung"
+  grid:
+    empty: "Keine geschützten Gegenstände"
+    empty-hint: 'Markiere Gegenstände als "geschützt" um sie hier zu verwalten.'
+    new-booking: "Neue Buchung erstellen"
+  picker:
+    group: "Nutzer:innen"
+    manual: "Oder Name manuell eingeben:"
+    name-placeholder: "Name..."
+    not-found: "Kein/e Nutzer:in gefunden."
+    search: "Nutzer:in suchen (Name, Nr)..."
+    searching: "Suche..."
+    type: "Tippen Sie, um zu suchen..."
+  popover:
+    delete-error: "Fehler beim Löschen"
+    deleted: "{count, plural, one {Buchung gelöscht} other {# Buchungen gelöscht}}"
+    show-rental: "Ausleihe anzeigen"
+    to-rental: "Ausleihe"
+    unknown-item: "Unbekannt"
+  rental-not-found: "Zugehörige Ausleihe nicht gefunden"
+  rollback-error: "Fehler beim Erstellen der Buchung. {count} bereits angelegte Buchung(en) konnten nicht entfernt werden – bitte im Raster prüfen."
+  toolbar:
+    active: "aktiv"
+    bookings: "Buchungen"
+    customers: "Kund:innen"
+    next-month: "Nächster Monat"
+    overdue: "überfällig"
+    prev-month: "Vorheriger Monat"
+    reserved: "reserviert"
+    returned: "abgeschlossen"
+    today: "Heute"
+  unsupported:
+    after: "-Collection, um Buchungen zu nutzen."
+    before: "Diese Funktion wird von deinem PocketBase-Server noch nicht unterstützt. Bitte erstelle eine"
+    title: "Buchungen nicht verfügbar"
 category:
   diy: Heimwerken
   garden: Garten
@@ -6,6 +73,18 @@ category:
   kitchen: Küche
   leisure: Freizeit
   other: Sonstige
+columns:
+  button: Spalten
+  cancelled: "Verschieben abgebrochen. Spalte {column} bleibt an ihrem Platz."
+  dropped: "Spalte {column} abgelegt."
+  instructions: Zum Verschieben der Spalte Leertaste oder Enter drücken, mit den Pfeiltasten verschieben und mit Leertaste oder Enter ablegen. Escape bricht ab.
+  move: "Spalte {column} verschieben"
+  moved: "Spalte {column} ist jetzt bei {other}."
+  picked-up: "Spalte {column} aufgenommen."
+  reset-order: Reihenfolge zurücksetzen
+  reset-visibility: Sichtbarkeit zurücksetzen
+  title: Spalten anpassen
+  vertical-dividers: Vertikale Trennlinien
 common:
   back: Zurück
   cancel: Abbrechen
@@ -18,11 +97,13 @@ common:
   loading-more: Lädt mehr...
   new: Neu
   "no": Nein
+  none: Keine
   print: Drucken
   save: Speichern
   saving: Speichern...
   show-all: "Alle {count} anzeigen"
   show-less: Weniger anzeigen
+  unknown-error: "Unbekannter Fehler"
   "yes": Ja
 customers:
   column:
@@ -150,6 +231,112 @@ customers:
     lastname-required: Nachname ist erforderlich
     newsletter-required: Bitte Ja oder Nein wählen
     phone-invalid: Ungültige Telefonnummer
+dashboard:
+  action:
+    analytics: "Inventaranalyse"
+    new-customer: "Neue:r Nutzer:in"
+    new-item: "Neuer Gegenstand"
+    new-rental: "Neue Ausleihe"
+    new-reservation: "Neue Reservierung"
+    overdue: "Überfälliges"
+  active:
+    due-today: "Heute fällig ({count})"
+    due-today-badge: "Heute fällig"
+    empty: "Keine aktiven Ausleihen vorhanden."
+    open: "Ausleihe öffnen"
+    open-label: "Ausleihe öffnen: {name}, {items}"
+    other: "Weitere Ausleihen ({count})"
+    overdue: "Überfällig ({count})"
+    overdue-badge: "Überfällig"
+    return: "Rückgabe:"
+    show-all: "Alle {count} Ausleihen anzeigen"
+  chart:
+    active-customers: "Aktive Nutzer:innen"
+    empty: "Keine Statistikdaten gefunden"
+    items: "Anzahl Gegenstände"
+    new-customers: "Neue Nutzer:innen"
+    rentals: "Anzahl Ausleihen"
+    subtitle: "Entwicklung über die letzten 2 Jahre"
+  collapse: "Einklappen"
+  collapse-label: "{title} einklappen"
+  due:
+    days: "{count} Tage"
+    due: "Fällig:"
+    empty: "Keine Ausleihen diese Woche fällig"
+    empty-hint: "Die nächsten 7 Tage sind frei"
+    more: "+ {count} weitere Ausleihen"
+    today: "Heute"
+    tomorrow: "Morgen"
+  expand: "Ausklappen"
+  expand-label: "{title} ausklappen"
+  item-count: "{count, plural, one {# Gegenstand} other {# Gegenstände}}"
+  loading: "Lädt..."
+  notes:
+    background: "Hintergrundfarbe"
+    color:
+      blue: "Blau"
+      gray: "Grau"
+      green: "Grün"
+      orange: "Orange"
+      purple: "Lila"
+      red: "Rot"
+      yellow: "Gelb"
+    confirm-delete: "Notiz wirklich löschen?"
+    content: "Inhalt (Markdown unterstützt)"
+    created: "Notiz erstellt"
+    delete: "Notiz löschen"
+    delete-error: "Fehler beim Löschen der Notiz"
+    deleted: "Notiz gelöscht"
+    edit: "Notiz bearbeiten"
+    empty: "Keine Notizen vorhanden. Erstelle eine neue Notiz!"
+    empty-note: "*(Leere Notiz)*"
+    load-error: "Fehler beim Laden der Notizen"
+    move: "Notiz verschieben"
+    new: "Neue Notiz"
+    order-error: "Fehler beim Aktualisieren der Reihenfolge"
+    placeholder: "# Überschrift\n\n- Punkt 1\n- Punkt 2\n\n**Fett** und *kursiv*"
+    preview: "Vorschau"
+    save-error: "Fehler beim Speichern der Notiz"
+    updated: "Notiz aktualisiert"
+  overdue:
+    count: "{count, plural, one {Überfällige Ausleihe} other {Überfällige Ausleihen}}"
+    details: "Details anzeigen"
+    empty: "Keine überfälligen Ausleihen"
+    empty-hint: "Alle Ausleihen sind im Zeitplan"
+  rentals-load-error: "Fehler beim Laden der Ausleihen"
+  reservations:
+    confirm-done: "Reservierung als erledigt markieren?"
+    details: "Details anzeigen"
+    done: "Reservierung als erledigt markiert"
+    done-error: "Fehler beim Aktualisieren der Reservierung"
+    empty: "Keine Reservierungen für heute geplant."
+    load-error: "Fehler beim Laden der Reservierungen"
+    mark-done: "Als erledigt markieren"
+  section:
+    active-rentals: "Aktive Ausleihen"
+    dashboard-notes: "Notizen"
+    due-this-week: "Fällig diese Woche"
+    overdue-alert: "Überfällige Ausleihen"
+    stats-chart: "Statistiken"
+    today-activity: "Heutige Aktivität"
+    todays-reservations: "Heutige Reservierungen"
+  stats-load-error: "Fehler beim Laden der Statistiken"
+  stats-refresh: "Statistiken aktualisieren"
+  stats-refreshing: "Statistiken werden aktualisiert..."
+  today:
+    customers: "Neue Nutzer:innen"
+    customers-hint: "Heute registriert"
+    load-error: "Fehler beim Laden der Aktivitäten"
+    rentals: "Ausleihen"
+    rentals-hint: "Heute ausgegeben"
+    reservations: "Reservierungen"
+    reservations-hint: "Heute erstellt"
+    returns: "Rückgaben"
+    returns-hint: "Heute zurückgegeben"
+  unknown-customer: "Unbekannt"
+  view:
+    button: "Ansicht"
+    label: "Dashboard Komponenten"
 docs:
   customer-form: |
     ## Basisdaten
@@ -194,6 +381,194 @@ docs:
     Interne Notizen zum Kunden. Diese werden zusammen mit der Farbe oben angezeigt.
 
     **Wichtig**: Diese Notizen sind nur für Mitarbeiter sichtbar!
+  item-form: |
+    ### ID
+    Eindeutige Gegenstands-ID. Die ersten zwei Ziffern bestimmen das Regal, in dem sich der Gegenstand befindet.
+
+    - **00-19:** Hauptlager
+    - **20-39:** Annex
+    - **4X:** Büro & Frei_Räume
+    - **5X:** Gartenschuppen
+    - **6X:** Partyschuppen
+
+    **Wichtig**: Die ID wird automatisch bei der Erstellung vergeben und sollte normalerweise nicht geändert werden, da sie auf gedruckten Etiketten verwendet wird.
+
+    ### Name
+    Der Hauptname des Artikels, wie er in Listen und bei der Suche angezeigt wird. Verwende einen kurzen, deskriptiven Namen ohne Marken.
+
+    **Beispiele**:
+    - "Waffeleisen" ✓
+    - "Gerät zum Waffeln backen" ✗ (nicht suchbar)
+    - "Waffeleisen, belgisch, rot" ✗ (zu viel Detail)
+    - "Cuisinart Waffeleisen" ✗ (keine Marken)
+
+    ### Marke
+    Der Hersteller oder die Marke des Artikels. Wird immer in Sentence Case angezeigt. Hersteller mit Abkürzungen (HP, AEG, WMF) werden nur bis zu drei Buchstaben großgeschreiben. Kann leer sein, in diesem Fall wird ein Schrägstrich ( **/** ) eingegeben.
+
+    **Beispiele**:
+    - "Parkside" ✓
+    - "Aeg" ✗ (Abkürzung unter 4, AEG)
+    - "PROFI COOK" ✗ (Versalien, Profi Cook)
+    - "king craft" ✗ (Sentence Case, King Craft)
+
+    ### Modell
+    Die genaue Modellbezeichnung des Herstellers. Steht meist auf einem Aufkleber am Gerät oder in der Bedienungsanleitung. Kann nicht alleine stehen, darf aber leer sein. In diesem Fall wird ein Schrägstrich ( **/** ) eingegeben.
+
+    **Beispiele**:
+    - "X1 Carbon" ✓
+    - "Bambu Lab X1 Carbon" ✗ (Enthält Marke)
+    - "SN77218482" ✗ (Seriennummer)
+
+    ### Beschreibung
+    Ausführliche Beschreibung des Artikels für Kunden.
+
+    - Beschreibe Funktionen und Besonderheiten
+    - Erwähne Größe, Kapazität oder Leistung falls relevant
+    - Halte es kundenfreundlich und verständlich
+
+    **Beispiel**: "Belgisches Waffeleisen für herzförmige Waffeln. 1000W Leistung, Antihaftbeschichtung, spülmaschinenfeste Platten. Für 2 Waffeln gleichzeitig."
+
+    ### Kategorien
+    Ordne den Artikel einer oder mehreren Kategorien zu.
+
+    **Verfügbare Kategorien**:
+    - **Küche**: Küchengeräte und Kochutensilien
+    - **Haushalt**: Reinigung, Wäsche, allgemeine Haushaltshilfen
+    - **Garten**: Gartengeräte und Outdoor
+    - **Kinder**: Spielzeug und Kinderartikel
+    - **Freizeit**: Sport, Camping, Hobby
+    - **Heimwerken**: Werkzeuge und Baugeräte
+    - **Sonstige**: Alles andere
+
+    ### Kaution (Pfand)
+    Der Kautionsbetrag in Euro, den Kunden bei Ausleihe hinterlegen. Die Gesamtkaution einer Ausleihe wird automatisch aus allen Artikeln berechnet.
+
+    **Empfehlung**: Orientiere dich am Wiederbeschaffungswert (ca. 10-30% des Neupreises). Bei Gegenständen mit hohem Kriminalpotential (bspw. Bolzenschneider) ist eine hohe Summe empfohlen. Es wird empfohlen, einen Pfandbetrag zu wählen, der in 5 endet. So bleiben öfter €5 in der Spendenkasse.
+
+    ### UVP (Unverbindliche Preisempfehlung)
+    Der ungefähre Neupreis des Artikels in Euro. Kannst du den Preis nicht finden, sind Schätzungen akzeptabel. Wird bei der Statistik verwendet, um zu berechnen, wie viel Geld ein Nutzer durch Ausleihen gespart hat.
+
+    ### Anzahl Exemplare
+    Anzahl der identischen Exemplare dieses Artikels im Bestand.
+
+    ### Status
+    Aktueller Verfügbarkeitsstatus des Artikels.
+
+    **Statusoptionen**:
+    - **Auf Lager**: Verfügbar zum Ausleihen (grün)
+    - **Ausgeliehen**: Aktuell verliehen (wird automatisch gesetzt)
+    - **Reserviert**: Für Kunde reserviert
+    - **Reparatur**: In Reparatur, nicht verfügbar
+    - **Verloren**: Nicht mehr auffindbar
+    - **Zu verkaufen**: Wird aus Sortiment genommen
+    - **Gelöscht**: Archiviert (nicht mehr sichtbar)
+
+    **Automatik**: Der Status "Ausgeliehen" wird beim Ausleihen automatisch gesetzt.
+
+    ### Bilder
+
+    Lade Produktfotos hoch (mehrere gleichzeitig möglich).
+
+    **Empfehlungen**:
+    - **Erstes Bild** wird als Hauptbild in Tabellen verwendet
+    - Zeige den Artikel aus verschiedenen Winkeln
+    - Fotografiere wichtige Details (Bedienelemente, Anschlüsse)
+    - Zeige Zubehör und Einzelteile
+    - **Max. 5 Bilder** pro Artikel empfohlen
+
+    ### Synonyme
+    Alternative Suchbegriffe, kommagetrennt. **Wichtig**: Diese verbessern die Auffindbarkeit bei der Suche erheblich!
+
+    **Beispiele**:
+    - Waffeleisen: "Belgische Waffeln, Herzwaffeln, Waffle Maker"
+    - Pürierstab: "Mixer, Stabmixer, Blender, Zauberstab"
+    - Akkuschrauber: "Bohrmaschine, Schlagbohrer, Akkubohrer"
+
+    **Tipp**: Denke an umgangssprachliche Begriffe und englische Bezeichnungen.
+
+    ### Verpackung
+    Beschreibung der Originalverpackung (falls vorhanden).
+
+    **Beispiele**:
+    - "Karton mit Schaumstoff-Einlage"
+    - "Kunststoffkoffer mit Formschale"
+    - "Stoffbeutel"
+    - "Keine Originalverpackung"
+
+    **Warum wichtig**: Hilft bei der Rückgabe zu prüfen, ob alles vollständig ist.
+
+    ### Anleitung
+    URL zur Online-Anleitung, falls möglich. Ansonsten können hier direkte Anweisungen eingetragen werden.
+
+    ### Teile
+    Anzahl der Teile.
+
+    ### Markierungsfarbe
+    Visuelle Hervorhebung in der Artikelliste.
+
+    {colors}
+  rental-form: |
+    ## Nutzer auswählen
+
+    Suche nach Nutzer-ID oder Name. **Tipp**: Die Suche ignoriert führende Nullen (0451 findet 451).
+
+    ## Artikel auswählen
+
+    Suche nach Artikel-ID, Name, Marke oder Modell. **Mehrfachauswahl**: Du kannst mehrere Artikel zu einer Ausleihe hinzufügen. Hat ein Gegenstand **Instanzen**, also mehrere Exemplare, können so viele ausgeliehen werden, wie verfügbar sind.
+
+    ## Datum
+
+    ### Ausgeliehen am
+    Das Datum der Ausgabe (standardmäßig heute).
+
+    ### Rückgabe erwartet
+    Das geplante Rückgabedatum.
+
+    **Standard-Leihfrist**: Standardmäßig 7, üblicherweise 21 Tage. Verwende die Taste 3W um schnell 21 Tage zu setzen.
+
+    ### Verlängert am
+    Falls die Ausleihe verlängert wurde, das neue Rückgabedatum. **Optional**: Nur ausfüllen bei Verlängerung.
+
+    ### Zurückgegeben am
+    Das tatsächliche Rückgabedatum. **Leer lassen**: Solange die Ausleihe aktiv ist.
+
+    ## Kaution (Pfand)
+
+    ### Pfand gegeben
+    Der bei Ausgabe hinterlegte Kautionsbetrag. **Automatik**: Wird aus den Artikeln berechnet, kann aber angepasst werden.
+
+    ### Pfand zurück
+    Der bei Rückgabe erstattete Betrag. **Abzüge**: Bei Beschädigung oder Verlust kann ein Teil einbehalten werden.
+
+    ## Mitarbeiter
+
+    Normalerweise werden diese Felder automatisch gefüllt. Solange eine Identität gesetzt ist, werden die Felder mit dem Kürzel der Identität gefüllt. Ansonsten werden diese Felder manuell eingetragen.
+
+    ## Tipps
+
+    - Prüfe bei Rücknahme immer die Teileliste des Artikels.
+    - Dokumentiere Beschädigungen sofort und trage sie in Linear ein.
+
+    ## Teilrückgaben
+
+    Die Software erlaubt es dir, einzelne Gegenstände eines Leihvorgangs als zurückgegeben zu markieren, ohne den gesamten Vorgang schließen zu müssen. Aufgrund einer aktuellen technischen Einschränkung werden diese Gegenstände jedoch erst wieder für neue Ausleihen als „verfügbar“ freigegeben, sobald der gesamte Leihvorgang (also alle zugehörigen Objekte) vollständig abgeschlossen ist.
+
+    In der Praxis stellt dies selten ein Problem dar, da Nutzer ihre Gegenstände meist gesammelt zurückbringen oder für parallele Ausleihen separate Vorgänge nutzen. Die Einschränkung ist bekannt und wird in einem zukünftigen Update behoben.
+  reservation-form: |
+    ## Abholcode
+
+    Der Abholcode (intern OTP) wird dem Nutzer in der Email zur Reservierung mitgeteilt. Hiermit könnt ihr einfach Reservierungen selbst mit ähnlichen Gegenständen zuordnen.
+
+    ### Neunutzer ("Townie")
+
+    Person, die noch nicht im System registriert ist. Ist dieses Feld aktiv, kann direkt aus den Daten ein neuer Nutzer erstellt werden. Dafür muss aber zumindest ein Name eingetragen werden, nur eine Email ist nicht genug.
+
+    ### Artikelsuche
+    Suche nach Artikel-ID, Name oder Kategorie. **Mehrfachauswahl**: Mehrere Artikel können reserviert werden. **Instanzen werden hier ignoriert und sind nur im Leihvorgang verfügbar.**
+
+    ### Abholdatum
+
+    Das geplante Datum der Abholung. **Muss in der Zukunft und während den Öffnungszeiten liegen.**
 empty-state:
   customers:
     prompt: Erstelle einen neuen Kund:in, um loszulegen.
@@ -208,6 +583,38 @@ empty-state:
   reservations:
     prompt: Erstelle eine neue Reservierung, um loszulegen.
     title: Noch keine Reservierungen
+filters:
+  button: Filter
+  chip:
+    excluded: "{field}: NICHT {value}"
+    range: "{from} - {to}"
+    remove: Filter entfernen
+    value: "{field}: {value}"
+  placeholder:
+    amount: Betrag
+    choose-date: Datum auswählen
+    count: Anzahl
+    enter-name: Name eingeben
+  popover:
+    apply: Anwenden
+    clear-all: Alle löschen
+    custom-range: Eigener Zeitraum
+    excluded: (ausgeschlossen)
+    from: Von
+    tab:
+      category: Kategorie
+      date: Datum
+      status: Status
+      text: Text
+      value: Wert
+    title: Filter
+    to: Bis
+  preset:
+    last_week: Letzte Woche
+    this_week: Diese Woche
+    today: Heute
+    yesterday: Gestern
+  search: Suchen...
 help-panel:
   hide: Hilfe ausblenden
   label: Hilfe
@@ -239,6 +646,7 @@ highlight:
     yellow: Artikel mit besonderen Hinweisen
   marker: "Markierung: {color}"
   marker-with-meaning: "Markierung: {color} – {meaning}"
+  none: "Keine Markierung"
 identity:
   description: Wähle dein Kürzel, um schnell Leihvorgänge zu verwalten.
   input-label: Dein Kürzel
@@ -315,6 +723,122 @@ item-analytics:
       too-new: Zu neu für Bewertung
       watch: Beobachten
     title: Wenig genutzte Gegenstände
+items:
+  column:
+    added-on: Hinzugefügt
+    brand: Marke
+    category: Kategorie
+    copies: Exemplare
+    deposit: Pfand
+    description: Beschreibung
+    iid: ID
+    images: Bild
+    internal-note: Interne Notiz
+    manual: Anleitung
+    model: Modell
+    msrp: UVP
+    name: Name
+    packaging: Verpackung
+    parts: Teile
+    status: Status
+    total-rentals: Alle Ausleihen
+  field:
+    added-on: "Hinzugefügt am"
+    brand: "Marke"
+    categories: "Kategorien *"
+    copies: "Anzahl *"
+    deposit: "Kaution (€) *"
+    description: "Beschreibung"
+    highlight-color: "Markierungsfarbe"
+    iid: "ID *"
+    internal-note: "Interne Notiz"
+    manual: "Anleitung"
+    model: "Modell"
+    msrp: "UVP (€)"
+    name: "Name *"
+    packaging: "Verpackung"
+    parts: "Teile"
+    protected: "Geschützter Artikel (keine Reservierung möglich)"
+    status: "Status *"
+    synonyms: "Synonyme"
+  filter:
+    added-on: Hinzugefügt
+    category: Kategorie
+    copies: Anzahl Exemplare
+    deposit: Kaution
+    highlight-color: Markierung
+    status: Status
+  list:
+    all-loaded: Alle Gegenstände geladen
+    deposit-title: Kaution/Tara
+    load-error: Fehler beim Laden der Gegenstände
+    open-row: "Gegenstand {iid} {name} öffnen"
+    search: Gegenstände suchen...
+    total-rentals-title: Gesamt Ausleihen
+  sheet:
+    choose-date: "Datum auswählen"
+    choose-date-placeholder: "Datum auswählen..."
+    delete:
+      description: "Möchten Sie diesen Artikel wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+      title: "Artikel löschen?"
+    discard:
+      confirm: "Verwerfen"
+      description: "Sie haben ungespeicherte Änderungen. Möchten Sie diese wirklich verwerfen?"
+      title: "Änderungen verwerfen?"
+    history:
+      customer: "Nutzer"
+      empty: "Keine Leihvorgänge"
+      expected-on: "Erwartet"
+      rented-on: "Ausgeliehen"
+      returned-on: "Zurückgegeben"
+      status: "Status"
+      title: "Leihverlauf"
+    images:
+      empty: "Keine Bilder"
+      hint: "Sie können mehrere Bilder gleichzeitig auswählen"
+      new-alt: "Neues Bild"
+      remove: "Bild entfernen"
+      upload: "Bilder hochladen"
+    new-title: "Neuer Artikel"
+    not-available: "Artikel ist nicht verfügbar"
+    print-label: "Etikett drucken"
+    protected: "Geschützt"
+    protected-hint: "Geschützte Artikel können nicht über das Reservierungssystem reserviert werden."
+    rent: "Ausleihen"
+    section:
+      additional: "Zusätzliche Informationen"
+      basic: "Basisdaten"
+      details: "Details"
+      images: "Bilder"
+    stats:
+      active: "Aktuell ausgeliehen"
+      deposit: "Kaution"
+      rentals: "Ausleihungen"
+    synonyms-placeholder: "Komma-getrennt"
+    toast:
+      compress-error: "Bildkomprimierung fehlgeschlagen, Bilder werden unverändert übernommen"
+      created: "Artikel erfolgreich erstellt"
+      delete-error: "Fehler beim Löschen des Artikels"
+      deleted: "Artikel erfolgreich gelöscht"
+      next-iid-error: "Nächste freie ID konnte nicht geladen werden. Bitte ID manuell eintragen."
+      rental-created: "Ausleihe erfolgreich erstellt"
+      save-error: "Fehler beim Speichern des Artikels"
+      updated: "Artikel erfolgreich aktualisiert"
+    view:
+      categories: "Kategorien"
+      copies: "Anzahl Exemplare"
+      further: "Weitere Details"
+      history: "Ausleihhistorie"
+      history-limited: "Zeige 5 von {count} Ausleihungen"
+      msrp: "UVP"
+  validation:
+    copies-min: "Anzahl muss mindestens 1 sein"
+    deposit-min: "Kaution muss positiv sein"
+    iid-min: "ID muss mindestens 1 sein"
+    iid-required: "ID ist erforderlich"
+    msrp-min: "UVP muss positiv sein"
+    name-required: "Name ist erforderlich"
+    parts-min: "Teile muss positiv sein"
 label-designer:
   action:
     download-error-jpg: Fehler beim Herunterladen der JPG-Dateien
@@ -378,6 +902,7 @@ login:
   connecting: Verbinde...
   default-tagline: Verwaltungszugang
   error:
+    check-credentials: "Anmeldung fehlgeschlagen. Bitte überprüfen Sie Ihre Anmeldedaten."
     failed: Anmeldung fehlgeschlagen
     invalid-url: Bitte geben Sie eine gültige Server-URL ein (http:// oder https://)
     missing-fields: Bitte füllen Sie alle Felder aus
@@ -387,11 +912,31 @@ login:
   success: Erfolgreich angemeldet
   username: Benutzername
 logs:
+  collection:
+    customer: "Nutzer"
+    item: "Gegenstand"
+    items: "Gegenstände"
+    log: "Protokoll"
+    note: "Notiz"
+    rental: "Ausleihe"
+    rentals: "Ausleihen"
+    reservation: "Reservierung"
+    reservations: "Reservierungen"
+    user: "Benutzer"
+  column:
+    created: Zeitstempel
+    level: Level
+    message: Nachricht
+    method: Request-Typ
   connection-hint: Bitte überprüfen Sie Ihre PocketBase-Verbindung
-  default-filter: "Request-Typ: Keine (Nicht-REST)"
   empty: Keine Logs gefunden
   endpoint: "Endpoint:"
   error: "Fehler: {error}"
+  filter:
+    created: Erstellt
+    level: Level
+    method-none: Keine (Nicht-REST)
+    request-method: Request-Typ
   level:
     error: Fehler
     info: Info
@@ -403,6 +948,32 @@ logs:
   params: "Params:"
   pretty: Formatiert
   raw: Roh
+  request:
+    auth-refresh-failed: "Autorisierung Aktualisierung Fehlgeschlagen"
+    auth-refreshed: "PocketBase-Autorisierung Aktualisiert"
+    email-verified: "E-Mail Verifiziert"
+    failed: "{method}-Anfrage Fehlgeschlagen"
+    file-delete-failed: "Datei-Löschung Fehlgeschlagen"
+    file-deleted: "Datei Gelöscht"
+    file-fetched: "Datei Abgerufen"
+    file-other: "Datei {method}"
+    file-upload-failed: "Datei-Upload Fehlgeschlagen"
+    file-uploaded: "Datei Hochgeladen"
+    list-fetched: "{name}-Liste Abgerufen"
+    logs-fetched: "Protokolle Abgerufen"
+    other: "{method} Anfrage"
+    realtime: "Echtzeit-Verbindung Aufgebaut"
+    record-create-failed: "{name} Erstellung Fehlgeschlagen"
+    record-created: "{name} Erstellt"
+    record-delete-failed: "{name} Löschung Fehlgeschlagen"
+    record-deleted: "{name} Gelöscht"
+    record-fetched: "{name} Abgerufen"
+    record-update-failed: "{name} Aktualisierung Fehlgeschlagen"
+    record-updated: "{name} Aktualisiert"
+    sign-in-failed: "Anmeldung Fehlgeschlagen"
+    signed-in: "Benutzer Angemeldet"
+    verification-failed: "Verifizierung Fehlgeschlagen"
+    verification-requested: "Verifizierung Angefordert"
   search: Logs durchsuchen...
   show-pretty: Formatierte Ansicht anzeigen
   show-raw: Rohe Nachricht anzeigen
@@ -454,6 +1025,15 @@ nav:
   reservations: Reservierungen
   reservations-disabled: Reservierungen sind in den Einstellungen deaktiviert
   sequential-mode-hint: Doppelklick für Sequential Mode
+on-premises:
+  details: "Details anzeigen"
+  dismiss: "Benachrichtigung schließen"
+  items: "Gegenstände ({count})"
+  new-customer: "Neunutzer"
+  otp: "ABHOLCODE"
+  pickup: "Abholung:"
+  subtitle: "Terminal-Reservierung"
+  title: "Abholung vor Ort!"
 overdue:
   card:
     days-overdue: "{count, plural, one {# Tag} other {# Tage}} überfällig"
@@ -486,6 +1066,9 @@ overdue:
     success: "Neue Rückgabefrist: {date}"
     title: Ausleihe verlängern
   last-refresh: "Zuletzt aktualisiert: {time}"
+  level-days:
+    from: "{min}+ Tage"
+    range: "{from}-{to} Tage"
   loading: Lade Ausleihen...
   refresh: Aktualisieren
   refreshed: Daten aktualisiert
@@ -511,6 +1094,348 @@ overdue:
     total: Gesamt Überfällig
   subtitle: Fokussierter Arbeitsbereich für das Management überfälliger Ausleihen
   title: Überfällige Ausleihen
+realtime:
+  disabled: "Echtzeit-Updates sind deaktiviert"
+  disconnected: "Verbindung getrennt"
+  lost: "Echtzeit-Verbindung unterbrochen"
+  no-server: "Keine Verbindung zum Server"
+  outage: "Keine Verbindung zum Echtzeit-Server"
+  reconnect: "Neu verbinden"
+rentals:
+  card:
+    available: "({available} von {total} verfügbar)"
+    brand: "Marke: {brand}"
+    copies: "({count} Exemplare)"
+    count: "Anzahl:"
+    less: "Weniger"
+    model: "Modell: {model}"
+    more: "Mehr"
+    outstanding: "{count} noch aus"
+    remove: "Entfernen"
+    returned: "{returned}/{total} zurückgegeben"
+  column:
+    customer: "Nutzer:in"
+    deposit: Pfand gegeben
+    deposit-back: Pfand zurück
+    employee: Mitarbeiter Ausgabe
+    employee-back: Mitarbeiter Rücknahme
+    expected-on: Erwartet
+    extended-on: Verlängert am
+    items: Gegenstände
+    remark: Bemerkung
+    rented-on: Ausgeliehen
+    returned-on: Zurück
+    status: Status
+  filter:
+    deposit: Kaution
+    employee: Mitarbeiter (Ausgabe)
+    employee-back: Mitarbeiter (Rücknahme)
+    expected-on: Erwartet
+    rented-on: Ausgeliehen
+    returned-on: Zurückgegeben
+    status: Status
+  header:
+    customer: Nutzer
+    deposit: Kaution
+    deposit-back: Kaution zurück
+    employee: Mitarbeiter Ausgabe
+    employee-back: Mitarbeiter Rücknahme
+    expected-on: Erwartet
+    extended-on: Verlängert
+    items: Gegenstände
+    remark: Bemerkung
+    rented-on: Ausgeliehen
+    returned-on: Zurück
+    status: Status
+  list:
+    all-loaded: Alle Leihvorgänge geladen
+    item-count: "{count} Gegenstände"
+    load-error: Fehler beim Laden der Leihvorgänge
+    open-row: "Ausleihe von {iid} {name} vom {date} öffnen"
+    open-row-no-customer: "Ausleihe vom {date} öffnen"
+    partly-returned: "{returned}/{total} zurück"
+    prefill-error: Daten konnten nicht vorausgefüllt werden
+    returned: zurückgegeben
+    search: Leihvorgänge suchen...
+  partial-return:
+    already-returned: "({count} bereits zurück)"
+    amount-hint: "Bitte geben Sie den Betrag manuell ein"
+    amount-placeholder: "Betrag eingeben"
+    confirm: "Teilrückgabe durchführen"
+    count: "Anzahl:"
+    decrease: "Anzahl für {name} verringern"
+    deposit-back: "Pfand zurückgeben (€)"
+    deposit-per-copy: "{amount} Pfand/Stück"
+    description: "Wählen Sie die Gegenstände aus, die zurückgegeben werden"
+    increase: "Anzahl für {name} erhöhen"
+    outstanding: "{remaining} von {requested} noch ausstehend"
+    title: "Teilrückgabe"
+  picker:
+    add-item: "Gegenstand hinzufügen..."
+    choose-date: "Datum auswählen"
+    customer-placeholder: "Nutzer:in auswählen..."
+    customer-search: "Nutzer:in suchen (Name, Nr)..."
+    date-placeholder: "Tag auswählen..."
+    item-search: "Gegenstand suchen (Name, Nr, Marke)..."
+    items-selected: "{count, plural, one {# Gegenstand ausgewählt} other {# Gegenstände ausgewählt}}"
+    no-customer: "Kein/e Nutzer:in gefunden."
+    no-item: "Kein Gegenstand gefunden."
+    searching: "Suche..."
+    type-to-search: "Tippen Sie, um zu suchen..."
+  sheet:
+    call: "Zum Anrufen klicken"
+    customer-label: "Nutzer:in auswählen *"
+    delete:
+      description: "Möchten Sie diesen Leihvorgang wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+      title: "Leihvorgang löschen?"
+    deposit-back: "Pfand zurückgegeben (€) *"
+    deposit-given: "Pfand gegeben (€) *"
+    discard:
+      confirm: "Verwerfen"
+      description: "Sie haben ungespeicherte Änderungen. Möchten Sie diese wirklich verwerfen?"
+      title: "Änderungen verwerfen?"
+    edit-title: "Leihvorgang bearbeiten"
+    employee: "Ausgabe *"
+    employee-back: "Rücknahme"
+    error:
+      customer-required: "Nutzer ist erforderlich"
+      deposit-back-negative: "Rückkaution muss positiv sein"
+      deposit-negative: "Kaution muss positiv sein"
+      employee-required: "Mitarbeiter (Ausgabe) ist erforderlich"
+      items-required: "Mindestens ein Artikel ist erforderlich"
+    expected-on: "Zurückerwartet am *"
+    expected-on-info: "Erwartet: {date}"
+    extended-on: "Verlängert am"
+    items-label: "Gegenstände auswählen *"
+    new-title: "Neuer Leihvorgang"
+    partial-return: "Teilrückgabe"
+    remaining-deposit: "Verbleibendes Pfand:"
+    remark: "Bemerkung"
+    rented-on: "Ausgeliehen am *"
+    rented-on-info: "Ausgeliehen: {date}"
+    return-all: "Alles zurückgeben"
+    returned-on: "Zurückgegeben am"
+    returned-today: "Heute zurückgegeben"
+    section:
+      customer-items: "Nutzer:in & Gegenstände"
+      deposit: "Pfand"
+      employee: "Mitarbeiter"
+      period: "Zeitraum"
+    toast:
+      all-returned: "Alle Gegenstände zurückgegeben"
+      already-returned: "Dieser Leihvorgang wurde inzwischen vollständig zurückgegeben"
+      availability-error: "Verfügbarkeit konnte nicht geprüft werden — bitte erneut versuchen"
+      booking-not-closed: "Leihvorgang erstellt, aber Buchung konnte nicht aktualisiert werden — bitte manuell schließen"
+      copies-limit: "Nur {available} von {total} Exemplaren verfügbar"
+      created: "Leihvorgang erfolgreich erstellt"
+      customer-has-items: "Nutzer:in hat schon diese Gegenstände ausgeliehen: {items}"
+      customer-has-many: "Nutzer:in hat schon mehr als 2 Gegenstände ausgeliehen: {items}"
+      customer-highlighted: "Diese/r Nutzer:in wurde farblich markiert: {description}"
+      delete-error: "Fehler beim Löschen des Leihvorgangs"
+      deleted: "Leihvorgang erfolgreich gelöscht"
+      identity: "Bitte wählen Sie Ihre Identität in der Navigationsleiste"
+      item-already-added: "Dieser Gegenstand wurde bereits hinzugefügt"
+      item-copies-limit: "{item}: Nur {available} von {total} Exemplaren verfügbar"
+      item-highlighted: "{item} wurde farblich markiert: {description}"
+      item-unavailable: "{item} ist nicht verfügbar, hat Status: {status}"
+      items-unavailable: "Folgende Gegenstände sind nicht verfügbar: {items}"
+      partial-return-error: "Fehler bei der Teilrückgabe"
+      partial-returned: "Teilrückgabe erfolgreich"
+      popup-blocked: "Druckfenster konnte nicht geöffnet werden. Bitte Popup-Blocker überprüfen."
+      reservation-not-closed: "Leihvorgang erstellt, aber Reservierung konnte nicht aktualisiert werden — bitte manuell schließen"
+      return-error: "Fehler beim Zurückgeben"
+      save-error: "Fehler beim Speichern des Leihvorgangs"
+      updated: "Leihvorgang erfolgreich aktualisiert"
+    today: "Heute"
+    total-deposit: "Gesamt Pfand:"
+    weeks: "{count, plural, one {# Woche} other {# Wochen}}"
+reservations:
+  column:
+    actions: Aktionen
+    comments: Kommentare
+    customer-email: Email
+    customer-iid: Nutzer-ID
+    customer-name: "Nutzer:in"
+    customer-phone: Telefon
+    is-new-customer: Neunutzer?
+    items: Gegenstände
+    on-premises: Vor Ort
+    otp: OTP
+    pickup: Abholdatum
+    status: Status
+  filter:
+    done: Status
+    done-false: Offen
+    done-true: Erledigt
+    is-new-customer: Nutzertyp
+    new-customer-false: Bestandsnutzer
+    new-customer-true: Townie
+    pickup: Abholung
+  header:
+    comments: Kommentare
+    customer-email: Email
+    customer-iid: Nutzer-ID
+    customer-name: Nutzer
+    customer-phone: Telefon
+    items: Gegenstände
+    on-premises: Vor Ort
+    pickup: Abholung
+    status: Status
+  list:
+    all-loaded: Alle Reservierungen geladen
+    convert: In Ausleihe umwandeln
+    item-count: "{count} Gegenstände"
+    load-error: Fehler beim Laden der Reservierungen
+    no-email: Keine E-Mail
+    open-row: "Reservierung von {who} (Abholung {pickup}) öffnen"
+    search: Reservierungen suchen...
+  sheet:
+    add-item: "Artikel hinzufügen..."
+    add-items: "Artikel hinzufügen *"
+    choose-date-placeholder: "Datum auswählen..."
+    create-customer: "Als neuen Nutzer anlegen"
+    create-customer-hint: "Nutzerdaten in die Datenbank übernehmen"
+    customer-placeholder: "Nutzer auswählen..."
+    customer-search: "Nutzer suchen (Name, Nr)..."
+    delete:
+      deleting: "Wird gelöscht..."
+      description: "Möchten Sie diese Reservierung wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+      title: "Reservierung löschen?"
+    discard:
+      confirm: "Verwerfen"
+      description: "Sie haben ungespeicherte Änderungen. Möchten Sie diese wirklich verwerfen?"
+      title: "Änderungen verwerfen?"
+    existing-customer: "Bestehenden Nutzer auswählen"
+    field:
+      comments: "Kommentar"
+      done: "Reservierung erledigt"
+      email: "E-Mail"
+      name: "Name"
+      on-premises: "Abholung vor Ort"
+      phone: "Telefon"
+      pickup: "Abholung (Datum & Zeit) *"
+    new-customer: "Neuer Nutzer (noch nicht registriert)"
+    new-title: "Neue Reservierung"
+    otp:
+      hint: "Diesen Code mit der Email des Nutzers vergleichen"
+      title: "Abholcode"
+    pickup-info: "Abholung: {date}"
+    pickup-time: "Abholzeit"
+    section:
+      customer-items: "Nutzer & Artikel"
+      details: "Reservierungsdetails"
+    status-done: "Erledigt"
+    status-open: "Offen"
+    title: "Reservierung"
+    toast:
+      already-added: "Dieser Artikel wurde bereits hinzugefügt"
+      created: "Reservierung erfolgreich erstellt"
+      customer-created: "Nutzer {name} wurde erstellt"
+      delete-error: "Fehler beim Löschen der Reservierung"
+      deleted: "Reservierung erfolgreich gelöscht"
+      protected: "Dieser Artikel ist geschützt und kann nicht reserviert werden"
+      protected-items: "Folgende Artikel sind geschützt und können nicht reserviert werden: {items}"
+      save-error: "Fehler beim Speichern der Reservierung"
+      unavailable-items: "Folgende Artikel sind nicht verfügbar: {items}"
+      updated: "Reservierung erfolgreich aktualisiert"
+  validation:
+    email-invalid: "Ungültige E-Mail-Adresse"
+    items-required: "Mindestens ein Artikel ist erforderlich"
+    phone-invalid: "Ungültige Telefonnummer"
+search:
+  close: "Schließen"
+  description: "Suche nach Kund:innen, Gegenständen, Reservierungen und Leihvorgängen"
+  find:
+    description: "4-stellige ID eingeben, um Kund:innen, Gegenstände, Leihvorgänge und Reservierungen zu durchsuchen"
+    group:
+      customers: "KUND:INNEN ({count})"
+      items: "GEGENSTÄNDE ({count})"
+      rentals: "LEIHVORGÄNGE ({count})"
+      reservations: "RESERVIERUNGEN ({count})"
+    hint: "↑↓ oder 0–9 zum Auswählen • Enter zum Öffnen"
+    id: "ID: {iid}"
+    item-count: "{count, plural, one {# Gegenstand} other {# Gegenstände}}"
+    none: "Keine Ergebnisse für ID {id}"
+    title: "Schnellsuche"
+  group:
+    customers: "Kund:innen ({count})"
+    items: "Gegenstände ({count})"
+    rentals: "Leihvorgänge ({count})"
+    reservations: "Reservierungen ({count})"
+  nav:
+    customers: "Kund:innen"
+    items: "Gegenstände"
+    rentals: "Leihvorgänge"
+    reservations: "Reservierungen"
+  navigate: "Navigieren"
+  no-results: "Keine Ergebnisse gefunden"
+  placeholder: "Suche Kund:innen, Gegenstände, Reservierungen, Leihvorgänge..."
+  quick-nav: "Schnellnavigation"
+  result-count: "{count, plural, one {# Ergebnis gefunden} other {# Ergebnisse gefunden}}"
+  results: "Suchergebnisse"
+  select: "Auswählen"
+  title: "Globale Suche"
+  unknown: "Unbekannt"
+sequential:
+  customer:
+    none: "Kein/e Nutzer:in gefunden"
+    placeholder: "Name oder Nummer eingeben..."
+    results: "Nutzer:innen"
+    search-label: "Nutzer:in suchen"
+  finalize:
+    create: "Ausleihe erstellen"
+    create-error: "Fehler beim Erstellen der Ausleihe"
+    creating: "Erstelle Ausleihe..."
+    customer: "Nutzer:"
+    customer-required: "Bitte Nutzer auswählen"
+    deposit: "Pfand:"
+    differs: "Abweichend von aktueller Identität ({identity})"
+    employee: "Mitarbeiter-Kürzel *"
+    employee-hint: "Das Kürzel wird nur für diese Ausleihe verwendet"
+    employee-placeholder: "z.B. AB"
+    employee-required: "Bitte Mitarbeiter-Kürzel eingeben"
+    expected-on: "Zurückerwartet am:"
+    items: "Artikel:"
+    items-required: "Bitte mindestens einen Artikel hinzufügen"
+    plus-weeks: "{count, plural, one {+# Woche} other {+# Wochen}}"
+  items:
+    already-added: "Dieser Artikel wurde bereits hinzugefügt"
+    availability-warning: "Verfügbarkeit konnte nicht geprüft werden"
+    available: "{available} von {total} verfügbar"
+    copies: "{count} Exemplare"
+    decrease: "Anzahl {name} verringern"
+    empty: "Keine Artikel ausgewählt"
+    increase: "Anzahl {name} erhöhen"
+    no-copy: "{item}: Kein Exemplar verfügbar"
+    none: "Kein Artikel gefunden"
+    only-available: "Nur {available} von {total} verfügbar"
+    placeholder: "Artikel-Name oder Nummer..."
+    remove: "{name} entfernen"
+    results: "Artikel"
+    search-label: "Artikel suchen"
+    search-more: "Weitere Artikel suchen oder Tab+Enter für weiter"
+    selected: "Artikel ({count})"
+  next: "Weiter"
+  step:
+    customer: "Nutzer"
+    done: "Fertig"
+    finalize: "Finalisieren"
+    items: "Artikel"
+  summary:
+    customer: "Nutzer:"
+    deposit: "Pfand:"
+    done: "Fertig"
+    enter-hint: "Drücken Sie Enter oder klicken Sie auf Fertig"
+    items: "Artikel:"
+    note-on-envelope: "Bitte auf Umschlag notieren"
+    return: "Rückgabe:"
+  title:
+    customer: "Nutzer auswählen"
+    done: "Pfand notieren"
+    finalize: "Rückgabe & Bestätigung"
+    items: "Artikel hinzufügen"
+  too-short: "Tippen Sie mindestens 2 Zeichen, um zu suchen"
+  total-deposit: "Gesamt Pfand:"
 settings:
   appearance:
     color-description: Die Hauptfarbe der Anwendung. Wird für Akzente, Buttons und Hervorhebungen verwendet.
@@ -623,6 +1548,7 @@ settings:
     saved: Funktionseinstellungen gespeichert
     skip-kb: Mindestgröße zum Komprimieren (KB)
     skip-kb-hint: Kleinere Dateien werden unverändert hochgeladen.
+  loading: "Lädt Einstellungen..."
   missing-collection:
     back: Zurück
     create: Collection erstellen
@@ -636,6 +1562,7 @@ settings:
     type-after: "ein, um die Collection zu erstellen:"
     type-before: Tippe
     unknown-error: Unbekannter Fehler
+  not-saved: "Einstellungen konnten nicht gespeichert werden"
   opening-hours:
     closed: Geschlossen
     day:
@@ -711,6 +1638,42 @@ setup:
     expect-name: Wähle einen Namen für deine Anwendung
     logo-alt: Logo
     title: Willkommen bei der Einrichtung
+shortcuts:
+  action:
+    gi: "Inventaranalyse"
+    gl: "Logs"
+    go: "Überfällige Ausleihen"
+    gp: "Label Designer"
+    gs: "Systemcheck"
+    gw: "Identitätswahl"
+    ng: "Neuer Gegenstand"
+    nl: "Neuer Leihvorgang"
+    nn: "Neuer Nutzer"
+    nr: "Neue Reservierung"
+    of: "Finden öffnen"
+    oo: "Sequenzmodus öffnen"
+    os: "Suche öffnen"
+    shift-shift: "Suche öffnen (Alternative)"
+    vd: "Dashboard"
+    vg: "Gegenstände"
+    vl: "Leihvorgänge"
+    vn: "Nutzer:innen"
+    vr: "Reservierungen"
+  cancel-after: "zum Abbrechen"
+  description: "Alle verfügbaren Shortcuts für schnellere Navigation und Verwaltung"
+  enabled: "Tastaturkürzel aktiv"
+  enabled-hint: "Alle Kürzel bestehen aus einzelnen Tasten ohne Strg/Alt/⌘ und können versehentlich auslösen, z. B. bei Spracheingabe. Diese Übersicht bleibt über das Menü erreichbar."
+  failed: "Shortcut fehlgeschlagen"
+  press: "Drücke"
+  section:
+    create: "Erstellen"
+    goto: "Gehe zu"
+    open: "Öffnen"
+    view: "Ansicht"
+  tip: "Tipp:"
+  tip-after: "um diese Ansicht jederzeit zu öffnen"
+  title: "Tastaturkürzel"
+  unknown: "Unbekannter Shortcut: {first} → {second}"
 status:
   booking:
     active: Aktiv

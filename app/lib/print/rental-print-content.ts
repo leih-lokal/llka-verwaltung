@@ -4,8 +4,11 @@
  * Follows print standards: no fills, borders/outlines only, proper margins
  */
 
-import { formatCurrency } from '@/lib/utils/formatting';
-import { localStringToDate } from '@/lib/utils/formatting';
+import {
+	formatCurrency,
+	localStringToDate,
+	RECEIPT_LOCALE,
+} from '@/lib/utils/formatting';
 import { getCopyCount, type InstanceData } from '@/lib/utils/instance-data';
 import { getReturnedCopyCount } from '@/lib/utils/partial-returns';
 import { escapeHtml } from '@/lib/utils/html-escape';
@@ -24,7 +27,7 @@ function formatPrintDate(dateStr: string | undefined): string {
 	if (!dateStr) return '-';
 	try {
 		const date = localStringToDate(dateStr.split(/[T\s]/)[0]);
-		return date.toLocaleDateString('de-DE', {
+		return date.toLocaleDateString(RECEIPT_LOCALE, {
 			day: '2-digit',
 			month: 'long',
 			year: 'numeric',
@@ -75,7 +78,7 @@ export function generateRentalPrintContent({
           ${hasPartialReturn ? `<br><span style="font-size: 0.85em; font-weight: 600; color: #16a34a;">${escapeHtml(returnedCount)} zurück, ${escapeHtml(stillOut)} noch aus</span>` : ''}
         </td>
         <td style="padding: 10px 12px; border-bottom: 1px solid #333; text-align: right; font-weight: 600;">
-          ${formatCurrency(totalDeposit)}
+          ${formatCurrency(totalDeposit, RECEIPT_LOCALE)}
         </td>
       </tr>
     `;
@@ -306,7 +309,7 @@ export function generateRentalPrintContent({
             ${itemsHtml}
             <tr class="total-row">
               <td colspan="3" style="text-align: right;">Gesamt Pfand:</td>
-              <td style="text-align: right; font-size: 14pt;">${formatCurrency(deposit)}</td>
+              <td style="text-align: right; font-size: 14pt;">${formatCurrency(deposit, RECEIPT_LOCALE)}</td>
             </tr>
           </tbody>
         </table>
@@ -360,7 +363,7 @@ export function generateRentalPrintContent({
       </div>
 
       <div class="footer">
-        <p>Gedruckt am ${new Date().toLocaleDateString('de-DE', { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
+        <p>Gedruckt am ${new Date().toLocaleDateString(RECEIPT_LOCALE, { day: '2-digit', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</p>
         <p>Dies ist eine Nutzerquittung und dient nur zur Information.</p>
       </div>
     </body>

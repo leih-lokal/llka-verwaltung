@@ -5,7 +5,13 @@
 
 import { tracked } from '@glimmer/tracking';
 import { addDays } from 'date-fns';
-import { dateToLocalString, toBusinessDay } from '@/lib/utils/formatting';
+import {
+	dateToLocalString,
+	formatDate,
+	localStringToDate,
+	toBusinessDay,
+} from '@/lib/utils/formatting';
+import { translate, translatedRecord } from '@/lib/i18n';
 import type {
 	EntityFilterConfig,
 	FilterConfig,
@@ -32,8 +38,24 @@ export type ListEntity =
 /** Relative date ranges offered as quick filters */
 export type DatePreset = 'today' | 'yesterday' | 'this_week' | 'last_week';
 
-/** Chip/button labels of the date presets */
-export const DATE_PRESET_LABELS: Record<DatePreset, string> = {
+export const DATE_PRESETS: readonly DatePreset[] = [
+	'today',
+	'yesterday',
+	'this_week',
+	'last_week',
+];
+
+/** Chip/button labels of the date presets, in the UI language */
+export const DATE_PRESET_LABELS = translatedRecord(
+	'filters.preset',
+	DATE_PRESETS,
+);
+
+/**
+ * German preset labels as older versions stored them inside chip labels;
+ * only used to migrate those chips (see migrateStoredFilters).
+ */
+const LEGACY_PRESET_LABELS: Record<DatePreset, string> = {
 	today: 'Heute',
 	yesterday: 'Gestern',
 	this_week: 'Diese Woche',
@@ -43,7 +65,7 @@ export const DATE_PRESET_LABELS: Record<DatePreset, string> = {
 export function isDatePreset(value: unknown): value is DatePreset {
 	return (
 		typeof value === 'string' &&
-		Object.prototype.hasOwnProperty.call(DATE_PRESET_LABELS, value)
+		(DATE_PRESETS as readonly string[]).includes(value)
 	);
 }
 
@@ -91,6 +113,60 @@ export function getDatePresetRange(
 			};
 		}
 	}
+}
+
+/** A chip without its id and label: what the label is built from */
+export type FilterSpec = Omit<ActiveFilter, 'id' | 'label'>;
+
+/**
+ * Chip label of a filter in the UI language ("Status: NICHT Gelöscht",
+ * "Ausgeliehen: Diese Woche"). Built from the field's config each time, so
+ * stored chips follow a language switch; never parse it back.
+ */
+export function chipLabel(filter: FilterSpec, config: FilterConfig): string {
+	const value = filter.value;
+	let text: string;
+	if (Array.isArray(value)) {
+		const [from, to] =
+			filter.type === 'date'
+				? // Date-only values are calendar days: parse them as
+					// local dates, not UTC, or they shift west of UTC
+					value.map((day) =>
+						formatDate(
+							localStringToDate(
+								String(day),
+							),
+						),
+					)
+				: value.map(String);
+		text = translate('filters.chip.range', { from, to });
+	} else if (filter.type === 'date' && isDatePreset(value)) {
+		text = DATE_PRESET_LABELS[value];
+	} else {
+		text =
+			config.options?.find((o) => o.value === String(value))
+				?.label ?? String(value);
+	}
+	return translate(
+		filter.exclude ? 'filters.chip.excluded' : 'filters.chip.value',
+		{ field: config.label, value: text },
+	);
+}
+
+/** Config of the field a filter works on, if the entity still offers it */
+function findFieldConfig(
+	config: EntityFilterConfig,
+	field: string,
+): FilterConfig | undefined {
+	return [
+		config.statusFilters,
+		config.categoryFilters,
+		config.dateFilters,
+		config.numericFilters,
+		config.textFilters,
+	]
+		.flatMap((group) => group ?? [])
+		.find((c) => c.field === field);
 }
 
 export function generateFilterId(
@@ -399,7 +475,7 @@ function migrateStoredFilters(
 	);
 	const presetByLabel = new Map(
 		(
-			Object.entries(DATE_PRESET_LABELS) as [
+			Object.entries(LEGACY_PRESET_LABELS) as [
 				DatePreset,
 				string,
 			][]
@@ -450,7 +526,7 @@ export interface ListFiltersOptions {
 	/** Enable localStorage persistence (default true) */
 	persist?: boolean;
 	/** Filters applied on first load, when localStorage is empty */
-	defaultFilters?: Omit<ActiveFilter, 'id'>[];
+	defaultFilters?: FilterSpec[];
 	/** See MatchOptions.getFieldValues */
 	getFieldValues?: MatchOptions['getFieldValues'];
 }
@@ -467,7 +543,30 @@ export class ListFilters {
 		this.options = options;
 		this.persist = options.persist ?? true;
 		this.storageKey = `filters_${options.entity}`;
-		this.activeFilters = this.load();
+		this.activeFilters = this.load().map((filter) =>
+			this.withLabel(filter),
+		);
+	}
+
+	/**
+	 * The filter with its chip label rebuilt in the UI language. A stored
+	 * filter whose field the list no longer offers keeps its stored label
+	 * (in the language it was saved in); default filters come without one.
+	 */
+	private withLabel<T extends FilterSpec>(
+		filter: T,
+	): T & { label: string } {
+		const fieldConfig = findFieldConfig(
+			this.options.config,
+			filter.field,
+		);
+		const stored = 'label' in filter ? String(filter.label) : '';
+		return {
+			...filter,
+			label: fieldConfig
+				? chipLabel(filter, fieldConfig)
+				: stored,
+		};
 	}
 
 	private load(): ActiveFilter[] {
@@ -483,6 +582,7 @@ export class ListFilters {
 			return (this.options.defaultFilters ?? []).map((f) => ({
 				...f,
 				id: generateFilterId(f),
+				label: '',
 			}));
 		} catch (error) {
 			console.error(
@@ -513,10 +613,13 @@ export class ListFilters {
 		return this.activeFilters.length;
 	}
 
-	addFilter = (filter: Omit<ActiveFilter, 'id'>) => {
+	addFilter = (filter: FilterSpec) => {
 		const id = generateFilterId(filter);
 		if (this.activeFilters.some((f) => f.id === id)) return;
-		this.store([...this.activeFilters, { ...filter, id }]);
+		this.store([
+			...this.activeFilters,
+			this.withLabel({ ...filter, id }),
+		]);
 	};
 
 	removeFilter = (filterId: string) => {

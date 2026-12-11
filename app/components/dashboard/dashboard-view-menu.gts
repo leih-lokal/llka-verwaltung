@@ -6,6 +6,7 @@ import Component from '@glimmer/component';
 import { service } from '@ember/service';
 import { fn, get } from '@ember/helper';
 import type { ComponentLike } from '@glint/template';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import {
 	DropdownMenu,
@@ -19,6 +20,7 @@ import type {
 	ComponentState,
 	DashboardComponent,
 } from '@/lib/dashboard/preferences';
+import { translate } from '@/lib/i18n';
 import type SettingsService from '@/services/settings';
 import AlertCircle from '~icons/lucide/circle-alert';
 import BarChart3 from '~icons/lucide/chart-column';
@@ -29,38 +31,41 @@ import StickyNote from '~icons/lucide/sticky-note';
 
 type Icon = ComponentLike<{ Element: SVGElement }>;
 
-const COMPONENT_LABELS: {
+// the section titles of the dashboard, keyed by component
+const sectionTitle = (component: DashboardComponent) =>
+	translate(`dashboard.section.${component}`);
+
+const COMPONENTS: {
 	component: DashboardComponent;
-	label: string;
 	icon: Icon;
 }[] = [
 	{
 		component: 'overdue-alert',
-		label: 'Überfällige Ausleihen',
+
 		icon: AlertCircle,
 	},
 	{
 		component: 'due-this-week',
-		label: 'Fällig diese Woche',
+
 		icon: Calendar,
 	},
 	{
 		component: 'today-activity',
-		label: 'Heutige Aktivität',
+
 		icon: BarChart3,
 	},
 	{
 		component: 'todays-reservations',
-		label: 'Heutige Reservierungen',
+
 		icon: Calendar,
 	},
 	{
 		component: 'active-rentals',
-		label: 'Aktive Ausleihen',
+
 		icon: ClipboardList,
 	},
-	{ component: 'dashboard-notes', label: 'Notizen', icon: StickyNote },
-	{ component: 'stats-chart', label: 'Statistiken', icon: BarChart3 },
+	{ component: 'dashboard-notes', icon: StickyNote },
+	{ component: 'stats-chart', icon: BarChart3 },
 ];
 
 export interface DashboardViewMenuSignature {
@@ -74,7 +79,7 @@ export class DashboardViewMenu extends Component<DashboardViewMenuSignature> {
 	@service declare settings: SettingsService;
 
 	get entries() {
-		return COMPONENT_LABELS.filter(
+		return COMPONENTS.filter(
 			(entry) =>
 				entry.component !== 'todays-reservations' ||
 				this.settings.reservations_enabled,
@@ -90,11 +95,13 @@ export class DashboardViewMenu extends Component<DashboardViewMenuSignature> {
 					{{trigger.modifiers}}
 				>
 					<Eye class="mr-2 h-4 w-4" />
-					Ansicht
+					{{t "dashboard.view.button"}}
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent @align="end" @class="w-56">
-				<DropdownMenuLabel>Dashboard Komponenten</DropdownMenuLabel>
+				<DropdownMenuLabel>{{t
+						"dashboard.view.label"
+					}}</DropdownMenuLabel>
 				<DropdownMenuSeparator />
 				{{#each
 					this.entries key="component"
@@ -113,7 +120,7 @@ export class DashboardViewMenu extends Component<DashboardViewMenuSignature> {
 						<entry.icon
 							class="mr-2 h-4 w-4"
 						/>
-						{{entry.label}}
+						{{sectionTitle entry.component}}
 					</DropdownMenuCheckboxItem>
 				{{/each}}
 			</DropdownMenuContent>

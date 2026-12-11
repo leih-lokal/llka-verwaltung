@@ -9,6 +9,7 @@ import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
 import { and, gt } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { ActiveRentalsSection } from '@/components/dashboard/active-rentals-section';
 import { CollapsibleSection } from '@/components/dashboard/collapsible-section';
 import { DashboardNotes } from '@/components/dashboard/dashboard-notes';
@@ -24,6 +25,7 @@ import { RentalDetailSheet } from '@/components/detail-sheets/rental-detail-shee
 import { ReservationDetailSheet } from '@/components/detail-sheets/reservation-detail-sheet';
 import { Button } from '@/components/ui/button';
 import { DashboardPreferences } from '@/lib/dashboard/preferences';
+import { translate } from '@/lib/i18n';
 import {
 	clearStatsCache,
 	fetchStats,
@@ -87,7 +89,9 @@ export default class DashboardPage extends Component {
 		} catch (error) {
 			if (this.gone) return;
 			console.error('Failed to load dashboard stats:', error);
-			this.toast.error('Fehler beim Laden der Statistiken');
+			this.toast.error(
+				translate('dashboard.stats-load-error'),
+			);
 		} finally {
 			if (!this.gone) this.loading = false;
 		}
@@ -169,7 +173,7 @@ export default class DashboardPage extends Component {
 		} else {
 			this.openRental(null);
 			this.toast.warning(
-				'Daten konnten nicht vorausgefüllt werden',
+				translate('rentals.list.prefill-error'),
 			);
 		}
 	};
@@ -198,7 +202,7 @@ export default class DashboardPage extends Component {
 	handleRefreshStats = () => {
 		clearStatsCache();
 		void this.loadStats();
-		this.toast.success('Statistiken werden aktualisiert...');
+		this.toast.success(translate('dashboard.stats-refreshing'));
 	};
 
 	<template>
@@ -209,9 +213,9 @@ export default class DashboardPage extends Component {
 		}}
 			<div class="container mx-auto p-6 space-y-8">
 				<div class="flex items-center justify-between">
-					<h1
-						class="text-3xl font-bold"
-					>Dashboard</h1>
+					<h1 class="text-3xl font-bold">{{t
+							"nav.dashboard"
+						}}</h1>
 					<DashboardViewMenu
 						@visibility={{visible}}
 						@onToggleVisibility={{this.preferences.toggleVisibility}}
@@ -225,7 +229,9 @@ export default class DashboardPage extends Component {
 						{{on "click" this.newRental}}
 					>
 						<Plus class="mr-2 h-4 w-4" />
-						Neue Ausleihe
+						{{t
+							"dashboard.action.new-rental"
+						}}
 					</Button>
 					{{#if
 						this.settings.reservations_enabled
@@ -242,7 +248,9 @@ export default class DashboardPage extends Component {
 							<Calendar
 								class="mr-2 h-4 w-4"
 							/>
-							Neue Reservierung
+							{{t
+								"dashboard.action.new-reservation"
+							}}
 						</Button>
 					{{/if}}
 					<Button
@@ -252,7 +260,9 @@ export default class DashboardPage extends Component {
 						{{on "click" this.newCustomer}}
 					>
 						<Users class="mr-2 h-4 w-4" />
-						Neue:r Nutzer:in
+						{{t
+							"dashboard.action.new-customer"
+						}}
 					</Button>
 					<Button
 						@variant="outline"
@@ -261,7 +271,9 @@ export default class DashboardPage extends Component {
 						{{on "click" this.newItem}}
 					>
 						<Package class="mr-2 h-4 w-4" />
-						Neuer Gegenstand
+						{{t
+							"dashboard.action.new-item"
+						}}
 					</Button>
 
 					<div
@@ -282,7 +294,9 @@ export default class DashboardPage extends Component {
 							<AlertCircle
 								class="mr-2 h-4 w-4 hover:text-white text-red-500"
 							/>
-							Überfälliges
+							{{t
+								"dashboard.action.overdue"
+							}}
 						</LinkTo>
 					</Button>
 					<Button
@@ -299,7 +313,9 @@ export default class DashboardPage extends Component {
 							<BarChart3
 								class="mr-2 h-4 w-4 hover:text-white text-red-500"
 							/>
-							Inventaranalyse
+							{{t
+								"dashboard.action.analytics"
+							}}
 						</LinkTo>
 					</Button>
 				</div>
@@ -309,7 +325,9 @@ export default class DashboardPage extends Component {
 				>
 					{{#if visible.overdue-alert}}
 						<CollapsibleSection
-							@title="Überfällige Ausleihen"
+							@title={{t
+								"dashboard.section.overdue-alert"
+							}}
 							@isCollapsed={{collapsed.overdue-alert}}
 							@onToggleCollapse={{fn
 								this.preferences.toggleCollapse
@@ -331,7 +349,9 @@ export default class DashboardPage extends Component {
 
 					{{#if visible.due-this-week}}
 						<CollapsibleSection
-							@title="Fällig diese Woche"
+							@title={{t
+								"dashboard.section.due-this-week"
+							}}
 							@isCollapsed={{collapsed.due-this-week}}
 							@onToggleCollapse={{fn
 								this.preferences.toggleCollapse
@@ -353,7 +373,9 @@ export default class DashboardPage extends Component {
 
 					{{#if visible.today-activity}}
 						<CollapsibleSection
-							@title="Heutige Aktivität"
+							@title={{t
+								"dashboard.section.today-activity"
+							}}
 							@isCollapsed={{collapsed.today-activity}}
 							@onToggleCollapse={{fn
 								this.preferences.toggleCollapse
@@ -384,7 +406,9 @@ export default class DashboardPage extends Component {
 							)
 						}}
 							<CollapsibleSection
-								@title="Heutige Reservierungen"
+								@title={{t
+									"dashboard.section.todays-reservations"
+								}}
 								@isCollapsed={{collapsed.todays-reservations}}
 								@onToggleCollapse={{fn
 									this.preferences.toggleCollapse
@@ -414,7 +438,9 @@ export default class DashboardPage extends Component {
 											<Printer
 												class="h-4 w-4 mr-2"
 											/>
-											Drucken
+											{{t
+												"common.print"
+											}}
 										</Button>
 									{{/if}}
 								</:headerActions>
@@ -430,7 +456,9 @@ export default class DashboardPage extends Component {
 
 						{{#if visible.active-rentals}}
 							<CollapsibleSection
-								@title="Aktive Ausleihen"
+								@title={{t
+									"dashboard.section.active-rentals"
+								}}
 								@isCollapsed={{collapsed.active-rentals}}
 								@onToggleCollapse={{fn
 									this.preferences.toggleCollapse
@@ -454,7 +482,9 @@ export default class DashboardPage extends Component {
 					<div class="space-y-6">
 						{{#if visible.dashboard-notes}}
 							<CollapsibleSection
-								@title="Notizen"
+								@title={{t
+									"dashboard.section.dashboard-notes"
+								}}
 								@isCollapsed={{collapsed.dashboard-notes}}
 								@onToggleCollapse={{fn
 									this.preferences.toggleCollapse
@@ -477,7 +507,9 @@ export default class DashboardPage extends Component {
 										<Plus
 											class="mr-1 h-4 w-4"
 										/>
-										Neu
+										{{t
+											"common.new"
+										}}
 									</Button>
 								</:headerActions>
 								<:default>
@@ -490,7 +522,9 @@ export default class DashboardPage extends Component {
 
 						{{#if visible.stats-chart}}
 							<CollapsibleSection
-								@title="Statistiken"
+								@title={{t
+									"dashboard.section.stats-chart"
+								}}
 								@isCollapsed={{collapsed.stats-chart}}
 								@onToggleCollapse={{fn
 									this.preferences.toggleCollapse
@@ -507,7 +541,9 @@ export default class DashboardPage extends Component {
 										@variant="ghost"
 										@size="icon"
 										@class="h-8 w-8"
-										title="Statistiken aktualisieren"
+										title={{t
+											"dashboard.stats-refresh"
+										}}
 										{{on
 											"click"
 											this.handleRefreshStats

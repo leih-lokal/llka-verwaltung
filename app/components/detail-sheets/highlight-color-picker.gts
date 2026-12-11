@@ -9,6 +9,7 @@ import Component from '@glimmer/component';
 import type { TOC } from '@ember/component/template-only';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import {
 	HIGHLIGHT_COLORS,
 	HIGHLIGHT_COLOR_CLASSES,
@@ -137,8 +138,8 @@ export class HighlightColorPicker extends Component<HighlightColorPickerSignatur
 					"checked"
 				}}
 				tabindex={{if this.current "-1" "0"}}
-				aria-label="Keine Markierung"
-				title="Keine Markierung"
+				aria-label={{t "highlight.none"}}
+				title={{t "highlight.none"}}
 				class={{this.noneClass}}
 				{{on "click" (fn @onChange "")}}
 			>

@@ -1,4 +1,5 @@
 import Component from '@glimmer/component';
+import { translate } from '@/lib/i18n';
 import { registerDestructor } from '@ember/destroyable';
 import type Owner from '@ember/owner';
 import { service } from '@ember/service';
@@ -38,11 +39,12 @@ export default class RealtimeStatus extends Component {
 		if (state === ConnectionState.Error) {
 			this.replace({
 				type: 'error',
-				message: 'Echtzeit-Verbindung unterbrochen',
+				message: translate('realtime.lost'),
 				description:
-					error || 'Keine Verbindung zum Server',
+					error ||
+					translate('realtime.no-server'),
 				action: {
-					label: 'Neu verbinden',
+					label: translate('realtime.reconnect'),
 					onClick: requestRealtimeReconnect,
 				},
 				sticky: true,
@@ -50,9 +52,8 @@ export default class RealtimeStatus extends Component {
 		} else if (state === ConnectionState.Disconnected) {
 			this.replace({
 				type: 'warning',
-				message: 'Verbindung getrennt',
-				description:
-					'Echtzeit-Updates sind deaktiviert',
+				message: translate('realtime.disconnected'),
+				description: translate('realtime.disabled'),
 				timeout: 5000,
 			});
 		} else if (state === ConnectionState.Connected) {

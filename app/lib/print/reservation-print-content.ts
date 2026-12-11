@@ -4,7 +4,7 @@
  * Follows print standards: no fills, borders/outlines only, proper margins
  */
 
-import { formatDate } from '@/lib/utils/formatting';
+import { formatDate, RECEIPT_LOCALE } from '@/lib/utils/formatting';
 import { escapeHtml } from '@/lib/utils/html-escape';
 import type { ReservationExpanded } from '@/types';
 
@@ -14,7 +14,8 @@ import type { ReservationExpanded } from '@/types';
 export function generateReservationPrintContent(
 	reservations: ReservationExpanded[],
 ): string {
-	const today = formatDate(new Date());
+	// The checklist is German whatever the UI language, like the receipts
+	const today = formatDate(new Date(), undefined, RECEIPT_LOCALE);
 
 	// Generate HTML for each reservation - compact single-line format
 	const reservationsHtml = reservations
@@ -67,7 +68,7 @@ export function generateReservationPrintContent(
 			? '<p style="color: #6b7280;">Keine Reservierungen für heute geplant.</p>'
 			: '';
 
-	const printTimestamp = new Date().toLocaleString('de-DE', {
+	const printTimestamp = new Date().toLocaleString(RECEIPT_LOCALE, {
 		day: '2-digit',
 		month: '2-digit',
 		year: 'numeric',

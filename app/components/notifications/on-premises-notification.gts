@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking';
 import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import type Owner from '@ember/owner';
 import type RouterService from '@ember/routing/router-service';
 import { service } from '@ember/service';
@@ -160,19 +161,23 @@ export default class OnPremisesNotification extends Component {
 									<div>
 										<h3
 											class="font-bold text-lg"
-										>Abholung
-											vor
-											Ort!</h3>
+										>{{t
+												"on-premises.title"
+											}}</h3>
 										<p
 											class="text-sm text-white/90"
-										>Terminal-Reservierung</p>
+										>{{t
+												"on-premises.subtitle"
+											}}</p>
 									</div>
 								</div>
 								<Button
 									@variant="ghost"
 									@size="sm"
 									@class="h-8 w-8 p-0 text-white hover:bg-white/20 -mt-1 -mr-1"
-									aria-label="Benachrichtigung schließen"
+									aria-label={{t
+										"on-premises.dismiss"
+									}}
 									{{on
 										"click"
 										(fn
@@ -197,7 +202,9 @@ export default class OnPremisesNotification extends Component {
 									>
 										<p
 											class="text-xs font-medium text-gray-600 mb-1"
-										>ABHOLCODE</p>
+										>{{t
+												"on-premises.otp"
+											}}</p>
 										<p
 											class="text-4xl font-bold font-mono tracking-widest text-gray-900"
 										>
@@ -236,7 +243,9 @@ export default class OnPremisesNotification extends Component {
 										<Badge
 											@class="bg-yellow-400 text-yellow-900 border-0"
 										>
-											Neunutzer
+											{{t
+												"on-premises.new-customer"
+											}}
 										</Badge>
 									{{/if}}
 								</div>
@@ -248,7 +257,9 @@ export default class OnPremisesNotification extends Component {
 										class="h-4 w-4 flex-shrink-0"
 									/>
 									<span
-									>Abholung:
+									>{{t
+											"on-premises.pickup"
+										}}
 										{{formatDateTime
 											notification.pickup
 										}}</span>
@@ -270,8 +281,10 @@ export default class OnPremisesNotification extends Component {
 										<p
 											class="text-sm font-semibold"
 										>
-											Gegenstände
-											({{notification.expand.items.length}})
+											{{t
+												"on-premises.items"
+												count=notification.expand.items.length
+											}}
 										</p>
 									</div>
 									<div
@@ -324,8 +337,9 @@ export default class OnPremisesNotification extends Component {
 										)
 									}}
 								>
-									Details
-									anzeigen
+									{{t
+										"on-premises.details"
+									}}
 								</Button>
 							</div>
 						</div>

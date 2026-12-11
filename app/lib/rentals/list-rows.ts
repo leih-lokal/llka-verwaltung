@@ -7,6 +7,7 @@ import { calculateRentalStatus, formatDate } from '@/lib/utils/formatting';
 import { getCopyCount } from '@/lib/utils/instance-data';
 import { getReturnedCopyCount } from '@/lib/utils/partial-returns';
 import { RentalStatus, type RentalExpanded } from '@/types';
+import { translate } from '@/lib/i18n';
 
 /** A rental with the values the rentals list derives from it */
 export function buildRentalRow(rental: RentalExpanded) {
@@ -26,8 +27,14 @@ export function buildRentalRow(rental: RentalExpanded) {
 		statusLabel: getRentalStatusLabel(status),
 		isActive: status === RentalStatus.Active,
 		openLabel: customer
-			? `Ausleihe von ${customerIid} ${customer.firstname} ${customer.lastname} vom ${formatDate(rental.rented_on)} öffnen`
-			: `Ausleihe vom ${formatDate(rental.rented_on)} öffnen`,
+			? translate('rentals.list.open-row', {
+					iid: customerIid,
+					name: `${customer.firstname} ${customer.lastname}`,
+					date: formatDate(rental.rented_on),
+				})
+			: translate('rentals.list.open-row-no-customer', {
+					date: formatDate(rental.rented_on),
+				}),
 		items: (rental.expand?.items ?? []).map((item) => {
 			const copyCount = getCopyCount(
 				rental.requested_copies,

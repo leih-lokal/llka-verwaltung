@@ -36,6 +36,7 @@ import { FormattedId } from '@/components/ui/formatted-id';
 import {
 	formatDate,
 	formatCurrency,
+	formatEuroOrDash,
 	calculateRentalStatus,
 	dateToLocalString,
 } from '@/lib/utils/formatting';
@@ -65,6 +66,7 @@ import type {
 import { DEFAULT_IMAGE_COMPRESSION, ItemStatus } from '@/types';
 import type SettingsService from '@/services/settings';
 import type RouterService from '@ember/routing/router-service';
+import { t } from 'ember-intl';
 import type ToastService from '@/services/toast';
 import { RentalDetailSheet } from './rental-detail-sheet';
 import { FormHelpPanel, HelpCollapsed } from './form-help-panel';
@@ -80,7 +82,7 @@ import Tag from '~icons/lucide/tag';
 import Trash2Icon from '~icons/lucide/trash-2';
 import UploadIcon from '~icons/lucide/upload';
 import XIcon from '~icons/lucide/x';
-import { currentLocale } from '@/lib/i18n';
+import { currentLocale, translate } from '@/lib/i18n';
 
 export interface ItemDetailSheetSignature {
 	Args: {
@@ -271,7 +273,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 
 	get msrpText() {
 		const msrp = this.args.item?.msrp;
-		return msrp && msrp > 0 ? `${msrp} €` : '—';
+		return formatEuroOrDash(msrp ?? 0);
 	}
 
 	get addedOnDate() {
@@ -359,7 +361,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 				// No fallback iid: after a failed request any guess is likely taken
 				console.error('Error fetching next IID:', err);
 				this.toast.error(
-					'Nächste freie ID konnte nicht geladen werden. Bitte ID manuell eintragen.',
+					translate(
+						'items.sheet.toast.next-iid-error',
+					),
 				);
 			});
 	}
@@ -484,7 +488,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 		} catch (err) {
 			console.error('Image compression failed', err);
 			this.toast.error(
-				'Bildkomprimierung fehlgeschlagen, Bilder werden unverändert übernommen',
+				translate('items.sheet.toast.compress-error'),
 			);
 		}
 		if (this.isGone || loadId !== this.loadId) return;
@@ -556,7 +560,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 					.create<Item>(formData);
 				if (this.isGone) return;
 				this.toast.success(
-					'Artikel erfolgreich erstellt',
+					translate('items.sheet.toast.created'),
 				);
 				this.existingImages = [];
 				this.clearNewImages();
@@ -570,7 +574,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 					.update<Item>(item.id, formData);
 				if (this.isGone) return;
 				this.toast.success(
-					'Artikel erfolgreich aktualisiert',
+					translate('items.sheet.toast.updated'),
 				);
 				this.initialValues = this.values;
 				this.args.onSave?.(saved);
@@ -579,7 +583,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 			}
 		} catch (err) {
 			console.error('Error saving item:', err);
-			this.toast.error('Fehler beim Speichern des Artikels');
+			this.toast.error(
+				translate('items.sheet.toast.save-error'),
+			);
 		} finally {
 			this.isSaving = false;
 			if (!this.isGone) this.isLoading = false;
@@ -617,13 +623,17 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 		try {
 			await collections.items().delete(item.id);
 			if (this.isGone) return;
-			this.toast.success('Artikel erfolgreich gelöscht');
+			this.toast.success(
+				translate('items.sheet.toast.deleted'),
+			);
 			this.showDeleteDialog = false;
 			this.args.onSave?.(item);
 			this.args.onOpenChange(false);
 		} catch (err) {
 			console.error('Error deleting item:', err);
-			this.toast.error('Fehler beim Löschen des Artikels');
+			this.toast.error(
+				translate('items.sheet.toast.delete-error'),
+			);
 		} finally {
 			if (!this.isGone) this.isLoading = false;
 		}
@@ -655,7 +665,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 
 	handleRentalSaved = () => {
 		this.isRentalSheetOpen = false;
-		this.toast.success('Ausleihe erfolgreich erstellt');
+		this.toast.success(
+			translate('items.sheet.toast.rental-created'),
+		);
 	};
 
 	<template>
@@ -699,7 +711,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									>
 										{{if
 											this.isNewItem
-											"Neuer Artikel"
+											(t
+												"items.sheet.new-title"
+											)
 											@item.name
 										}}
 									</SheetTitle>
@@ -718,7 +732,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 												<ShieldAlertIcon
 													class="size-3"
 												/>
-												Geschützt
+												{{t
+													"items.sheet.protected"
+												}}
 											</Badge>
 										{{/if}}
 										<Badge
@@ -780,7 +796,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 								>
 									<div
 										class="text-sm font-medium text-muted-foreground mb-1"
-									>Ausleihungen</div>
+									>{{t
+											"items.sheet.stats.rentals"
+										}}</div>
 									<div
 										class="text-2xl font-bold"
 									>
@@ -792,8 +810,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 								>
 									<div
 										class="text-sm font-medium text-muted-foreground mb-1"
-									>Aktuell
-										ausgeliehen</div>
+									>{{t
+											"items.sheet.stats.active"
+										}}</div>
 									<div
 										class="text-2xl font-bold"
 									>
@@ -805,7 +824,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 								>
 									<div
 										class="text-sm font-medium text-muted-foreground mb-1"
-									>Kaution</div>
+									>{{t
+											"items.sheet.stats.deposit"
+										}}</div>
 									<div
 										class="text-2xl font-bold"
 									>
@@ -838,7 +859,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 								>
 									<h3
 										class="font-semibold text-lg"
-									>Basisdaten</h3>
+									>{{t
+											"items.sheet.section.basic"
+										}}</h3>
 								</div>
 								<div
 									class="space-y-4"
@@ -846,8 +869,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div>
 										<Label
 											@for="iid"
-										>ID
-											*</Label>
+										>{{t
+												"items.field.iid"
+											}}</Label>
 										<Input
 											id="iid"
 											@type="number"
@@ -884,8 +908,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div>
 										<Label
 											@for="name"
-										>Name
-											*</Label>
+										>{{t
+												"items.field.name"
+											}}</Label>
 										<Input
 											id="name"
 											@class="mt-1"
@@ -925,7 +950,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										>
 											<Label
 												@for="brand"
-											>Marke</Label>
+											>{{t
+													"items.field.brand"
+												}}</Label>
 											<Input
 												id="brand"
 												@class="mt-1"
@@ -944,7 +971,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										>
 											<Label
 												@for="model"
-											>Modell</Label>
+											>{{t
+													"items.field.model"
+												}}</Label>
 											<Input
 												id="model"
 												@class="mt-1"
@@ -963,7 +992,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div>
 										<Label
 											@for="description"
-										>Beschreibung</Label>
+										>{{t
+												"items.field.description"
+											}}</Label>
 										<Textarea
 											id="description"
 											@class="mt-1"
@@ -982,8 +1013,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div>
 										<Label
 											id="item-category-label"
-										>Kategorien
-											*</Label>
+										>{{t
+												"items.field.categories"
+											}}</Label>
 										<div
 											role="group"
 											aria-labelledby="item-category-label"
@@ -1025,9 +1057,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										>
 											<Label
 												@for="deposit"
-											>Kaution
-												(€)
-												*</Label>
+											>{{t
+													"items.field.deposit"
+												}}</Label>
 											<Input
 												id="deposit"
 												@type="number"
@@ -1066,8 +1098,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										>
 											<Label
 												@for="msrp"
-											>UVP
-												(€)</Label>
+											>{{t
+													"items.field.msrp"
+												}}</Label>
 											<Input
 												id="msrp"
 												@type="number"
@@ -1110,8 +1143,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										>
 											<Label
 												@for="copies"
-											>Anzahl
-												*</Label>
+											>{{t
+													"items.field.copies"
+												}}</Label>
 											<Input
 												id="copies"
 												@type="number"
@@ -1149,7 +1183,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										>
 											<Label
 												@for="parts"
-											>Teile</Label>
+											>{{t
+													"items.field.parts"
+												}}</Label>
 											<Input
 												id="parts"
 												@type="number"
@@ -1187,8 +1223,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div>
 										<Label
 											@for="status"
-										>Status
-											*</Label>
+										>{{t
+												"items.field.status"
+											}}</Label>
 										<select
 											id="status"
 											class={{SELECT_CLASS}}
@@ -1225,7 +1262,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 								>
 									<h3
 										class="font-semibold text-lg"
-									>Bilder</h3>
+									>{{t
+											"items.sheet.section.images"
+										}}</h3>
 								</div>
 
 								<div
@@ -1262,7 +1301,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 													<button
 														type="button"
 														class={{REMOVE_IMAGE_CLASS}}
-														aria-label="Bild entfernen"
+														aria-label={{t
+															"items.sheet.images.remove"
+														}}
 														{{on
 															"click"
 															(fn
@@ -1290,14 +1331,18 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 													>
 														<img
 															src={{image.url}}
-															alt="Neues Bild"
+															alt={{t
+																"items.sheet.images.new-alt"
+															}}
 															class="w-full h-full object-cover"
 														/>
 													</div>
 													<button
 														type="button"
 														class={{REMOVE_IMAGE_CLASS}}
-														aria-label="Bild entfernen"
+														aria-label={{t
+															"items.sheet.images.remove"
+														}}
 														{{on
 															"click"
 															(fn
@@ -1313,7 +1358,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 													<div
 														class="absolute bottom-2 left-2 px-2 py-1 rounded bg-primary text-primary-foreground text-xs font-medium"
 													>
-														Neu
+														{{t
+															"common.new"
+														}}
 													</div>
 												</div>
 											{{/each}}
@@ -1327,8 +1374,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 											/>
 											<p
 												class="text-sm text-muted-foreground"
-											>Keine
-												Bilder</p>
+											>{{t
+													"items.sheet.images.empty"
+												}}</p>
 										</div>
 									{{/if}}
 
@@ -1354,18 +1402,16 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 											<UploadIcon
 												class="size-4 mr-2"
 											/>
-											Bilder
-											hochladen
+											{{t
+												"items.sheet.images.upload"
+											}}
 										</Button>
 										<p
 											class="text-xs text-muted-foreground mt-2"
 										>
-											Sie
-											können
-											mehrere
-											Bilder
-											gleichzeitig
-											auswählen
+											{{t
+												"items.sheet.images.hint"
+											}}
 										</p>
 									</div>
 								</div>
@@ -1379,7 +1425,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 								>
 									<h3
 										class="font-semibold text-lg"
-									>Details</h3>
+									>{{t
+											"items.sheet.section.details"
+										}}</h3>
 								</div>
 								<div
 									class="grid grid-cols-2 gap-4"
@@ -1389,11 +1437,15 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									>
 										<Label
 											@for="synonyms"
-										>Synonyme</Label>
+										>{{t
+												"items.field.synonyms"
+											}}</Label>
 										<Input
 											id="synonyms"
 											@class="mt-1"
-											placeholder="Komma-getrennt"
+											placeholder={{t
+												"items.sheet.synonyms-placeholder"
+											}}
 											value={{this.values.synonyms}}
 											{{on
 												"input"
@@ -1408,7 +1460,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div>
 										<Label
 											@for="packaging"
-										>Verpackung</Label>
+										>{{t
+												"items.field.packaging"
+											}}</Label>
 										<Textarea
 											id="packaging"
 											@class="mt-1"
@@ -1427,7 +1481,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div>
 										<Label
 											@for="manual"
-										>Anleitung</Label>
+										>{{t
+												"items.field.manual"
+											}}</Label>
 										<Textarea
 											id="manual"
 											@class="mt-1"
@@ -1453,8 +1509,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 								>
 									<h3
 										class="font-semibold text-lg"
-									>Zusätzliche
-										Informationen</h3>
+									>{{t
+											"items.sheet.section.additional"
+										}}</h3>
 								</div>
 								<div
 									class="grid grid-cols-2 gap-4"
@@ -1462,8 +1519,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div>
 										<Label
 											@for="added_on"
-										>Hinzugefügt
-											am</Label>
+										>{{t
+												"items.field.added-on"
+											}}</Label>
 										<div
 											class="relative mt-1"
 										>
@@ -1471,7 +1529,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 												id="added_on"
 												@class="bg-background pr-10 cursor-pointer"
 												value={{this.addedOnText}}
-												placeholder="Datum auswählen..."
+												placeholder={{t
+													"items.sheet.choose-date-placeholder"
+												}}
 												readonly
 												{{on
 													"click"
@@ -1496,8 +1556,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 														/>
 														<span
 															class="sr-only"
-														>Datum
-															auswählen</span>
+														>{{t
+																"items.sheet.choose-date"
+															}}</span>
 													</Button>
 												</PopoverTrigger>
 												<PopoverContent
@@ -1544,25 +1605,17 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 												<ShieldAlertIcon
 													class="size-4 text-destructive"
 												/>
-												Geschützter
-												Artikel
-												(keine
-												Reservierung
-												möglich)
+												{{t
+													"items.field.protected"
+												}}
 											</Label>
 										</div>
 										<p
 											class="text-xs text-muted-foreground mt-1 ml-6"
 										>
-											Geschützte
-											Artikel
-											können
-											nicht
-											über
-											das
-											Reservierungssystem
-											reserviert
-											werden.
+											{{t
+												"items.sheet.protected-hint"
+											}}
 										</p>
 									</div>
 
@@ -1572,7 +1625,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										<Label
 											id="item-highlight-color-label"
 											@class="mb-2 block"
-										>Markierungsfarbe</Label>
+										>{{t
+												"items.field.highlight-color"
+											}}</Label>
 										<HighlightColorPicker
 											@value={{this.values.highlight_color}}
 											@onChange={{this.setHighlightColor}}
@@ -1587,8 +1642,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									>
 										<Label
 											@for="internal_note"
-										>Interne
-											Notiz</Label>
+										>{{t
+												"items.field.internal-note"
+											}}</Label>
 										<Textarea
 											id="internal_note"
 											@class="mt-1"
@@ -1617,7 +1673,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									>
 										<h3
 											class="font-semibold text-lg"
-										>Leihverlauf</h3>
+										>{{t
+												"items.sheet.history.title"
+											}}</h3>
 									</div>
 									{{#if
 										this.isLoadingHistory
@@ -1646,19 +1704,29 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 													>
 														<th
 															class="px-4 py-3 text-left font-semibold"
-														>Nutzer</th>
+														>{{t
+																"items.sheet.history.customer"
+															}}</th>
 														<th
 															class="px-4 py-3 text-left font-semibold"
-														>Ausgeliehen</th>
+														>{{t
+																"items.sheet.history.rented-on"
+															}}</th>
 														<th
 															class="px-4 py-3 text-left font-semibold"
-														>Erwartet</th>
+														>{{t
+																"items.sheet.history.expected-on"
+															}}</th>
 														<th
 															class="px-4 py-3 text-left font-semibold"
-														>Zurückgegeben</th>
+														>{{t
+																"items.sheet.history.returned-on"
+															}}</th>
 														<th
 															class="px-4 py-3 text-left font-semibold"
-														>Status</th>
+														>{{t
+																"items.sheet.history.status"
+															}}</th>
 													</tr>
 												</thead>
 												<tbody
@@ -1729,8 +1797,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										<p
 											class="text-sm text-muted-foreground py-4 text-center bg-muted/30 rounded-md"
 										>
-											Keine
-											Leihvorgänge
+											{{t
+												"items.sheet.history.empty"
+											}}
 										</p>
 									{{/if}}
 								</section>
@@ -1748,7 +1817,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										<div
 											class={{CARD_LABEL_CLASS}}
 										>
-											Beschreibung
+											{{t
+												"items.field.description"
+											}}
 										</div>
 										<p
 											class="text-base whitespace-pre-wrap"
@@ -1766,7 +1837,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div
 										class={{CARD_LABEL_CLASS}}
 									>
-										Kategorien
+										{{t
+											"items.sheet.view.categories"
+										}}
 									</div>
 									<div
 										class="flex flex-wrap gap-1.5"
@@ -1786,7 +1859,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										{{else}}
 											<span
 												class="text-base text-muted-foreground"
-											>Keine</span>
+											>{{t
+													"common.none"
+												}}</span>
 										{{/each}}
 									</div>
 								</div>
@@ -1797,8 +1872,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div
 										class={{CARD_LABEL_CLASS}}
 									>
-										Anzahl
-										Exemplare
+										{{t
+											"items.sheet.view.copies"
+										}}
 									</div>
 									<p
 										class="text-2xl font-bold"
@@ -1815,7 +1891,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div
 										class={{CARD_LABEL_CLASS}}
 									>
-										Teile
+										{{t
+											"items.field.parts"
+										}}
 									</div>
 									<p
 										class="text-2xl font-bold"
@@ -1830,8 +1908,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div
 										class={{CARD_LABEL_CLASS}}
 									>
-										Hinzugefügt
-										am
+										{{t
+											"items.field.added-on"
+										}}
 									</div>
 									<p
 										class="text-base font-semibold"
@@ -1852,7 +1931,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div
 										class={{CARD_LABEL_CLASS}}
 									>
-										UVP
+										{{t
+											"items.sheet.view.msrp"
+										}}
 									</div>
 									<p
 										class="text-base font-semibold"
@@ -1870,7 +1951,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										<div
 											class={{CARD_LABEL_CLASS}}
 										>
-											Synonyme
+											{{t
+												"items.field.synonyms"
+											}}
 										</div>
 										<p
 											class="text-base"
@@ -1893,8 +1976,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										<div
 											class="text-xs font-medium text-muted-foreground uppercase tracking-wide"
 										>
-											Weitere
-											Details
+											{{t
+												"items.sheet.view.further"
+											}}
 										</div>
 
 										{{#if
@@ -1905,7 +1989,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 												<div
 													class="text-xs font-medium text-muted-foreground mb-1"
 												>
-													Verpackung
+													{{t
+														"items.field.packaging"
+													}}
 												</div>
 												<p
 													class="text-base whitespace-pre-wrap"
@@ -1921,7 +2007,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 												<div
 													class="text-xs font-medium text-muted-foreground mb-1"
 												>
-													Anleitung
+													{{t
+														"items.field.manual"
+													}}
 												</div>
 												<p
 													class="text-base whitespace-pre-wrap"
@@ -1937,8 +2025,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 												<div
 													class="text-xs font-medium text-muted-foreground mb-1"
 												>
-													Interne
-													Notiz
+													{{t
+														"items.field.internal-note"
+													}}
 												</div>
 												<p
 													class="text-base whitespace-pre-wrap"
@@ -1956,7 +2045,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div
 										class="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3"
 									>
-										Bilder
+										{{t
+											"items.sheet.section.images"
+										}}
 									</div>
 									<div
 										class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"
@@ -1992,7 +2083,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<div
 										class="text-sm font-medium text-muted-foreground uppercase tracking-wide mb-3"
 									>
-										Ausleihhistorie
+										{{t
+											"items.sheet.view.history"
+										}}
 									</div>
 									<div
 										class="border rounded-lg overflow-hidden"
@@ -2008,17 +2101,23 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 													<th
 														class={{VIEW_TH_CLASS}}
 													>
-														Nutzer
+														{{t
+															"items.sheet.history.customer"
+														}}
 													</th>
 													<th
 														class={{VIEW_TH_CLASS}}
 													>
-														Ausgeliehen
+														{{t
+															"items.sheet.history.rented-on"
+														}}
 													</th>
 													<th
 														class={{VIEW_TH_CLASS}}
 													>
-														Status
+														{{t
+															"items.sheet.history.status"
+														}}
 													</th>
 												</tr>
 											</thead>
@@ -2082,11 +2181,10 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 										<p
 											class="text-xs text-muted-foreground mt-2"
 										>
-											Zeige
-											5
-											von
-											{{this.rentals.length}}
-											Ausleihungen
+											{{t
+												"items.sheet.view.history-limited"
+												count=this.rentals.length
+											}}
 										</p>
 									{{/if}}
 								</section>
@@ -2110,7 +2208,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 							<XIcon
 								class="size-4 mr-2"
 							/>
-							Abbrechen
+							{{t "common.cancel"}}
 						</Button>
 						<Button
 							@type="submit"
@@ -2125,8 +2223,12 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 							/>
 							{{if
 								this.isLoading
-								"Speichern..."
-								"Speichern"
+								(t
+									"common.saving"
+								)
+								(t
+									"common.save"
+								)
 							}}
 						</Button>
 					</SheetFooter>
@@ -2148,7 +2250,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<XIcon
 										class="size-4 mr-2"
 									/>
-									Schließen
+									{{t
+										"common.close"
+									}}
 								</Button>
 								<Button
 									@variant="destructive"
@@ -2164,7 +2268,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<Trash2Icon
 										class="size-4 mr-2"
 									/>
-									Löschen
+									{{t
+										"common.delete"
+									}}
 								</Button>
 							</div>
 							<div class="flex gap-2">
@@ -2178,16 +2284,21 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<Tag
 										class="size-4 mr-2"
 									/>
-									Etikett
-									drucken
+									{{t
+										"items.sheet.print-label"
+									}}
 								</Button>
 								<Button
 									@variant="default"
 									@disabled={{this.notInStock}}
 									title={{if
 										this.notInStock
-										"Artikel ist nicht verfügbar"
-										"Ausleihen"
+										(t
+											"items.sheet.not-available"
+										)
+										(t
+											"items.sheet.rent"
+										)
 									}}
 									{{on
 										"click"
@@ -2200,7 +2311,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<PlusCircleIcon
 										class="size-4 mr-2"
 									/>
-									Ausleihen
+									{{t
+										"items.sheet.rent"
+									}}
 								</Button>
 								<Button
 									@variant="outline"
@@ -2212,7 +2325,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 									<PencilIcon
 										class="size-4 mr-2"
 									/>
-									Bearbeiten
+									{{t
+										"common.edit"
+									}}
 								</Button>
 							</div>
 						</div>
@@ -2240,11 +2355,13 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 		>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Änderungen verwerfen?</DialogTitle>
+					<DialogTitle>{{t
+							"items.sheet.discard.title"
+						}}</DialogTitle>
 					<DialogDescription>
-						Sie haben ungespeicherte
-						Änderungen. Möchten Sie diese
-						wirklich verwerfen?
+						{{t
+							"items.sheet.discard.description"
+						}}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
@@ -2258,7 +2375,7 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 							)
 						}}
 					>
-						Zurück
+						{{t "common.back"}}
 					</Button>
 					<Button
 						@variant="destructive"
@@ -2267,7 +2384,9 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 							this.handleConfirmCancel
 						}}
 					>
-						Verwerfen
+						{{t
+							"items.sheet.discard.confirm"
+						}}
 					</Button>
 				</DialogFooter>
 			</DialogContent>
@@ -2279,12 +2398,13 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 		>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Artikel löschen?</DialogTitle>
+					<DialogTitle>{{t
+							"items.sheet.delete.title"
+						}}</DialogTitle>
 					<DialogDescription>
-						Möchten Sie diesen Artikel
-						wirklich löschen? Diese Aktion
-						kann nicht rückgängig gemacht
-						werden.
+						{{t
+							"items.sheet.delete.description"
+						}}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
@@ -2298,14 +2418,14 @@ class ItemDetailSheet extends Component<ItemDetailSheetSignature> {
 							)
 						}}
 					>
-						Abbrechen
+						{{t "common.cancel"}}
 					</Button>
 					<Button
 						@variant="destructive"
 						@disabled={{this.isLoading}}
 						{{on "click" this.handleDelete}}
 					>
-						Löschen
+						{{t "common.delete"}}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

@@ -1,3 +1,4 @@
+import { translate } from '@/lib/i18n';
 import { dateToLocalString, toBusinessDay } from '@/lib/utils/formatting';
 import type { GermanCategory, HighlightColor, Item, ItemStatus } from '@/types';
 
@@ -111,34 +112,34 @@ function numberError(text: string, rule: NumberRule): string | undefined {
 export function validateItemForm(values: ItemFormValues): ItemFormErrors {
 	const errors: ItemFormErrors = {
 		iid: numberError(values.iid, {
-			required: 'ID ist erforderlich',
+			required: translate('items.validation.iid-required'),
 			int: true,
 			min: 1,
-			minMessage: 'ID muss mindestens 1 sein',
+			minMessage: translate('items.validation.iid-min'),
 		}),
 		name:
 			values.name.length < 1
-				? 'Name ist erforderlich'
+				? translate('items.validation.name-required')
 				: undefined,
 		deposit: numberError(values.deposit, {
 			required: true,
 			min: 0,
-			minMessage: 'Kaution muss positiv sein',
+			minMessage: translate('items.validation.deposit-min'),
 		}),
 		msrp: numberError(values.msrp, {
 			min: 0,
-			minMessage: 'UVP muss positiv sein',
+			minMessage: translate('items.validation.msrp-min'),
 		}),
 		copies: numberError(values.copies, {
 			required: true,
 			int: true,
 			min: 1,
-			minMessage: 'Anzahl muss mindestens 1 sein',
+			minMessage: translate('items.validation.copies-min'),
 		}),
 		parts: numberError(values.parts, {
 			int: true,
 			min: 0,
-			minMessage: 'Teile muss positiv sein',
+			minMessage: translate('items.validation.parts-min'),
 		}),
 	};
 	for (const key of Object.keys(errors) as (keyof ItemFormValues)[]) {

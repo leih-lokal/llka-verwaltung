@@ -1,6 +1,7 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Input } from '@/components/ui/input';
@@ -76,7 +77,9 @@ class DateField extends Component<DateFieldSignature> {
 			<Input
 				id={{@id}}
 				value={{this.display}}
-				placeholder="Tag auswählen..."
+				placeholder={{t
+					"rentals.picker.date-placeholder"
+				}}
 				@class="bg-background pr-10 cursor-pointer"
 				readonly
 				{{on "click" this.show}}
@@ -95,8 +98,9 @@ class DateField extends Component<DateFieldSignature> {
 						<CalendarIcon
 							class="size-3.5"
 						/>
-						<span class="sr-only">Datum
-							auswählen</span>
+						<span class="sr-only">{{t
+								"rentals.picker.choose-date"
+							}}</span>
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent

@@ -5,6 +5,7 @@
 
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
@@ -146,9 +147,9 @@ class PickerBody extends Component<PickerBodySignature> {
 		<Command>
 			{{#if @maxCopies}}
 				<div class="p-3 border-b space-y-1.5">
-					<Label
-						@class="text-xs font-medium"
-					>Anzahl</Label>
+					<Label @class="text-xs font-medium">{{t
+							"bookings.form.quantity"
+						}}</Label>
 					<div class="flex items-center gap-2">
 						<Input
 							@type="number"
@@ -164,31 +165,35 @@ class PickerBody extends Component<PickerBodySignature> {
 						<span
 							class="text-xs text-muted-foreground"
 						>
-							von
-							{{@maxCopies}}
+							{{t
+								"bookings.form.of"
+								count=@maxCopies
+							}}
 						</span>
 					</div>
 				</div>
 			{{/if}}
 			<CommandInput
-				@placeholder="Nutzer:in suchen (Name, Nr)..."
+				@placeholder={{t "bookings.picker.search"}}
 				{{on "input" this.setSearch}}
 			/>
 			<CommandList>
 				{{#if this.isSearching}}
 					<div
 						class="py-6 text-center text-sm"
-					>Suche...</div>
+					>{{t "bookings.picker.searching"}}</div>
 				{{else if this.notFound}}
-					<CommandEmpty>Kein/e Nutzer:in gefunden.</CommandEmpty>
+					<CommandEmpty>{{t
+							"bookings.picker.not-found"
+						}}</CommandEmpty>
 				{{else if this.results.length}}
 					<div
 						class={{COMMAND_GROUP_CLASS}}
 						data-slot="command-group"
 						{{selectFirstItem this.results}}
-					><div
-							data-cmdk-group-heading
-						>Nutzer:innen</div>
+					><div data-cmdk-group-heading>{{t
+								"bookings.picker.group"
+							}}</div>
 						{{#each
 							this.results key="id"
 							as |customer|
@@ -222,7 +227,7 @@ class PickerBody extends Component<PickerBodySignature> {
 					<div
 						class="py-6 text-center text-sm text-muted-foreground"
 					>
-						Tippen Sie, um zu suchen...
+						{{t "bookings.picker.type"}}
 					</div>
 				{{/if}}
 				{{! cmdk renders its separator only while the search is empty }}
@@ -236,12 +241,14 @@ class PickerBody extends Component<PickerBodySignature> {
 					<Label
 						@class="text-xs text-muted-foreground"
 					>
-						Oder Name manuell eingeben:
+						{{t "bookings.picker.manual"}}
 					</Label>
 					<div class="flex gap-2">
 						<Input
 							@class="h-8 text-sm"
-							placeholder="Name..."
+							placeholder={{t
+								"bookings.picker.name-placeholder"
+							}}
 							value={{this.manualName}}
 							{{on
 								"input"

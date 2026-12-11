@@ -10,6 +10,7 @@ import {
 	type RealtimeConnectionInfo,
 } from '@/types';
 import { pb } from './client';
+import { translate } from '@/lib/i18n';
 
 /**
  * Format action for logging (e.g., 'create' -> 'created')
@@ -53,7 +54,6 @@ export function logRealtimeEvent<
 
 /** Disconnected (with subscriptions wanted) longer than this is an error. */
 const OUTAGE_GRACE_MS = 10_000;
-const OUTAGE_MESSAGE = 'Keine Verbindung zum Echtzeit-Server';
 
 let activeSubscriptions = 0;
 let reconnectGeneration = 0;
@@ -151,7 +151,7 @@ export function refreshRealtimeConnectionState(): void {
 		clearGraceTimer();
 		setConnectionSnapshot({
 			state: ConnectionState.Error,
-			error: OUTAGE_MESSAGE,
+			error: translate('realtime.outage'),
 			lastConnected,
 		});
 		return;

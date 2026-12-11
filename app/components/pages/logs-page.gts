@@ -22,7 +22,7 @@ import { Button } from '@/components/ui/button';
 import { buildListFilter } from '@/lib/customers/list-filter';
 import { logsFilterConfig } from '@/lib/filters/filter-configs';
 import { ColumnVisibility, ListSort } from '@/lib/list/column-visibility';
-import { ListFilters, type ActiveFilter } from '@/lib/list/filters';
+import { ListFilters, type FilterSpec } from '@/lib/list/filters';
 import { pb } from '@/lib/pocketbase/client';
 import { logsColumnConfig } from '@/lib/tables/column-configs';
 import { formatDateTime } from '@/lib/utils/formatting';
@@ -120,9 +120,6 @@ export class LogsPage extends Component {
 					field: 'data.method',
 					operator: '=',
 					value: '__none__',
-					label: this.intl.t(
-						'logs.default-filter',
-					),
 				},
 			],
 		});
@@ -234,7 +231,7 @@ export class LogsPage extends Component {
 			this.reloadFirstPage();
 	}
 
-	addFilter = (filter: Omit<ActiveFilter, 'id'>) =>
+	addFilter = (filter: FilterSpec) =>
 		this.reloadIfFiltersChanged(() =>
 			this.filters.addFilter(filter),
 		);

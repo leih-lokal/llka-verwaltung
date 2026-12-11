@@ -3,6 +3,8 @@
  */
 
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
+import { formatDate } from '@/lib/utils/formatting';
 import Component from '@glimmer/component';
 
 import { Button } from '@/components/ui/button';
@@ -13,21 +15,6 @@ import type { BookingSlot } from '@/lib/utils/booking-grid';
 import ChevronLeft from '~icons/lucide/chevron-left';
 import ChevronRight from '~icons/lucide/chevron-right';
 import PlusIcon from '~icons/lucide/plus';
-
-const MONTH_NAMES = [
-	'Januar',
-	'Februar',
-	'März',
-	'April',
-	'Mai',
-	'Juni',
-	'Juli',
-	'August',
-	'September',
-	'Oktober',
-	'November',
-	'Dezember',
-];
 
 interface BookingToolbarSignature {
 	Args: {
@@ -44,7 +31,10 @@ interface BookingToolbarSignature {
 
 class BookingToolbar extends Component<BookingToolbarSignature> {
 	get monthName() {
-		return MONTH_NAMES[this.args.month];
+		return formatDate(
+			new Date(this.args.year, this.args.month, 1),
+			'LLLL',
+		);
 	}
 
 	get stats() {
@@ -83,12 +73,12 @@ class BookingToolbar extends Component<BookingToolbarSignature> {
 				{{on "click" @onCreateNew}}
 			>
 				<PlusIcon class="size-4 mr-2" />
-				Neu
+				{{t "common.new"}}
 			</Button>
 			<Button
 				@variant="outline"
 				@size="icon"
-				aria-label="Vorheriger Monat"
+				aria-label={{t "bookings.toolbar.prev-month"}}
 				{{on "click" @onPrevMonth}}
 			>
 				<ChevronLeft class="h-4 w-4" />
@@ -96,7 +86,7 @@ class BookingToolbar extends Component<BookingToolbarSignature> {
 			<Button
 				@variant="outline"
 				@size="icon"
-				aria-label="Nächster Monat"
+				aria-label={{t "bookings.toolbar.next-month"}}
 				{{on "click" @onNextMonth}}
 			>
 				<ChevronRight class="h-4 w-4" />
@@ -106,7 +96,7 @@ class BookingToolbar extends Component<BookingToolbarSignature> {
 				@size="sm"
 				{{on "click" @onToday}}
 			>
-				Heute
+				{{t "bookings.toolbar.today"}}
 			</Button>
 			<h2 class="text-lg font-semibold ml-2">
 				{{this.monthName}}
@@ -121,14 +111,18 @@ class BookingToolbar extends Component<BookingToolbarSignature> {
 						<span
 							class="font-semibold text-foreground"
 						>{{this.stats.total}}</span>
-						Buchungen
+						{{t
+							"bookings.toolbar.bookings"
+						}}
 					</span>
 					<span class="text-border">|</span>
 					<span>
 						<span
 							class="font-semibold text-foreground"
 						>{{this.stats.customers}}</span>
-						Kund:innen
+						{{t
+							"bookings.toolbar.customers"
+						}}
 					</span>
 					{{#if this.stats.reserved}}
 						<span
@@ -139,7 +133,9 @@ class BookingToolbar extends Component<BookingToolbarSignature> {
 								class="font-semibold"
 								style="color: hsl(210 70% 40%)"
 							>{{this.stats.reserved}}</span>
-							reserviert
+							{{t
+								"bookings.toolbar.reserved"
+							}}
 						</span>
 					{{/if}}
 					{{#if this.stats.active}}
@@ -151,7 +147,9 @@ class BookingToolbar extends Component<BookingToolbarSignature> {
 								class="font-semibold"
 								style="color: hsl(120 50% 35%)"
 							>{{this.stats.active}}</span>
-							aktiv
+							{{t
+								"bookings.toolbar.active"
+							}}
 						</span>
 					{{/if}}
 					{{#if this.stats.overdue}}
@@ -163,7 +161,9 @@ class BookingToolbar extends Component<BookingToolbarSignature> {
 								class="font-semibold"
 								style="color: hsl(0 70% 40%)"
 							>{{this.stats.overdue}}</span>
-							überfällig
+							{{t
+								"bookings.toolbar.overdue"
+							}}
 						</span>
 					{{/if}}
 					{{#if this.stats.returned}}
@@ -174,7 +174,9 @@ class BookingToolbar extends Component<BookingToolbarSignature> {
 							<span
 								class="font-semibold text-muted-foreground"
 							>{{this.stats.returned}}</span>
-							abgeschlossen
+							{{t
+								"bookings.toolbar.returned"
+							}}
 						</span>
 					{{/if}}
 				</div>

@@ -1,5 +1,6 @@
 import { format, parse } from 'date-fns';
 import { buildCustomerSearchFilter } from '@/lib/filters/filter-utils';
+import { translate } from '@/lib/i18n';
 import { collections, pb } from '@/lib/pocketbase/client';
 import { isValidPhoneNumber } from '@/lib/utils/formatting';
 import type { Customer, Item } from '@/types';
@@ -36,16 +37,22 @@ export function validateReservation(
 ): ReservationFormErrors {
 	const errors: ReservationFormErrors = {};
 	if (!isValidPhoneNumber(values.customer_phone)) {
-		errors.customer_phone = 'Ungültige Telefonnummer';
+		errors.customer_phone = translate(
+			'reservations.validation.phone-invalid',
+		);
 	}
 	if (
 		values.customer_email !== '' &&
 		!EMAIL.test(values.customer_email)
 	) {
-		errors.customer_email = 'Ungültige E-Mail-Adresse';
+		errors.customer_email = translate(
+			'reservations.validation.email-invalid',
+		);
 	}
 	if (values.item_ids.length < 1) {
-		errors.item_ids = 'Mindestens ein Artikel ist erforderlich';
+		errors.item_ids = translate(
+			'reservations.validation.items-required',
+		);
 	}
 	return errors;
 }

@@ -59,30 +59,57 @@ function parsePhone(
 		: undefined;
 }
 
+/** Receipts go to the user and stay German whatever the UI language */
+export const RECEIPT_LOCALE: AppLocale = 'de-de';
+
 /** Numeric date patterns per UI locale (date-fns tokens). */
-const DATE_PATTERNS: Record<AppLocale, { date: string; dateTime: string }> = {
-	'de-de': { date: 'dd.MM.yyyy', dateTime: 'dd.MM.yyyy HH:mm' },
-	'en-us': { date: 'MM/dd/yyyy', dateTime: 'MM/dd/yyyy h:mm a' },
+const DATE_PATTERNS: Record<
+	AppLocale,
+	{ date: string; dateTime: string; weekdayDay: string }
+> = {
+	'de-de': {
+		date: 'dd.MM.yyyy',
+		dateTime: 'dd.MM.yyyy HH:mm',
+		weekdayDay: 'EEEEEE dd.MM.',
+	},
+	'en-us': {
+		date: 'MM/dd/yyyy',
+		dateTime: 'MM/dd/yyyy h:mm a',
+		weekdayDay: 'EEEEEE MM/dd',
+	},
 };
 
 /**
  * Format a date in the UI locale (03.12.2026 / 12/03/2026), or with an
- * explicit date-fns pattern.
+ * explicit date-fns pattern. `locale` overrides the UI locale (receipts are
+ * always German).
  */
-export function formatDate(date: string | Date, formatStr?: string): string {
+export function formatDate(
+	date: string | Date,
+	formatStr?: string,
+	locale: AppLocale = currentLocale(),
+): string {
 	try {
 		const dateObj =
 			typeof date === 'string' ? parseISO(date) : date;
 		return format(
 			dateObj,
-			formatStr ?? DATE_PATTERNS[currentLocale()].date,
+			formatStr ?? DATE_PATTERNS[locale].date,
 			{
-				locale: dateFnsLocale(),
+				locale: dateFnsLocale(locale),
 			},
 		);
 	} catch {
 		return '';
 	}
+}
+
+/**
+ * Short weekday and day in the UI locale: "Mo 14.12." in de-de,
+ * "Mo 12/14" in en-us
+ */
+export function formatWeekdayDay(date: Date): string {
+	return formatDate(date, DATE_PATTERNS[currentLocale()].weekdayDay);
 }
 
 /**
@@ -93,13 +120,32 @@ export function formatDateTime(date: string | Date): string {
 }
 
 /**
- * Format currency to EUR in the UI locale (12,50 € / €12.50)
+ * Format currency to EUR in the UI locale (12,50 € / €12.50), or in `locale`
  */
-export function formatCurrency(amount: number): string {
-	return new Intl.NumberFormat(currentLocale(), {
+export function formatCurrency(
+	amount: number,
+	locale: AppLocale = currentLocale(),
+): string {
+	return new Intl.NumberFormat(locale, {
 		style: 'currency',
 		currency: 'EUR',
 	}).format(amount);
+}
+
+/**
+ * EUR in the UI locale with cents only when there are any (20 € / €20,
+ * 7,50 € / €7.50); a dash for zero or less
+ */
+export function formatEuroOrDash(amount: number): string {
+	return amount > 0
+		? new Intl.NumberFormat(currentLocale(), {
+				style: 'currency',
+				currency: 'EUR',
+				minimumFractionDigits: Number.isInteger(amount)
+					? 0
+					: 2,
+			}).format(amount)
+		: '—';
 }
 
 /**

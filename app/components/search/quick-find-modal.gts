@@ -9,6 +9,7 @@ import { isDestroyed, isDestroying } from '@ember/destroyable';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { and, eq, gt, lt, not } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 
 import {
 	Dialog,
@@ -25,6 +26,7 @@ import {
 } from '@/lib/keyboard-shortcuts/dom-modifiers';
 import { collections, pb } from '@/lib/pocketbase/client';
 import { cn } from '@/lib/utils';
+import { translate } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/formatting';
 
 import type UiService from '@/services/ui';
@@ -61,7 +63,7 @@ interface ResultGroup {
 }
 
 function formatItemCount(count: number): string {
-	return `${count} ${count === 1 ? 'Gegenstand' : 'Gegenstände'}`;
+	return translate('search.find.item-count', { count });
 }
 
 interface SearchResults {
@@ -173,29 +175,47 @@ class QuickFindBody extends Component<{ Args: { onClose: () => void } }> {
 		const groups: ResultGroup[] = [
 			{
 				route: 'customers',
-				heading: `KUND:INNEN (${customers.length})`,
+				heading: translate(
+					'search.find.group.customers',
+					{
+						count: customers.length,
+					},
+				),
 				icon: UserIcon,
 				rows: customers.map((customer) => ({
 					id: customer.id,
 					index: index++,
 					primaryText: `${customer.firstname} ${customer.lastname}`,
-					secondaryText: `ID: ${customer.iid}`,
+					secondaryText: translate(
+						'search.find.id',
+						{ iid: customer.iid },
+					),
 				})),
 			},
 			{
 				route: 'items',
-				heading: `GEGENSTÄNDE (${items.length})`,
+				heading: translate('search.find.group.items', {
+					count: items.length,
+				}),
 				icon: PackageIcon,
 				rows: items.map((item) => ({
 					id: item.id,
 					index: index++,
 					primaryText: item.name,
-					secondaryText: `ID: ${item.iid}`,
+					secondaryText: translate(
+						'search.find.id',
+						{ iid: item.iid },
+					),
 				})),
 			},
 			{
 				route: 'rentals',
-				heading: `LEIHVORGÄNGE (${rentals.length})`,
+				heading: translate(
+					'search.find.group.rentals',
+					{
+						count: rentals.length,
+					},
+				),
 				icon: RepeatIcon,
 				rows: rentals.map((rental) => ({
 					id: rental.id,
@@ -206,7 +226,12 @@ class QuickFindBody extends Component<{ Args: { onClose: () => void } }> {
 			},
 			{
 				route: 'reservations',
-				heading: `RESERVIERUNGEN (${reservations.length})`,
+				heading: translate(
+					'search.find.group.reservations',
+					{
+						count: reservations.length,
+					},
+				),
 				icon: CalendarIcon,
 				rows: reservations.map((reservation) => ({
 					id: reservation.id,
@@ -484,8 +509,7 @@ class QuickFindBody extends Component<{ Args: { onClose: () => void } }> {
 				<div
 					class="text-center text-muted-foreground text-sm"
 				>
-					Keine Ergebnisse für ID
-					{{this.value}}
+					{{t "search.find.none" id=this.value}}
 				</div>
 			{{/if}}
 
@@ -493,8 +517,7 @@ class QuickFindBody extends Component<{ Args: { onClose: () => void } }> {
 				<div
 					class="text-xs text-muted-foreground text-center"
 				>
-					↑↓ oder 0–9 zum Auswählen • Enter zum
-					Öffnen
+					{{t "search.find.hint"}}
 				</div>
 			{{/if}}
 		</div>
@@ -517,12 +540,11 @@ export default class QuickFindModal extends Component {
 		>
 			<DialogContent @class="sm:max-w-2xl">
 				<DialogHeader>
-					<DialogTitle>Schnellsuche</DialogTitle>
+					<DialogTitle>{{t
+							"search.find.title"
+						}}</DialogTitle>
 					<DialogDescription>
-						4-stellige ID eingeben, um
-						Kund:innen, Gegenstände,
-						Leihvorgänge und Reservierungen
-						zu durchsuchen
+						{{t "search.find.description"}}
 					</DialogDescription>
 				</DialogHeader>
 				<QuickFindBody @onClose={{this.close}} />

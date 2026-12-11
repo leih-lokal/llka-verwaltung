@@ -5,6 +5,7 @@ import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { service } from '@ember/service';
 import { modifier } from 'ember-modifier';
+import { t } from 'ember-intl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -35,6 +36,7 @@ import {
 	getItemStatusLabel,
 	getRentalStatusLabel,
 } from '@/lib/constants/statuses';
+import { translate } from '@/lib/i18n';
 import { collections } from '@/lib/pocketbase/client';
 import {
 	calculateRentalStatus,
@@ -113,8 +115,7 @@ interface FormValues {
 type ErrorField =
 	'customer_iid' | 'item_iids' | 'deposit' | 'deposit_back' | 'employee';
 
-const IDENTITY_WARNING =
-	'Bitte wählen Sie Ihre Identität in der Navigationsleiste';
+const identityWarning = () => translate('rentals.sheet.toast.identity');
 // zod's message for an emptied number input
 const NOT_A_NUMBER = 'Invalid input: expected number, received NaN';
 
@@ -280,23 +281,31 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 			(this.submitted || this.itemsValidated) &&
 			this.selectedItems.length === 0
 		)
-			errors.item_iids =
-				'Mindestens ein Artikel ist erforderlich';
+			errors.item_iids = translate(
+				'rentals.sheet.error.items-required',
+			);
 		if (!this.submitted) return errors;
 
 		if (!this.selectedCustomer)
-			errors.customer_iid = 'Nutzer ist erforderlich';
+			errors.customer_iid = translate(
+				'rentals.sheet.error.customer-required',
+			);
 		const deposit = toNumber(this.form.deposit);
 		if (isNaN(deposit)) errors.deposit = NOT_A_NUMBER;
 		else if (deposit < 0)
-			errors.deposit = 'Kaution muss positiv sein';
+			errors.deposit = translate(
+				'rentals.sheet.error.deposit-negative',
+			);
 		const depositBack = toNumber(this.form.deposit_back);
 		if (isNaN(depositBack)) errors.deposit_back = NOT_A_NUMBER;
 		else if (depositBack < 0)
-			errors.deposit_back = 'Rückkaution muss positiv sein';
+			errors.deposit_back = translate(
+				'rentals.sheet.error.deposit-back-negative',
+			);
 		if (this.form.employee.length < 1)
-			errors.employee =
-				'Mitarbeiter (Ausgabe) ist erforderlich';
+			errors.employee = translate(
+				'rentals.sheet.error.employee-required',
+			);
 		return errors;
 	}
 
@@ -357,7 +366,7 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 			}, 250);
 		} else {
 			this.toast.error(
-				'Druckfenster konnte nicht geöffnet werden. Bitte Popup-Blocker überprüfen.',
+				translate('rentals.sheet.toast.popup-blocked'),
 			);
 		}
 	};
@@ -447,7 +456,7 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 					setTimeout(
 						() =>
 							this.toast.warning(
-								IDENTITY_WARNING,
+								identityWarning(),
 							),
 						100,
 					);
@@ -521,12 +530,26 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 
 			if (itemNames.length > 0 && itemNames.length < 3) {
 				this.toast.warning(
-					`Nutzer:in hat schon diese Gegenstände ausgeliehen: ${itemNames.join(', ')}`,
+					translate(
+						'rentals.sheet.toast.customer-has-items',
+						{
+							items: itemNames.join(
+								', ',
+							),
+						},
+					),
 					{ timeout: 6000 },
 				);
 			} else if (itemNames.length >= 3) {
 				this.toast.error(
-					`Nutzer:in hat schon mehr als 2 Gegenstände ausgeliehen: ${itemNames.join(', ')}`,
+					translate(
+						'rentals.sheet.toast.customer-has-many',
+						{
+							items: itemNames.join(
+								', ',
+							),
+						},
+					),
 					{ timeout: 6000 },
 				);
 			}
@@ -543,7 +566,10 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 					CUSTOMER_HIGHLIGHT_MEANINGS,
 				);
 				this.toast.info(
-					`Diese/r Nutzer:in wurde farblich markiert: ${description}`,
+					translate(
+						'rentals.sheet.toast.customer-highlighted',
+						{ description },
+					),
 					{ sticky: true },
 				);
 			}
@@ -558,7 +584,15 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 			item.status !== ItemStatus.Reserved
 		) {
 			this.toast.error(
-				`${itemTag(item)} ist nicht verfügbar, hat Status: ${getItemStatusLabel(item.status)}`,
+				translate(
+					'rentals.sheet.toast.item-unavailable',
+					{
+						item: itemTag(item),
+						status: getItemStatusLabel(
+							item.status,
+						),
+					},
+				),
 				{ timeout: 10000 },
 			);
 		}
@@ -569,7 +603,13 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 				ITEM_HIGHLIGHT_MEANINGS,
 			);
 			this.toast.info(
-				`${itemTag(item)} wurde farblich markiert: ${description}`,
+				translate(
+					'rentals.sheet.toast.item-highlighted',
+					{
+						item: itemTag(item),
+						description,
+					},
+				),
 				{ sticky: true },
 			);
 		}
@@ -594,7 +634,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 	handleItemSelect = (item: Item) => {
 		if (this.selectedItems.some((each) => each.id === item.id)) {
 			this.toast.warning(
-				'Dieser Gegenstand wurde bereits hinzugefügt',
+				translate(
+					'rentals.sheet.toast.item-already-added',
+				),
 			);
 			return;
 		}
@@ -616,7 +658,10 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 		const availability = this.itemAvailability.get(itemId);
 		if (availability && newCount > availability.availableCopies) {
 			this.toast.error(
-				`Nur ${availability.availableCopies} von ${availability.totalCopies} Exemplaren verfügbar`,
+				translate('rentals.sheet.toast.copies-limit', {
+					available: availability.availableCopies,
+					total: availability.totalCopies,
+				}),
 			);
 			return;
 		}
@@ -705,7 +750,18 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 				);
 				if (unavailableItems.length > 0) {
 					this.toast.error(
-						`Folgende Gegenstände sind nicht verfügbar: ${unavailableItems.map(itemTag).join(', ')}`,
+						translate(
+							'rentals.sheet.toast.items-unavailable',
+							{
+								items: unavailableItems
+									.map(
+										itemTag,
+									)
+									.join(
+										', ',
+									),
+							},
+						),
 					);
 					return;
 				}
@@ -736,7 +792,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 					} catch {
 						// fail closed
 						this.toast.error(
-							'Verfügbarkeit konnte nicht geprüft werden — bitte erneut versuchen',
+							translate(
+								'rentals.sheet.toast.availability-error',
+							),
 						);
 						return;
 					}
@@ -755,7 +813,20 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 								availability.availableCopies
 						) {
 							this.toast.error(
-								`${itemTag(item)}: Nur ${availability?.availableCopies ?? 0} von ${availability?.totalCopies ?? 0} Exemplaren verfügbar`,
+								translate(
+									'rentals.sheet.toast.item-copies-limit',
+									{
+										item: itemTag(
+											item,
+										),
+										available:
+											availability?.availableCopies ??
+											0,
+										total:
+											availability?.totalCopies ??
+											0,
+									},
+								),
 							);
 							return;
 						}
@@ -785,7 +856,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 					.rentals()
 					.create<Rental>(formData);
 				this.toast.success(
-					'Leihvorgang erfolgreich erstellt',
+					translate(
+						'rentals.sheet.toast.created',
+					),
 				);
 
 				if (sourceReservationId) {
@@ -806,7 +879,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 							err,
 						);
 						this.toast.warning(
-							'Leihvorgang erstellt, aber Reservierung konnte nicht aktualisiert werden — bitte manuell schließen',
+							translate(
+								'rentals.sheet.toast.reservation-not-closed',
+							),
 						);
 					}
 				}
@@ -831,7 +906,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 							err,
 						);
 						this.toast.warning(
-							'Leihvorgang erstellt, aber Buchung konnte nicht aktualisiert werden — bitte manuell schließen',
+							translate(
+								'rentals.sheet.toast.booking-not-closed',
+							),
 						);
 					}
 				}
@@ -840,7 +917,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 					.rentals()
 					.update<Rental>(rental.id, formData);
 				this.toast.success(
-					'Leihvorgang erfolgreich aktualisiert',
+					translate(
+						'rentals.sheet.toast.updated',
+					),
 				);
 
 				if (formData.returned_on) {
@@ -888,7 +967,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 					? err.message
 					: typeof response?.message === 'string'
 						? response.message
-						: 'Fehler beim Speichern des Leihvorgangs',
+						: translate(
+								'rentals.sheet.toast.save-error',
+							),
 			);
 		} finally {
 			this.isSaving = false;
@@ -903,7 +984,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 		this.isLoading = true;
 		try {
 			await collections.rentals().delete(rental.id);
-			this.toast.success('Leihvorgang erfolgreich gelöscht');
+			this.toast.success(
+				translate('rentals.sheet.toast.deleted'),
+			);
 			if (this.isGone) return;
 			this.showDeleteDialog = false;
 			this.args.onSave?.(rental);
@@ -911,7 +994,7 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 		} catch (err) {
 			console.error('Error deleting rental:', err);
 			this.toast.error(
-				'Fehler beim Löschen des Leihvorgangs',
+				translate('rentals.sheet.toast.delete-error'),
 			);
 		} finally {
 			if (!this.isGone) this.isLoading = false;
@@ -934,7 +1017,7 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 			next.deposit_back = data.deposit;
 		if (data.employee_back.trim() === '') {
 			if (identity) next.employee_back = identity;
-			else this.toast.warning(IDENTITY_WARNING);
+			else this.toast.warning(identityWarning());
 		}
 		this.form = next;
 
@@ -968,14 +1051,20 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 					});
 
 				this.toast.success(
-					'Alle Gegenstände zurückgegeben',
+					translate(
+						'rentals.sheet.toast.all-returned',
+					),
 				);
 				if (this.isGone) return;
 				this.args.onSave?.(updatedRental);
 				this.args.onOpenChange(false);
 			} catch (err) {
 				console.error('Error completing return:', err);
-				this.toast.error('Fehler beim Zurückgeben');
+				this.toast.error(
+					translate(
+						'rentals.sheet.toast.return-error',
+					),
+				);
 			} finally {
 				if (!this.isGone) this.isLoading = false;
 			}
@@ -1001,7 +1090,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 			if (this.isGone) return false;
 			if (latest.returned_on) {
 				this.toast.error(
-					'Dieser Leihvorgang wurde inzwischen vollständig zurückgegeben',
+					translate(
+						'rentals.sheet.toast.already-returned',
+					),
 				);
 				this.showPartialReturnDialog = false;
 				this.args.onSave?.(latest);
@@ -1030,8 +1121,12 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 
 			this.toast.success(
 				update.isFullyReturned
-					? 'Alle Gegenstände zurückgegeben'
-					: 'Teilrückgabe erfolgreich',
+					? translate(
+							'rentals.sheet.toast.all-returned',
+						)
+					: translate(
+							'rentals.sheet.toast.partial-returned',
+						),
 			);
 			if (this.isGone) return true;
 			this.showPartialReturnDialog = false;
@@ -1062,7 +1157,11 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 			return true;
 		} catch (err) {
 			console.error('Error processing partial return:', err);
-			this.toast.error('Fehler bei der Teilrückgabe');
+			this.toast.error(
+				translate(
+					'rentals.sheet.toast.partial-return-error',
+				),
+			);
 			return false;
 		} finally {
 			if (!this.isGone) this.isLoading = false;
@@ -1111,8 +1210,12 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 								>
 									{{if
 										this.isNewRental
-										"Neuer Leihvorgang"
-										"Leihvorgang bearbeiten"
+										(t
+											"rentals.sheet.new-title"
+										)
+										(t
+											"rentals.sheet.edit-title"
+										)
 									}}
 								</SheetTitle>
 							</div>
@@ -1124,16 +1227,20 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 										class="flex gap-2 text-sm text-muted-foreground"
 									>
 										<span
-										>Ausgeliehen:
-											{{formatDate
-												@rental.rented_on
+										>{{t
+												"rentals.sheet.rented-on-info"
+												date=(formatDate
+													@rental.rented_on
+												)
 											}}</span>
 										<span
 										>•</span>
 										<span
-										>Erwartet:
-											{{formatDate
-												@rental.expected_on
+										>{{t
+												"rentals.sheet.expected-on-info"
+												date=(formatDate
+													@rental.expected_on
+												)
 											}}</span>
 									</div>
 									<div
@@ -1167,7 +1274,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 						<div class="border-b pb-2 mb-4">
 							<h3
 								class="font-semibold text-lg"
-							>Nutzer:in & Gegenstände</h3>
+							>{{t
+									"rentals.sheet.section.customer-items"
+								}}</h3>
 						</div>
 						<div
 							class="grid grid-cols-2 gap-4"
@@ -1176,9 +1285,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 								<div>
 									<Label
 										@for="customer"
-									>Nutzer:in
-										auswählen
-										*</Label>
+									>{{t
+											"rentals.sheet.customer-label"
+										}}</Label>
 									<CustomerPicker
 										@selected={{this.selectedCustomer}}
 										@onSelect={{this.handleCustomerSelect}}
@@ -1251,7 +1360,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 																		customer.phone
 																	}}"
 																	class="hover:underline font-mono text-base text-foreground"
-																	title="Zum Anrufen klicken"
+																	title={{t
+																		"rentals.sheet.call"
+																	}}
 																>
 																	{{formatPhoneNumber
 																		customer.phone
@@ -1279,9 +1390,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 								<div>
 									<Label
 										@for="item"
-									>Gegenstände
-										auswählen
-										*</Label>
+									>{{t
+											"rentals.sheet.items-label"
+										}}</Label>
 									<ItemPicker
 										@selected={{this.selectedItems}}
 										@onSelect={{this.handleItemSelect}}
@@ -1352,11 +1463,13 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 																	this.totalDeposit
 																}}
 															</span>
-															Verbleibendes
-															Pfand:
+															{{t
+																"rentals.sheet.remaining-deposit"
+															}}
 														{{else}}
-															Gesamt
-															Pfand:
+															{{t
+																"rentals.sheet.total-deposit"
+															}}
 														{{/if}}
 													</span>
 													<span
@@ -1383,7 +1496,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 						<div class="border-b pb-2 mb-4">
 							<h3
 								class="font-semibold text-lg"
-							>Zeitraum</h3>
+							>{{t
+									"rentals.sheet.section.period"
+								}}</h3>
 						</div>
 						<div
 							class="grid grid-cols-2 gap-4"
@@ -1391,8 +1506,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 							<div>
 								<Label
 									@for="rented_on"
-								>Ausgeliehen am
-									*</Label>
+								>{{t
+										"rentals.sheet.rented-on"
+									}}</Label>
 								<div
 									class="flex gap-2 mt-1"
 								>
@@ -1409,7 +1525,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 										@variant="outline"
 										@size="sm"
 										@class="shrink-0"
-										title="Heute"
+										title={{t
+											"rentals.sheet.today"
+										}}
 										{{on
 											"click"
 											(fn
@@ -1418,7 +1536,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 											)
 										}}
 									>
-										Heute
+										{{t
+											"rentals.sheet.today"
+										}}
 									</Button>
 								</div>
 							</div>
@@ -1426,8 +1546,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 							<div>
 								<Label
 									@for="expected_on"
-								>Zurückerwartet
-									am *</Label>
+								>{{t
+										"rentals.sheet.expected-on"
+									}}</Label>
 								<div
 									class="flex gap-2 mt-1"
 								>
@@ -1446,7 +1567,10 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 											@type="button"
 											@variant="outline"
 											@size="sm"
-											title="1 Woche"
+											title={{t
+												"rentals.sheet.weeks"
+												count=1
+											}}
 											{{on
 												"click"
 												(fn
@@ -1461,7 +1585,10 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 											@type="button"
 											@variant="outline"
 											@size="sm"
-											title="2 Wochen"
+											title={{t
+												"rentals.sheet.weeks"
+												count=2
+											}}
 											{{on
 												"click"
 												(fn
@@ -1476,7 +1603,10 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 											@type="button"
 											@variant="outline"
 											@size="sm"
-											title="3 Wochen"
+											title={{t
+												"rentals.sheet.weeks"
+												count=3
+											}}
 											{{on
 												"click"
 												(fn
@@ -1497,8 +1627,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 								<div>
 									<Label
 										@for="extended_on"
-									>Verlängert
-										am</Label>
+									>{{t
+											"rentals.sheet.extended-on"
+										}}</Label>
 									<div
 										class="flex gap-2 mt-1"
 									>
@@ -1515,7 +1646,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 											@variant="outline"
 											@size="sm"
 											@class="shrink-0"
-											title="Heute"
+											title={{t
+												"rentals.sheet.today"
+											}}
 											{{on
 												"click"
 												(fn
@@ -1524,7 +1657,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 												)
 											}}
 										>
-											Heute
+											{{t
+												"rentals.sheet.today"
+											}}
 										</Button>
 									</div>
 								</div>
@@ -1532,8 +1667,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 								<div>
 									<Label
 										@for="returned_on"
-									>Zurückgegeben
-										am</Label>
+									>{{t
+											"rentals.sheet.returned-on"
+										}}</Label>
 									<div
 										class="flex gap-2 mt-1"
 									>
@@ -1550,7 +1686,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 											@variant="outline"
 											@size="sm"
 											@class="shrink-0"
-											title="Heute zurückgegeben"
+											title={{t
+												"rentals.sheet.returned-today"
+											}}
 											{{on
 												"click"
 												(fn
@@ -1559,7 +1697,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 												)
 											}}
 										>
-											Heute
+											{{t
+												"rentals.sheet.today"
+											}}
 										</Button>
 									</div>
 								</div>
@@ -1571,7 +1711,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 						<div class="border-b pb-2 mb-4">
 							<h3
 								class="font-semibold text-lg"
-							>Pfand</h3>
+							>{{t
+									"rentals.sheet.section.deposit"
+								}}</h3>
 						</div>
 						<div
 							class="grid grid-cols-2 gap-4"
@@ -1579,8 +1721,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 							<div>
 								<Label
 									@for="deposit"
-								>Pfand gegeben
-									(€) *</Label>
+								>{{t
+										"rentals.sheet.deposit-given"
+									}}</Label>
 								<Input
 									id="deposit"
 									@type="number"
@@ -1621,10 +1764,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 								<div>
 									<Label
 										@for="deposit_back"
-									>Pfand
-										zurückgegeben
-										(€)
-										*</Label>
+									>{{t
+											"rentals.sheet.deposit-back"
+										}}</Label>
 									<Input
 										id="deposit_back"
 										@type="number"
@@ -1666,7 +1808,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 						<div class="border-b pb-2 mb-4">
 							<h3
 								class="font-semibold text-lg"
-							>Mitarbeiter</h3>
+							>{{t
+									"rentals.sheet.section.employee"
+								}}</h3>
 						</div>
 						<div
 							class="grid grid-cols-2 gap-4"
@@ -1674,7 +1818,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 							<div>
 								<Label
 									@for="employee"
-								>Ausgabe *</Label>
+								>{{t
+										"rentals.sheet.employee"
+									}}</Label>
 								<Input
 									id="employee"
 									value={{this.form.employee}}
@@ -1713,7 +1859,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 								<div>
 									<Label
 										@for="employee_back"
-									>Rücknahme</Label>
+									>{{t
+											"rentals.sheet.employee-back"
+										}}</Label>
 									<Input
 										id="employee_back"
 										value={{this.form.employee_back}}
@@ -1732,7 +1880,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 							<div class="col-span-2">
 								<Label
 									@for="remark"
-								>Bemerkung</Label>
+								>{{t
+										"rentals.sheet.remark"
+									}}</Label>
 								<Textarea
 									id="remark"
 									value={{this.form.remark}}
@@ -1764,8 +1914,12 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 								@disabled={{this.isLoading}}
 								@size="lg"
 								@class="w-10 h-10 p-0"
-								title="Abbrechen"
-								aria-label="Abbrechen"
+								title={{t
+									"common.cancel"
+								}}
+								aria-label={{t
+									"common.cancel"
+								}}
 								{{on
 									"click"
 									this.handleCancel
@@ -1784,8 +1938,12 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 									@disabled={{this.isLoading}}
 									@size="lg"
 									@class="w-10 h-10 p-0"
-									title="Löschen"
-									aria-label="Löschen"
+									title={{t
+										"common.delete"
+									}}
+									aria-label={{t
+										"common.delete"
+									}}
 									{{on
 										"click"
 										(fn
@@ -1806,8 +1964,12 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 									@disabled={{this.isLoading}}
 									@size="lg"
 									@class="w-10 h-10 p-0"
-									title="Drucken"
-									aria-label="Drucken"
+									title={{t
+										"common.print"
+									}}
+									aria-label={{t
+										"common.print"
+									}}
 									{{on
 										"click"
 										this.print
@@ -1838,7 +2000,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 									<Blocks
 										class="size-5 mr-2"
 									/>
-									Teilrückgabe
+									{{t
+										"rentals.sheet.partial-return"
+									}}
 								</Button>
 								<Button
 									@type="button"
@@ -1854,8 +2018,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 									<Grid2x2Check
 										class="size-5 mr-2"
 									/>
-									Alles
-									zurückgeben
+									{{t
+										"rentals.sheet.return-all"
+									}}
 								</Button>
 							{{/if}}
 							<Button
@@ -1873,8 +2038,12 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 								/>
 								{{if
 									this.isLoading
-									"Speichern..."
-									"Speichern"
+									(t
+										"common.saving"
+									)
+									(t
+										"common.save"
+									)
 								}}
 							</Button>
 						</div>
@@ -1900,11 +2069,13 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 		>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Änderungen verwerfen?</DialogTitle>
+					<DialogTitle>{{t
+							"rentals.sheet.discard.title"
+						}}</DialogTitle>
 					<DialogDescription>
-						Sie haben ungespeicherte
-						Änderungen. Möchten Sie diese
-						wirklich verwerfen?
+						{{t
+							"rentals.sheet.discard.description"
+						}}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
@@ -1918,7 +2089,7 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 							)
 						}}
 					>
-						Zurück
+						{{t "common.back"}}
 					</Button>
 					<Button
 						@variant="destructive"
@@ -1927,7 +2098,9 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 							this.handleConfirmCancel
 						}}
 					>
-						Verwerfen
+						{{t
+							"rentals.sheet.discard.confirm"
+						}}
 					</Button>
 				</DialogFooter>
 			</DialogContent>
@@ -1939,12 +2112,13 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 		>
 			<DialogContent>
 				<DialogHeader>
-					<DialogTitle>Leihvorgang löschen?</DialogTitle>
+					<DialogTitle>{{t
+							"rentals.sheet.delete.title"
+						}}</DialogTitle>
 					<DialogDescription>
-						Möchten Sie diesen Leihvorgang
-						wirklich löschen? Diese Aktion
-						kann nicht rückgängig gemacht
-						werden.
+						{{t
+							"rentals.sheet.delete.description"
+						}}
 					</DialogDescription>
 				</DialogHeader>
 				<DialogFooter>
@@ -1958,14 +2132,14 @@ class RentalDetailSheet extends Component<RentalDetailSheetSignature> {
 							)
 						}}
 					>
-						Abbrechen
+						{{t "common.cancel"}}
 					</Button>
 					<Button
 						@variant="destructive"
 						@disabled={{this.isLoading}}
 						{{on "click" this.handleDelete}}
 					>
-						Löschen
+						{{t "common.delete"}}
 					</Button>
 				</DialogFooter>
 			</DialogContent>

@@ -6,6 +6,8 @@
 
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
+import { t } from 'ember-intl';
+import { translate } from '@/lib/i18n';
 
 import {
 	Dialog,
@@ -38,7 +40,12 @@ const ROW_CLASS =
 	'flex items-center justify-between px-3 py-2 rounded-lg bg-muted/50 hover:bg-muted transition-colors';
 
 const OPEN_EXTRAS = [
-	{ keys: ['Shift', 'Shift'], description: 'Suche öffnen (Alternative)' },
+	{
+		keys: ['Shift', 'Shift'],
+		get description() {
+			return translate('shortcuts.action.shift-shift');
+		},
+	},
 ];
 
 const upper = (value: string) => value.toUpperCase();
@@ -135,12 +142,10 @@ export default class KeyboardShortcutsReference extends Component {
 						@class="flex items-center gap-2"
 					>
 						<Keyboard class="h-5 w-5" />
-						Tastaturkürzel
+						{{t "shortcuts.title"}}
 					</DialogTitle>
 					<DialogDescription>
-						Alle verfügbaren Shortcuts für
-						schnellere Navigation und
-						Verwaltung
+						{{t "shortcuts.description"}}
 					</DialogDescription>
 				</DialogHeader>
 
@@ -150,19 +155,16 @@ export default class KeyboardShortcutsReference extends Component {
 					<div class="space-y-1">
 						<Label
 							@for="single-key-shortcuts"
-						>Tastaturkürzel aktiv</Label>
+						>{{t
+								"shortcuts.enabled"
+							}}</Label>
 						<p
 							id="single-key-shortcuts-description"
 							class="text-xs text-muted-foreground"
 						>
-							Alle Kürzel bestehen aus
-							einzelnen Tasten ohne
-							Strg/Alt/⌘ und können
-							versehentlich auslösen,
-							z.&nbsp;B. bei
-							Spracheingabe. Diese
-							Übersicht bleibt über
-							das Menü erreichbar.
+							{{t
+								"shortcuts.enabled-hint"
+							}}
 						</p>
 					</div>
 					<Switch
@@ -175,7 +177,9 @@ export default class KeyboardShortcutsReference extends Component {
 
 				<div class="space-y-6 mt-4">
 					<ShortcutSection
-						@title="Erstellen"
+						@title={{t
+							"shortcuts.section.create"
+						}}
 						@firstKey="N"
 						@shortcuts={{SHORTCUT_REGISTRY.n}}
 					>
@@ -185,7 +189,9 @@ export default class KeyboardShortcutsReference extends Component {
 					</ShortcutSection>
 
 					<ShortcutSection
-						@title="Öffnen"
+						@title={{t
+							"shortcuts.section.open"
+						}}
 						@firstKey="O"
 						@shortcuts={{SHORTCUT_REGISTRY.o}}
 						@extraShortcuts={{OPEN_EXTRAS}}
@@ -196,7 +202,9 @@ export default class KeyboardShortcutsReference extends Component {
 					</ShortcutSection>
 
 					<ShortcutSection
-						@title="Gehe zu"
+						@title={{t
+							"shortcuts.section.goto"
+						}}
 						@firstKey="G"
 						@shortcuts={{SHORTCUT_REGISTRY.g}}
 					>
@@ -206,7 +214,9 @@ export default class KeyboardShortcutsReference extends Component {
 					</ShortcutSection>
 
 					<ShortcutSection
-						@title="Ansicht"
+						@title={{t
+							"shortcuts.section.view"
+						}}
 						@firstKey="V"
 						@shortcuts={{SHORTCUT_REGISTRY.v}}
 					>
@@ -221,15 +231,18 @@ export default class KeyboardShortcutsReference extends Component {
 						class="mt-6 pt-4 border-t text-xs text-muted-foreground"
 					>
 						<p>
-							<strong>Tipp:</strong>
-							Drücke
+							<strong>{{t
+									"shortcuts.tip"
+								}}</strong>
+							{{t "shortcuts.press"}}
 							<kbd
 								class="px-1.5 py-0.5 bg-muted border border-border rounded font-mono"
 							>
 								/
 							</kbd>
-							um diese Ansicht
-							jederzeit zu öffnen
+							{{t
+								"shortcuts.tip-after"
+							}}
 						</p>
 					</div>
 				{{/if}}

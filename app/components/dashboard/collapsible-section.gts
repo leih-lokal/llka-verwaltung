@@ -5,8 +5,10 @@
 import Component from '@glimmer/component';
 import { guidFor } from '@ember/object/internals';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { translate } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import ChevronDown from '~icons/lucide/chevron-down';
 import ChevronUp from '~icons/lucide/chevron-up';
@@ -29,7 +31,12 @@ export class CollapsibleSection extends Component<CollapsibleSectionSignature> {
 	contentId = `${guidFor(this)}-content`;
 
 	get toggleLabel() {
-		return `${this.args.title} ${this.args.isCollapsed ? 'ausklappen' : 'einklappen'}`;
+		return translate(
+			this.args.isCollapsed
+				? 'dashboard.expand-label'
+				: 'dashboard.collapse-label',
+			{ title: this.args.title },
+		);
 	}
 
 	<template>
@@ -50,8 +57,12 @@ export class CollapsibleSection extends Component<CollapsibleSectionSignature> {
 							@class="h-8 w-8 p-0"
 							title={{if
 								@isCollapsed
-								"Ausklappen"
-								"Einklappen"
+								(t
+									"dashboard.expand"
+								)
+								(t
+									"dashboard.collapse"
+								)
 							}}
 							aria-label={{this.toggleLabel}}
 							aria-expanded={{if

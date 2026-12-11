@@ -6,6 +6,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
 import { Button } from '@/components/ui/button';
 import {
 	DropdownMenu,
@@ -16,6 +17,7 @@ import {
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { ColumnConfig } from '@/lib/tables/column-configs';
+import { translate } from '@/lib/i18n';
 import Columns from '~icons/lucide/columns-2';
 import GripVertical from '~icons/lucide/grip-vertical';
 
@@ -69,7 +71,9 @@ export class ColumnSelector extends Component<ColumnSelectorSignature> {
 					isDragging:
 						id === this.draggedId ||
 						id === this.keyboardDrag?.id,
-					handleLabel: `Spalte ${column.label} verschieben`,
+					handleLabel: translate('columns.move', {
+						column: column.label,
+					}),
 				},
 			];
 		});
@@ -123,13 +127,23 @@ export class ColumnSelector extends Component<ColumnSelectorSignature> {
 			event.preventDefault();
 			if (drag) {
 				this.keyboardDrag = null;
-				this.announcement = `Spalte ${this.labelOf(id)} abgelegt.`;
+				this.announcement = translate(
+					'columns.dropped',
+					{
+						column: this.labelOf(id),
+					},
+				);
 			} else {
 				this.keyboardDrag = {
 					id,
 					startIndex: order.indexOf(id),
 				};
-				this.announcement = `Spalte ${this.labelOf(id)} aufgenommen.`;
+				this.announcement = translate(
+					'columns.picked-up',
+					{
+						column: this.labelOf(id),
+					},
+				);
 			}
 		} else if (drag && event.key === 'Escape') {
 			event.preventDefault();
@@ -139,7 +153,9 @@ export class ColumnSelector extends Component<ColumnSelectorSignature> {
 				drag.startIndex,
 			);
 			this.keyboardDrag = null;
-			this.announcement = `Verschieben abgebrochen. Spalte ${this.labelOf(id)} bleibt an ihrem Platz.`;
+			this.announcement = translate('columns.cancelled', {
+				column: this.labelOf(id),
+			});
 		} else if (
 			drag &&
 			(event.key === 'ArrowUp' || event.key === 'ArrowDown')
@@ -154,7 +170,10 @@ export class ColumnSelector extends Component<ColumnSelectorSignature> {
 				];
 			if (!overId) return;
 			this.move(id, overId);
-			this.announcement = `Spalte ${this.labelOf(id)} ist jetzt bei ${this.labelOf(overId)}.`;
+			this.announcement = translate('columns.moved', {
+				column: this.labelOf(id),
+				other: this.labelOf(overId),
+			});
 			const handle = event.currentTarget as HTMLElement;
 			// The row is moved in the DOM, which drops the focus
 			requestAnimationFrame(() => handle.focus());
@@ -185,7 +204,7 @@ export class ColumnSelector extends Component<ColumnSelectorSignature> {
 					{{trigger.modifiers}}
 				>
 					<Columns class="h-4 w-4" />
-					<span>Spalten</span>
+					<span>{{t "columns.button"}}</span>
 					{{#if @hiddenCount}}
 						<span
 							class="ml-1 rounded bg-primary px-1.5 py-0.5 text-xs text-primary-foreground"
@@ -196,7 +215,9 @@ export class ColumnSelector extends Component<ColumnSelectorSignature> {
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent @align="end" @class="w-64">
-				<DropdownMenuLabel>Spalten anpassen</DropdownMenuLabel>
+				<DropdownMenuLabel>{{t
+						"columns.title"
+					}}</DropdownMenuLabel>
 				<DropdownMenuSeparator />
 				{{#each this.rows key="column.id" as |row|}}
 					<div
@@ -271,10 +292,7 @@ export class ColumnSelector extends Component<ColumnSelectorSignature> {
 					</div>
 				{{/each}}
 				<div id={{INSTRUCTIONS_ID}} class="hidden">
-					Zum Verschieben der Spalte Leertaste
-					oder Enter drücken, mit den Pfeiltasten
-					verschieben und mit Leertaste oder Enter
-					ablegen. Escape bricht ab.
+					{{t "columns.instructions"}}
 				</div>
 				<div
 					class="sr-only"
@@ -290,7 +308,9 @@ export class ColumnSelector extends Component<ColumnSelectorSignature> {
 							@checked={{@verticalDividers}}
 							@onCheckedChange={{@onToggleVerticalDividers}}
 						>
-							Vertikale Trennlinien
+							{{t
+								"columns.vertical-dividers"
+							}}
 						</DropdownMenuCheckboxItem>
 					</div>
 					<DropdownMenuSeparator />
@@ -301,14 +321,14 @@ export class ColumnSelector extends Component<ColumnSelectorSignature> {
 						class="w-full text-left hover:bg-muted rounded px-2 py-1.5 transition-colors"
 						{{on "click" @onReset}}
 					>
-						Sichtbarkeit zurücksetzen
+						{{t "columns.reset-visibility"}}
 					</button>
 					<button
 						type="button"
 						class="w-full text-left hover:bg-muted rounded px-2 py-1.5 transition-colors"
 						{{on "click" @onResetOrder}}
 					>
-						Reihenfolge zurücksetzen
+						{{t "columns.reset-order"}}
 					</button>
 				</div>
 			</DropdownMenuContent>

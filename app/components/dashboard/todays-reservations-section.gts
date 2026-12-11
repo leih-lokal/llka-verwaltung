@@ -8,11 +8,13 @@ import { service } from '@ember/service';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { eq } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { endOfDay, parseISO, startOfDay } from 'date-fns';
 import type Owner from '@ember/owner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { itemsSummary } from '@/lib/dashboard/queries';
+import { translate } from '@/lib/i18n';
 import { collections, pb } from '@/lib/pocketbase/client';
 import { subscribeRealtime } from '@/lib/pocketbase/realtime-subscription';
 import type ToastService from '@/services/toast';
@@ -160,7 +162,7 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
 			if (this.gone) return;
 			console.error('Failed to load reservations:', error);
 			this.toast.error(
-				'Fehler beim Laden der Reservierungen',
+				translate('dashboard.reservations.load-error'),
 			);
 		} finally {
 			if (!this.gone) this.loading = false;
@@ -168,7 +170,8 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
 	};
 
 	handleMarkAsDone = async (reservationId: string) => {
-		if (!confirm('Reservierung als erledigt markieren?')) return;
+		if (!confirm(translate('dashboard.reservations.confirm-done')))
+			return;
 
 		try {
 			this.completingId = reservationId;
@@ -177,7 +180,7 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
 				.update(reservationId, { done: true });
 			if (this.gone) return;
 			this.toast.success(
-				'Reservierung als erledigt markiert',
+				translate('dashboard.reservations.done'),
 			);
 			void this.loadReservations();
 			this.args.onReservationCompleted?.();
@@ -188,7 +191,7 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
 				error,
 			);
 			this.toast.error(
-				'Fehler beim Aktualisieren der Reservierung',
+				translate('dashboard.reservations.done-error'),
 			);
 		} finally {
 			if (!this.gone) this.completingId = null;
@@ -197,10 +200,12 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
 
 	<template>
 		{{#if this.loading}}
-			<p class="text-sm text-muted-foreground">Lädt...</p>
+			<p class="text-sm text-muted-foreground">{{t
+					"dashboard.loading"
+				}}</p>
 		{{else if (eq this.reservations.length 0)}}
 			<p class="text-sm text-muted-foreground">
-				Keine Reservierungen für heute geplant.
+				{{t "dashboard.reservations.empty"}}
 			</p>
 		{{else}}
 			<div class="space-y-2">
@@ -224,7 +229,9 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
 							}}
 								<Badge
 									@class="text-[10px] px-1.5 py-0.5"
-								>Neu</Badge>
+								>{{t
+										"common.new"
+									}}</Badge>
 							{{/if}}
 						</div>
 
@@ -255,7 +262,9 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
 								@size="sm"
 								@variant="default"
 								@class="h-8 w-8 p-0"
-								title="In Ausleihe umwandeln"
+								title={{t
+									"reservations.list.convert"
+								}}
 								disabled={{eq
 									this.completingId
 									reservation.id
@@ -276,7 +285,9 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
 								@size="sm"
 								@variant="ghost"
 								@class="h-8 w-8 p-0"
-								title="Als erledigt markieren"
+								title={{t
+									"dashboard.reservations.mark-done"
+								}}
 								disabled={{eq
 									this.completingId
 									reservation.id
@@ -297,7 +308,9 @@ export class TodaysReservationsSection extends Component<TodaysReservationsSecti
 								@size="sm"
 								@variant="ghost"
 								@class="h-8 w-8 p-0"
-								title="Details anzeigen"
+								title={{t
+									"dashboard.reservations.details"
+								}}
 								{{on
 									"click"
 									(fn

@@ -5,6 +5,7 @@
 
 import { BookingStatus, type Booking } from '@/types';
 import { toBusinessDay } from './formatting';
+import { translate } from '@/lib/i18n';
 
 /** Statuses that still hold a copy of the item; returned bookings free it */
 const OCCUPYING_STATUSES: ReadonlySet<string> = new Set([
@@ -108,10 +109,15 @@ export function bookingCapacityError(
 ): string | null {
 	if (requested <= capacity.available) return null;
 	if (capacity.copies === 1) {
-		return 'Der Gegenstand ist in diesem Zeitraum bereits gebucht';
+		return translate('bookings.capacity.single');
 	}
 	if (capacity.available === 0) {
-		return `Alle ${capacity.copies} Exemplare sind in diesem Zeitraum bereits gebucht`;
+		return translate('bookings.capacity.none', {
+			copies: capacity.copies,
+		});
 	}
-	return `In diesem Zeitraum sind nur noch ${capacity.available} von ${capacity.copies} Exemplaren frei`;
+	return translate('bookings.capacity.some', {
+		available: capacity.available,
+		copies: capacity.copies,
+	});
 }

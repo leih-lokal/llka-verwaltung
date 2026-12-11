@@ -2,6 +2,7 @@ import Component from '@glimmer/component';
 import type RouterService from '@ember/routing/router-service';
 import type Owner from '@ember/owner';
 import { service } from '@ember/service';
+import { t } from 'ember-intl';
 import KeyboardShortcutsProvider from '@/components/keyboard-shortcuts/keyboard-shortcuts-provider';
 import KeyboardShortcutsReference from '@/components/keyboard-shortcuts/keyboard-shortcuts-reference';
 import IdentityPicker from '@/components/layout/identity-picker';
@@ -60,7 +61,7 @@ export default class Authenticated extends Component {
 					></div>
 					<p
 						class="mt-4 text-sm text-muted-foreground"
-					>Lädt Einstellungen...</p>
+					>{{t "settings.loading"}}</p>
 				</div>
 			</div>
 		{{else if this.isSetupPage}}

@@ -6,6 +6,7 @@ import Component from '@glimmer/component';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { eq, gt } from 'ember-truth-helpers';
+import { t } from 'ember-intl';
 import { Badge } from '@/components/ui/badge';
 import { itemsSummary } from '@/lib/dashboard/queries';
 import { UnreturnedRentals } from '@/lib/dashboard/unreturned-rentals';
@@ -44,7 +45,9 @@ export class DueThisWeekSection extends Component<DueThisWeekSectionSignature> {
 
 	<template>
 		{{#if this.unreturned.loading}}
-			<p class="text-sm text-muted-foreground">Lädt...</p>
+			<p class="text-sm text-muted-foreground">{{t
+					"dashboard.loading"
+				}}</p>
 		{{else if (eq this.dueItems.length 0)}}
 			<div
 				class="flex flex-col items-center justify-center py-8 text-center"
@@ -55,10 +58,10 @@ export class DueThisWeekSection extends Component<DueThisWeekSectionSignature> {
 				<p
 					class="text-sm font-medium text-muted-foreground"
 				>
-					Keine Ausleihen diese Woche fällig
+					{{t "dashboard.due.empty"}}
 				</p>
 				<p class="text-xs text-muted-foreground mt-1">
-					Die nächsten 7 Tage sind frei
+					{{t "dashboard.due.empty-hint"}}
 				</p>
 			</div>
 		{{else}}
@@ -103,7 +106,9 @@ export class DueThisWeekSection extends Component<DueThisWeekSectionSignature> {
 											@variant="destructive"
 											@class="text-xs"
 										>
-											Heute
+											{{t
+												"dashboard.due.today"
+											}}
 										</Badge>
 									{{else if
 										(eq
@@ -114,15 +119,19 @@ export class DueThisWeekSection extends Component<DueThisWeekSectionSignature> {
 										<Badge
 											@class="bg-yellow-500 hover:bg-yellow-600 text-xs"
 										>
-											Morgen
+											{{t
+												"dashboard.due.tomorrow"
+											}}
 										</Badge>
 									{{else}}
 										<Badge
 											@variant="secondary"
 											@class="text-xs"
 										>
-											{{item.daysUntilDue}}
-											Tage
+											{{t
+												"dashboard.due.days"
+												count=item.daysUntilDue
+											}}
 										</Badge>
 									{{/if}}
 								</div>
@@ -134,7 +143,9 @@ export class DueThisWeekSection extends Component<DueThisWeekSectionSignature> {
 								<div
 									class="text-xs text-muted-foreground mt-1"
 								>
-									Fällig:
+									{{t
+										"dashboard.due.due"
+									}}
 									{{formatDate
 										item.dueDate
 									}}
@@ -148,9 +159,10 @@ export class DueThisWeekSection extends Component<DueThisWeekSectionSignature> {
 					<p
 						class="text-xs text-center text-muted-foreground pt-2 border-t"
 					>
-						+
-						{{this.moreCount}}
-						weitere Ausleihen
+						{{t
+							"dashboard.due.more"
+							count=this.moreCount
+						}}
 					</p>
 				{{/if}}
 			</div>

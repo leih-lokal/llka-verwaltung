@@ -5,6 +5,7 @@
  * Settings page when missing, and individual fields can be added to existing
  * collections without redeploying the backend.
  */
+import { translate } from '@/lib/i18n';
 
 export const IMAGE_COMPRESSION_FIELD = {
 	hidden: false,
@@ -126,7 +127,7 @@ export async function addImageCompressionField(
 			error:
 				error instanceof Error
 					? error.message
-					: 'Unbekannter Fehler',
+					: translate('common.unknown-error'),
 		};
 	}
 }
