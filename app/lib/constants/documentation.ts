@@ -39,23 +39,10 @@ export const DOCUMENTATION = {
 		return translate('docs.rental-form');
 	},
 
-	reservationForm: `
-  
-## Abholcode
-
-Der Abholcode (intern OTP) wird dem Nutzer in der Email zur Reservierung mitgeteilt. Hiermit könnt ihr einfach Reservierungen selbst mit ähnlichen Gegenständen zuordnen.
-
-### Neunutzer ("Townie")
-
-Person, die noch nicht im System registriert ist. Ist dieses Feld aktiv, kann direkt aus den Daten ein neuer Nutzer erstellt werden. Dafür muss aber zumindest ein Name eingetragen werden, nur eine Email ist nicht genug.
-
-### Artikelsuche
-Suche nach Artikel-ID, Name oder Kategorie. **Mehrfachauswahl**: Mehrere Artikel können reserviert werden. **Instanzen werden hier ignoriert und sind nur im Leihvorgang verfügbar.**
-
-### Abholdatum
-
-Das geplante Datum der Abholung. **Muss in der Zukunft und während den Öffnungszeiten liegen.**
-`,
+	// Translated (docs.reservation-form); a getter so it follows the UI locale
+	get reservationForm() {
+		return translate('docs.reservation-form');
+	},
 
 	// Translated (docs.item-form); a getter so it follows the UI locale
 	get itemForm() {

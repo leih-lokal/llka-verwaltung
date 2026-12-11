@@ -380,6 +380,21 @@ docs:
     Die Software erlaubt es dir, einzelne Gegenstände eines Leihvorgangs als zurückgegeben zu markieren, ohne den gesamten Vorgang schließen zu müssen. Aufgrund einer aktuellen technischen Einschränkung werden diese Gegenstände jedoch erst wieder für neue Ausleihen als „verfügbar“ freigegeben, sobald der gesamte Leihvorgang (also alle zugehörigen Objekte) vollständig abgeschlossen ist.
 
     In der Praxis stellt dies selten ein Problem dar, da Nutzer ihre Gegenstände meist gesammelt zurückbringen oder für parallele Ausleihen separate Vorgänge nutzen. Die Einschränkung ist bekannt und wird in einem zukünftigen Update behoben.
+  reservation-form: |
+    ## Abholcode
+
+    Der Abholcode (intern OTP) wird dem Nutzer in der Email zur Reservierung mitgeteilt. Hiermit könnt ihr einfach Reservierungen selbst mit ähnlichen Gegenständen zuordnen.
+
+    ### Neunutzer ("Townie")
+
+    Person, die noch nicht im System registriert ist. Ist dieses Feld aktiv, kann direkt aus den Daten ein neuer Nutzer erstellt werden. Dafür muss aber zumindest ein Name eingetragen werden, nur eine Email ist nicht genug.
+
+    ### Artikelsuche
+    Suche nach Artikel-ID, Name oder Kategorie. **Mehrfachauswahl**: Mehrere Artikel können reserviert werden. **Instanzen werden hier ignoriert und sind nur im Leihvorgang verfügbar.**
+
+    ### Abholdatum
+
+    Das geplante Datum der Abholung. **Muss in der Zukunft und während den Öffnungszeiten liegen.**
 empty-state:
   customers:
     prompt: Erstelle einen neuen Kund:in, um loszulegen.
@@ -1043,6 +1058,59 @@ reservations:
     no-email: Keine E-Mail
     open-row: "Reservierung von {who} (Abholung {pickup}) öffnen"
     search: Reservierungen suchen...
+  sheet:
+    add-item: "Artikel hinzufügen..."
+    add-items: "Artikel hinzufügen *"
+    choose-date-placeholder: "Datum auswählen..."
+    create-customer: "Als neuen Nutzer anlegen"
+    create-customer-hint: "Nutzerdaten in die Datenbank übernehmen"
+    customer-placeholder: "Nutzer auswählen..."
+    customer-search: "Nutzer suchen (Name, Nr)..."
+    delete:
+      deleting: "Wird gelöscht..."
+      description: "Möchten Sie diese Reservierung wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden."
+      title: "Reservierung löschen?"
+    discard:
+      confirm: "Verwerfen"
+      description: "Sie haben ungespeicherte Änderungen. Möchten Sie diese wirklich verwerfen?"
+      title: "Änderungen verwerfen?"
+    existing-customer: "Bestehenden Nutzer auswählen"
+    field:
+      comments: "Kommentar"
+      done: "Reservierung erledigt"
+      email: "E-Mail"
+      name: "Name"
+      on-premises: "Abholung vor Ort"
+      phone: "Telefon"
+      pickup: "Abholung (Datum & Zeit) *"
+    new-customer: "Neuer Nutzer (noch nicht registriert)"
+    new-title: "Neue Reservierung"
+    otp:
+      hint: "Diesen Code mit der Email des Nutzers vergleichen"
+      title: "Abholcode"
+    pickup-info: "Abholung: {date}"
+    pickup-time: "Abholzeit"
+    section:
+      customer-items: "Nutzer & Artikel"
+      details: "Reservierungsdetails"
+    status-done: "Erledigt"
+    status-open: "Offen"
+    title: "Reservierung"
+    toast:
+      already-added: "Dieser Artikel wurde bereits hinzugefügt"
+      created: "Reservierung erfolgreich erstellt"
+      customer-created: "Nutzer {name} wurde erstellt"
+      delete-error: "Fehler beim Löschen der Reservierung"
+      deleted: "Reservierung erfolgreich gelöscht"
+      protected: "Dieser Artikel ist geschützt und kann nicht reserviert werden"
+      protected-items: "Folgende Artikel sind geschützt und können nicht reserviert werden: {items}"
+      save-error: "Fehler beim Speichern der Reservierung"
+      unavailable-items: "Folgende Artikel sind nicht verfügbar: {items}"
+      updated: "Reservierung erfolgreich aktualisiert"
+  validation:
+    email-invalid: "Ungültige E-Mail-Adresse"
+    items-required: "Mindestens ein Artikel ist erforderlich"
+    phone-invalid: "Ungültige Telefonnummer"
 sequential:
   customer:
     none: "Kein/e Nutzer:in gefunden"

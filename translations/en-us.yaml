@@ -380,6 +380,21 @@ docs:
     The software lets you mark single items of a rental as returned without closing the whole rental. Due to a current technical limitation, however, these items only become "available" for new rentals again once the whole rental (all of its items) is closed.
 
     In practice this is rarely a problem, as users usually bring their items back together or use separate rentals for parallel loans. The limitation is known and will be fixed in a future update.
+  reservation-form: |
+    ## Pickup code
+
+    The pickup code (internally OTP) is sent to the user in the reservation email. It lets you match reservations easily, even ones with similar items.
+
+    ### New user ("Townie")
+
+    A person who is not yet registered in the system. When this field is active, a new user can be created directly from the data. At least a name must be entered for this, an email alone is not enough.
+
+    ### Item search
+    Search by item ID, name or category. **Multiple selection**: Several items can be reserved. **Copies are ignored here and only available in the rental.**
+
+    ### Pickup date
+
+    The planned pickup date. **Must be in the future and during opening hours.**
 empty-state:
   customers:
     prompt: Create a new user to get started.
@@ -1043,6 +1058,59 @@ reservations:
     no-email: No email
     open-row: "Open reservation of {who} (pickup {pickup})"
     search: Search reservations...
+  sheet:
+    add-item: "Add item..."
+    add-items: "Add items *"
+    choose-date-placeholder: "Choose date..."
+    create-customer: "Create as new user"
+    create-customer-hint: "Save the user data to the database"
+    customer-placeholder: "Select user..."
+    customer-search: "Search users (name, no.)..."
+    delete:
+      deleting: "Deleting..."
+      description: "Do you really want to delete this reservation? This cannot be undone."
+      title: "Delete reservation?"
+    discard:
+      confirm: "Discard"
+      description: "You have unsaved changes. Do you really want to discard them?"
+      title: "Discard changes?"
+    existing-customer: "Select existing user"
+    field:
+      comments: "Comment"
+      done: "Reservation done"
+      email: "Email"
+      name: "Name"
+      on-premises: "Pickup on site"
+      phone: "Phone"
+      pickup: "Pickup (date & time) *"
+    new-customer: "New user (not yet registered)"
+    new-title: "New reservation"
+    otp:
+      hint: "Compare this code with the email the user received"
+      title: "Pickup code"
+    pickup-info: "Pickup: {date}"
+    pickup-time: "Pickup time"
+    section:
+      customer-items: "User & items"
+      details: "Reservation details"
+    status-done: "Done"
+    status-open: "Open"
+    title: "Reservation"
+    toast:
+      already-added: "This item has already been added"
+      created: "Reservation created"
+      customer-created: "User {name} created"
+      delete-error: "Error deleting the reservation"
+      deleted: "Reservation deleted"
+      protected: "This item is protected and cannot be reserved"
+      protected-items: "These items are protected and cannot be reserved: {items}"
+      save-error: "Error saving the reservation"
+      unavailable-items: "These items are not available: {items}"
+      updated: "Reservation updated"
+  validation:
+    email-invalid: "Invalid email address"
+    items-required: "At least one item is required"
+    phone-invalid: "Invalid phone number"
 sequential:
   customer:
     none: "No user found"
