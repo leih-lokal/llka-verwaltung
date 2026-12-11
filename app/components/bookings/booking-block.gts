@@ -5,6 +5,7 @@
  */
 
 import { on } from '@ember/modifier';
+import { translate } from '@/lib/i18n';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
 
@@ -151,7 +152,9 @@ class BookingBlock extends Component<BookingBlockSignature> {
 	}
 
 	get conflictLabel() {
-		return this.args.slot.conflict ? 'Überbucht' : null;
+		return this.args.slot.conflict
+			? translate('bookings.block.overbooked')
+			: null;
 	}
 
 	get multipleCopies() {
@@ -167,11 +170,20 @@ class BookingBlock extends Component<BookingBlockSignature> {
 	get ariaLabel() {
 		const { slot, copyCount } = this.args;
 		return [
-			`Buchung: ${this.booking.customer_name}`,
+			translate('bookings.block.booking', {
+				name: this.booking.customer_name,
+			}),
 			this.booking.expand?.item?.name,
-			`${formatDate(slot.startDate)} bis ${formatDate(slot.endDate)}`,
+			translate('bookings.block.range', {
+				start: formatDate(slot.startDate),
+				end: formatDate(slot.endDate),
+			}),
 			this.statusLabel,
-			copyCount > 1 ? `${copyCount} Exemplare` : null,
+			copyCount > 1
+				? translate('bookings.block.copies', {
+						count: copyCount,
+					})
+				: null,
 			this.conflictLabel,
 		]
 			.filter(Boolean)

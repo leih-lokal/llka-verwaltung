@@ -6,6 +6,7 @@
 import { addDays } from 'date-fns';
 import { collections, pb } from '@/lib/pocketbase/client';
 import { localStringToDate, toBusinessDay } from '@/lib/utils/formatting';
+import { translate } from '@/lib/i18n';
 import {
 	bookingCapacityError,
 	getBookingCapacity,
@@ -115,7 +116,9 @@ export async function createBookings(
 				results,
 			);
 			throw new Error(
-				`Fehler beim Erstellen der Buchung. ${leftOver} bereits angelegte Buchung(en) konnten nicht entfernt werden – bitte im Raster prüfen.`,
+				translate('bookings.rollback-error', {
+					count: leftOver,
+				}),
 				{ cause: err },
 			);
 		}

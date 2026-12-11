@@ -1,3 +1,70 @@
+bookings:
+  block:
+    booking: "Booking: {name}"
+    copies: "{count} copies"
+    overbooked: "Overbooked"
+    range: "{start} to {end}"
+  capacity:
+    none: "All {copies} copies are already booked for this period"
+    single: "The item is already booked for this period"
+    some: "Only {available} of {copies} copies are free in this period"
+  create-error: "Error creating the booking"
+  created: "{count, plural, one {Booking created} other {# bookings created}}"
+  customer-name-required: "Please enter a customer name"
+  form:
+    change: "change"
+    create: "Create"
+    creating: "Creating..."
+    customer: "User *"
+    end: "End date *"
+    error:
+      end: "End date is required"
+      item: "Item is required"
+      name: "Name is required"
+      order: "The start date must be before the end date"
+      start: "Start date is required"
+    item: "Item *"
+    item-placeholder: "Select item..."
+    notes: "Notes"
+    notes-placeholder: "Internal notes..."
+    of: "of {count}"
+    quantity: "Quantity"
+    start: "Start date *"
+    title: "New booking"
+  grid:
+    empty: "No protected items"
+    empty-hint: 'Mark items as "protected" to manage them here.'
+    new-booking: "Create new booking"
+  picker:
+    group: "Users"
+    manual: "Or enter a name manually:"
+    name-placeholder: "Name..."
+    not-found: "No user found."
+    search: "Search users (name, no.)..."
+    searching: "Searching..."
+    type: "Type to search..."
+  popover:
+    delete-error: "Error deleting"
+    deleted: "{count, plural, one {Booking deleted} other {# bookings deleted}}"
+    show-rental: "Show rental"
+    to-rental: "Rental"
+    unknown-item: "Unknown"
+  rental-not-found: "Linked rental not found"
+  rollback-error: "Error creating the booking. {count} booking(s) already created could not be removed – please check the grid."
+  toolbar:
+    active: "active"
+    bookings: "bookings"
+    customers: "customers"
+    next-month: "Next month"
+    overdue: "overdue"
+    prev-month: "Previous month"
+    reserved: "reserved"
+    returned: "completed"
+    today: "Today"
+  unsupported:
+    after: " collection to use bookings."
+    before: "Your PocketBase server does not support this feature yet. Please create a"
+    title: "Bookings not available"
 category:
   diy: DIY
   garden: Garden

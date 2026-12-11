@@ -5,6 +5,8 @@
 
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
+import { translate } from '@/lib/i18n';
 import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
@@ -208,19 +210,24 @@ class CreateBookingForm extends Component<FormSignature> {
 	validate(): Partial<Record<Field, string>> {
 		const errors: Partial<Record<Field, string>> = {};
 		if (!this.selectedItemId)
-			errors.item = 'Gegenstand ist erforderlich';
+			errors.item = translate('bookings.form.error.item');
 		if (!this.customerName)
-			errors.customer_name = 'Name ist erforderlich';
+			errors.customer_name = translate(
+				'bookings.form.error.name',
+			);
 		if (!this.startDate)
-			errors.start_date = 'Startdatum ist erforderlich';
+			errors.start_date = translate(
+				'bookings.form.error.start',
+			);
 		if (!this.endDate)
-			errors.end_date = 'Enddatum ist erforderlich';
+			errors.end_date = translate('bookings.form.error.end');
 		if (
 			Object.keys(errors).length === 0 &&
 			this.startDate >= this.endDate
 		) {
-			errors.end_date =
-				'Startdatum muss vor dem Enddatum liegen';
+			errors.end_date = translate(
+				'bookings.form.error.order',
+			);
 		}
 		return errors;
 	}
@@ -256,9 +263,7 @@ class CreateBookingForm extends Component<FormSignature> {
 			if (isDestroying(this) || isDestroyed(this)) return;
 
 			this.toast.success(
-				count > 1
-					? `${count} Buchungen erstellt`
-					: 'Buchung erstellt',
+				translate('bookings.created', { count }),
 			);
 			this.args.onCreated();
 			this.args.onOpenChange(false);
@@ -268,7 +273,7 @@ class CreateBookingForm extends Component<FormSignature> {
 			}
 			const message =
 				(err instanceof Error ? err.message : null) ||
-				'Fehler beim Erstellen der Buchung';
+				translate('bookings.create-error');
 			this.toast.error(message);
 		} finally {
 			if (!isDestroying(this) && !isDestroyed(this))
@@ -279,7 +284,9 @@ class CreateBookingForm extends Component<FormSignature> {
 	<template>
 		<form class="space-y-4" {{on "submit" this.handleSubmit}}>
 			<div class="space-y-2">
-				<Label @for="item-select">Gegenstand *</Label>
+				<Label @for="item-select">{{t
+						"bookings.form.item"
+					}}</Label>
 				<Select
 					@value={{this.selectedItemId}}
 					@onValueChange={{this.handleItemChange}}
@@ -298,8 +305,9 @@ class CreateBookingForm extends Component<FormSignature> {
 								</span>
 								{{this.selectedItem.name}}
 							{{else}}
-								Gegenstand
-								auswählen...
+								{{t
+									"bookings.form.item-placeholder"
+								}}
 							{{/if}}
 						</SelectValue>
 					</SelectTrigger>
@@ -332,7 +340,9 @@ class CreateBookingForm extends Component<FormSignature> {
 
 			<div class="grid grid-cols-2 gap-3">
 				<div class="space-y-2">
-					<Label @for="start-date">Startdatum *</Label>
+					<Label @for="start-date">{{t
+							"bookings.form.start"
+						}}</Label>
 					<Input
 						@type="date"
 						id="start-date"
@@ -346,7 +356,9 @@ class CreateBookingForm extends Component<FormSignature> {
 					{{/if}}
 				</div>
 				<div class="space-y-2">
-					<Label @for="end-date">Enddatum *</Label>
+					<Label @for="end-date">{{t
+							"bookings.form.end"
+						}}</Label>
 					<Input
 						@type="date"
 						id="end-date"
@@ -362,7 +374,7 @@ class CreateBookingForm extends Component<FormSignature> {
 			</div>
 
 			<div class="space-y-2">
-				<Label>Nutzer:in *</Label>
+				<Label>{{t "bookings.form.customer"}}</Label>
 				{{#if this.customerName}}
 					<div
 						class="flex items-center justify-between rounded-md border px-3 py-2 text-sm"
@@ -377,14 +389,18 @@ class CreateBookingForm extends Component<FormSignature> {
 								this.resetCustomer
 							}}
 						>
-							ändern
+							{{t
+								"bookings.form.change"
+							}}
 						</button>
 					</div>
 				{{else}}
 					<div class="rounded-md border">
 						<Command>
 							<CommandInput
-								@placeholder="Nutzer:in suchen (Name, Nr)..."
+								@placeholder={{t
+									"bookings.picker.search"
+								}}
 								{{on
 									"input"
 									this.setSearch
@@ -396,14 +412,16 @@ class CreateBookingForm extends Component<FormSignature> {
 								}}
 									<div
 										class="py-4 text-center text-sm"
-									>Suche...</div>
+									>{{t
+											"bookings.picker.searching"
+										}}</div>
 								{{else if
 									this.notFound
 								}}
 									<CommandEmpty
-									>Kein/e
-										Nutzer:in
-										gefunden.</CommandEmpty>
+									>{{t
+											"bookings.picker.not-found"
+										}}</CommandEmpty>
 								{{else if
 									this.results.length
 								}}
@@ -415,7 +433,9 @@ class CreateBookingForm extends Component<FormSignature> {
 										}}
 									><div
 											data-cmdk-group-heading
-										>Nutzer:innen</div>
+										>{{t
+												"bookings.picker.group"
+											}}</div>
 										{{#each
 											this.results
 											key="id"
@@ -450,11 +470,9 @@ class CreateBookingForm extends Component<FormSignature> {
 									<div
 										class="py-4 text-center text-sm text-muted-foreground"
 									>
-										Tippen
-										Sie,
-										um
-										zu
-										suchen...
+										{{t
+											"bookings.picker.type"
+										}}
 									</div>
 								{{/if}}
 								{{! cmdk renders its separator only while the search is empty }}
@@ -472,17 +490,18 @@ class CreateBookingForm extends Component<FormSignature> {
 									<Label
 										@class="text-xs text-muted-foreground"
 									>
-										Oder
-										Name
-										manuell
-										eingeben:
+										{{t
+											"bookings.picker.manual"
+										}}
 									</Label>
 									<div
 										class="flex gap-2"
 									>
 										<Input
 											@class="h-8 text-sm"
-											placeholder="Name..."
+											placeholder={{t
+												"bookings.picker.name-placeholder"
+											}}
 											value={{this.manualName}}
 											{{on
 												"input"
@@ -524,7 +543,9 @@ class CreateBookingForm extends Component<FormSignature> {
 
 			{{#if this.isMultiCopy}}
 				<div class="space-y-2">
-					<Label @for="quantity">Anzahl</Label>
+					<Label @for="quantity">{{t
+							"bookings.form.quantity"
+						}}</Label>
 					<div class="flex items-center gap-2">
 						<Input
 							@type="number"
@@ -541,18 +562,24 @@ class CreateBookingForm extends Component<FormSignature> {
 						<span
 							class="text-sm text-muted-foreground"
 						>
-							von
-							{{this.selectedItem.copies}}
+							{{t
+								"bookings.form.of"
+								count=this.selectedItem.copies
+							}}
 						</span>
 					</div>
 				</div>
 			{{/if}}
 
 			<div class="space-y-2">
-				<Label @for="notes">Notizen</Label>
+				<Label @for="notes">{{t
+						"bookings.form.notes"
+					}}</Label>
 				<Textarea
 					id="notes"
-					placeholder="Interne Notizen..."
+					placeholder={{t
+						"bookings.form.notes-placeholder"
+					}}
 					rows="3"
 					value={{this.notes}}
 					{{on "input" this.setNotes}}
@@ -566,7 +593,7 @@ class CreateBookingForm extends Component<FormSignature> {
 					@disabled={{this.isCreating}}
 					{{on "click" this.cancel}}
 				>
-					Abbrechen
+					{{t "common.cancel"}}
 				</Button>
 				<Button
 					@type="submit"
@@ -574,8 +601,8 @@ class CreateBookingForm extends Component<FormSignature> {
 				>
 					{{if
 						this.isCreating
-						"Erstelle..."
-						"Erstellen"
+						(t "bookings.form.creating")
+						(t "bookings.form.create")
 					}}
 				</Button>
 			</DialogFooter>
@@ -587,7 +614,9 @@ const CreateBookingDialog: TOC<CreateBookingDialogSignature> = <template>
 	<Dialog @open={{@open}} @onOpenChange={{@onOpenChange}}>
 		<DialogContent @class="sm:max-w-md">
 			<DialogHeader>
-				<DialogTitle>Neue Buchung</DialogTitle>
+				<DialogTitle>{{t
+						"bookings.form.title"
+					}}</DialogTitle>
 			</DialogHeader>
 
 			<CreateBookingForm

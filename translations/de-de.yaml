@@ -1,3 +1,70 @@
+bookings:
+  block:
+    booking: "Buchung: {name}"
+    copies: "{count} Exemplare"
+    overbooked: "Überbucht"
+    range: "{start} bis {end}"
+  capacity:
+    none: "Alle {copies} Exemplare sind in diesem Zeitraum bereits gebucht"
+    single: "Der Gegenstand ist in diesem Zeitraum bereits gebucht"
+    some: "In diesem Zeitraum sind nur noch {available} von {copies} Exemplaren frei"
+  create-error: "Fehler beim Erstellen der Buchung"
+  created: "{count, plural, one {Buchung erstellt} other {# Buchungen erstellt}}"
+  customer-name-required: "Bitte einen Kundennamen eingeben"
+  form:
+    change: "ändern"
+    create: "Erstellen"
+    creating: "Erstelle..."
+    customer: "Nutzer:in *"
+    end: "Enddatum *"
+    error:
+      end: "Enddatum ist erforderlich"
+      item: "Gegenstand ist erforderlich"
+      name: "Name ist erforderlich"
+      order: "Startdatum muss vor dem Enddatum liegen"
+      start: "Startdatum ist erforderlich"
+    item: "Gegenstand *"
+    item-placeholder: "Gegenstand auswählen..."
+    notes: "Notizen"
+    notes-placeholder: "Interne Notizen..."
+    of: "von {count}"
+    quantity: "Anzahl"
+    start: "Startdatum *"
+    title: "Neue Buchung"
+  grid:
+    empty: "Keine geschützten Gegenstände"
+    empty-hint: 'Markiere Gegenstände als "geschützt" um sie hier zu verwalten.'
+    new-booking: "Neue Buchung erstellen"
+  picker:
+    group: "Nutzer:innen"
+    manual: "Oder Name manuell eingeben:"
+    name-placeholder: "Name..."
+    not-found: "Kein/e Nutzer:in gefunden."
+    search: "Nutzer:in suchen (Name, Nr)..."
+    searching: "Suche..."
+    type: "Tippen Sie, um zu suchen..."
+  popover:
+    delete-error: "Fehler beim Löschen"
+    deleted: "{count, plural, one {Buchung gelöscht} other {# Buchungen gelöscht}}"
+    show-rental: "Ausleihe anzeigen"
+    to-rental: "Ausleihe"
+    unknown-item: "Unbekannt"
+  rental-not-found: "Zugehörige Ausleihe nicht gefunden"
+  rollback-error: "Fehler beim Erstellen der Buchung. {count} bereits angelegte Buchung(en) konnten nicht entfernt werden – bitte im Raster prüfen."
+  toolbar:
+    active: "aktiv"
+    bookings: "Buchungen"
+    customers: "Kund:innen"
+    next-month: "Nächster Monat"
+    overdue: "überfällig"
+    prev-month: "Vorheriger Monat"
+    reserved: "reserviert"
+    returned: "abgeschlossen"
+    today: "Heute"
+  unsupported:
+    after: "-Collection, um Buchungen zu nutzen."
+    before: "Diese Funktion wird von deinem PocketBase-Server noch nicht unterstützt. Bitte erstelle eine"
+    title: "Buchungen nicht verfügbar"
 category:
   diy: Heimwerken
   garden: Garten

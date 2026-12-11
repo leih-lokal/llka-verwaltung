@@ -12,6 +12,8 @@
 
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
+import { formatWeekdayDay } from '@/lib/utils/formatting';
 import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
@@ -80,13 +82,9 @@ interface BookingGridSignature {
 	};
 }
 
-const DAY_NAMES = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-
+/** "Mo 14.12." / "Mo 12/14" */
 function formatGridDate(date: Date): string {
-	const day = DAY_NAMES[date.getDay()];
-	const dd = String(date.getDate()).padStart(2, '0');
-	const mm = String(date.getMonth() + 1).padStart(2, '0');
-	return `${day} ${dd}.${mm}.`;
+	return formatWeekdayDay(date);
 }
 
 function isSameDay(a: Date, b: Date): boolean {
@@ -445,7 +443,9 @@ class BookingGrid extends Component<BookingGridSignature> {
 							<div
 								class="sticky top-0 z-20 bg-background border-b p-1 text-center font-bold flex items-center justify-center"
 								style={{group.plusStyle}}
-								title="Neue Buchung erstellen"
+								title={{t
+									"bookings.grid.new-booking"
+								}}
 							>
 								+
 							</div>
@@ -526,12 +526,11 @@ class BookingGrid extends Component<BookingGridSignature> {
 				class="flex-1 flex items-center justify-center text-muted-foreground p-8"
 			>
 				<div class="text-center">
-					<p class="text-lg font-medium">Keine
-						geschützten Gegenstände</p>
+					<p class="text-lg font-medium">{{t
+							"bookings.grid.empty"
+						}}</p>
 					<p class="text-sm mt-1">
-						Markiere Gegenstände als
-						"geschützt" um sie hier zu
-						verwalten.
+						{{t "bookings.grid.empty-hint"}}
 					</p>
 				</div>
 			</div>

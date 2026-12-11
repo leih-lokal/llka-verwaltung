@@ -60,9 +60,20 @@ function parsePhone(
 }
 
 /** Numeric date patterns per UI locale (date-fns tokens). */
-const DATE_PATTERNS: Record<AppLocale, { date: string; dateTime: string }> = {
-	'de-de': { date: 'dd.MM.yyyy', dateTime: 'dd.MM.yyyy HH:mm' },
-	'en-us': { date: 'MM/dd/yyyy', dateTime: 'MM/dd/yyyy h:mm a' },
+const DATE_PATTERNS: Record<
+	AppLocale,
+	{ date: string; dateTime: string; weekdayDay: string }
+> = {
+	'de-de': {
+		date: 'dd.MM.yyyy',
+		dateTime: 'dd.MM.yyyy HH:mm',
+		weekdayDay: 'EEEEEE dd.MM.',
+	},
+	'en-us': {
+		date: 'MM/dd/yyyy',
+		dateTime: 'MM/dd/yyyy h:mm a',
+		weekdayDay: 'EEEEEE MM/dd',
+	},
 };
 
 /**
@@ -88,6 +99,13 @@ export function formatDate(
 	} catch {
 		return '';
 	}
+}
+
+/**
+ * Short weekday and day in the UI locale (Mo 14.12. / Mo 12/14)
+ */
+export function formatWeekdayDay(date: Date): string {
+	return formatDate(date, DATE_PATTERNS[currentLocale()].weekdayDay);
 }
 
 /**

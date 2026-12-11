@@ -4,6 +4,9 @@
 
 import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
+import { translate } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/formatting';
 import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
@@ -47,10 +50,11 @@ interface BookingDetailPopoverSignature {
 	};
 }
 
-function formatDate(dateStr: string): string {
+/** Date-only field ("2026-12-14 00:00:00.000Z") in the UI locale */
+function formatDay(dateStr: string): string {
 	const d = dateStr.split(' ')[0] || dateStr.split('T')[0];
-	const [y, m, day] = d.split('-');
-	return `${day}.${m}.${y}`;
+	const [y, m, day] = d.split('-').map(Number);
+	return formatDate(new Date(y, m - 1, day));
 }
 
 const focusOnInsert = modifier((element: HTMLElement) => element.focus());
@@ -84,7 +88,10 @@ class BookingDetailPopover extends Component<BookingDetailPopoverSignature> {
 	}
 
 	get itemName() {
-		return this.args.booking!.expand?.item?.name || 'Unbekannt';
+		return (
+			this.args.booking!.expand?.item?.name ||
+			translate('bookings.popover.unknown-item')
+		);
 	}
 
 	get itemIid() {
@@ -105,7 +112,7 @@ class BookingDetailPopover extends Component<BookingDetailPopoverSignature> {
 
 	get dateRange() {
 		const { start_date, end_date } = this.args.booking!;
-		return `${formatDate(start_date)} — ${formatDate(end_date)}`;
+		return `${formatDay(start_date)} — ${formatDay(end_date)}`;
 	}
 
 	handleDelete = async () => {
@@ -128,15 +135,20 @@ class BookingDetailPopover extends Component<BookingDetailPopoverSignature> {
 			);
 			if (gone()) return;
 			this.toast.success(
-				siblings.length > 1
-					? `${siblings.length} Buchungen gelöscht`
-					: 'Buchung gelöscht',
+				translate('bookings.popover.deleted', {
+					count: siblings.length,
+				}),
 			);
 			this.args.onChanged?.();
 			this.args.onOpenChange(false);
 		} catch (err) {
 			console.error('Error deleting booking:', err);
-			if (!gone()) this.toast.error('Fehler beim Löschen');
+			if (!gone())
+				this.toast.error(
+					translate(
+						'bookings.popover.delete-error',
+					),
+				);
 		} finally {
 			if (!gone()) this.isDeleting = false;
 		}
@@ -251,7 +263,9 @@ class BookingDetailPopover extends Component<BookingDetailPopoverSignature> {
 								<Trash2Icon
 									class="h-3 w-3 mr-1"
 								/>
-								Löschen
+								{{t
+									"common.delete"
+								}}
 							</Button>
 							{{#if
 								@booking.associated_rental
@@ -268,8 +282,9 @@ class BookingDetailPopover extends Component<BookingDetailPopoverSignature> {
 									<EyeIcon
 										class="h-3 w-3 mr-1"
 									/>
-									Ausleihe
-									anzeigen
+									{{t
+										"bookings.popover.show-rental"
+									}}
 								</Button>
 							{{else if
 								this.isReserved
@@ -286,7 +301,9 @@ class BookingDetailPopover extends Component<BookingDetailPopoverSignature> {
 									<ArrowRightIcon
 										class="h-3 w-3 mr-1"
 									/>
-									Ausleihe
+									{{t
+										"bookings.popover.to-rental"
+									}}
 								</Button>
 							{{/if}}
 						</div>

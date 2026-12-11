@@ -4,6 +4,8 @@
 
 import { isDestroyed, isDestroying } from '@ember/destroyable';
 import { on } from '@ember/modifier';
+import { t } from 'ember-intl';
+import { translate } from '@/lib/i18n';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
@@ -139,7 +141,9 @@ class BookingsPage extends Component {
 			: manualName || '';
 
 		if (!customerName) {
-			this.toast.error('Bitte einen Kundennamen eingeben');
+			this.toast.error(
+				translate('bookings.customer-name-required'),
+			);
 			return;
 		}
 
@@ -167,9 +171,7 @@ class BookingsPage extends Component {
 			if (this.isGone) return;
 
 			this.toast.success(
-				count > 1
-					? `${count} Buchungen erstellt`
-					: 'Buchung erstellt',
+				translate('bookings.created', { count }),
 			);
 			void this.grid.refetch();
 		} catch (err) {
@@ -178,7 +180,7 @@ class BookingsPage extends Component {
 			}
 			const message =
 				(err instanceof Error ? err.message : null) ||
-				'Fehler beim Erstellen der Buchung';
+				translate('bookings.create-error');
 			this.toast.error(message);
 		} finally {
 			if (!this.isGone) this.pendingBooking = null;
@@ -215,7 +217,9 @@ class BookingsPage extends Component {
 				);
 				if (!this.isGone)
 					this.toast.error(
-						'Zugehörige Ausleihe nicht gefunden',
+						translate(
+							'bookings.rental-not-found',
+						),
 					);
 			}
 			return;
@@ -283,15 +287,16 @@ class BookingsPage extends Component {
 				<div class="text-center max-w-sm space-y-1">
 					<p
 						class="text-lg font-medium text-foreground"
-					>Buchungen nicht verfügbar</p>
+					>{{t "bookings.unsupported.title"}}</p>
 					<p class="text-sm">
-						Diese Funktion wird von deinem
-						PocketBase-Server noch nicht
-						unterstützt. Bitte erstelle eine
+						{{t
+							"bookings.unsupported.before"
+						}}
 						<code
 							class="bg-muted px-1 rounded text-xs"
-						>booking</code>-Collection, um
-						Buchungen zu nutzen.
+						>booking</code>{{t
+							"bookings.unsupported.after"
+						}}
 					</p>
 				</div>
 			</div>
