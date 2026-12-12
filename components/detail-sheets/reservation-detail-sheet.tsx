@@ -60,6 +60,7 @@ import { buildCustomerSearchFilter } from "@/lib/filters/filter-utils";
 import { formatDate, formatCurrency, formatPhoneNumber, isValidPhoneNumber } from "@/lib/utils/formatting";
 import { cn } from "@/lib/utils";
 import type { Reservation, ReservationExpanded, Customer, Item } from "@/types";
+import { customerDraftFromContact } from "@/lib/utils/customer-draft";
 import { CustomerDetailSheet } from "./customer-detail-sheet";
 import { FormHelpPanel } from "./form-help-panel";
 import { DOCUMENTATION } from "@/lib/constants/documentation";
@@ -333,8 +334,12 @@ export function ReservationDetailSheet({
     };
   };
 
-  const handleSave = async (data: ReservationFormValues) => {
-    if (isSavingRef.current) return;
+  // Validates and stores the form. Returns the saved record, or null when
+  // nothing was saved (validation toast or error toast already shown).
+  const persistReservation = async (
+    data: ReservationFormValues,
+  ): Promise<Reservation | null> => {
+    if (isSavingRef.current) return null;
     isSavingRef.current = true;
     setIsLoading(true);
     try {
@@ -345,8 +350,7 @@ export function ReservationDetailSheet({
           .map((item) => `${item.name} (#${String(item.iid).padStart(4, "0")})`)
           .join(", ");
         toast.error(`Folgende Artikel sind geschützt und können nicht reserviert werden: ${itemNames}`);
-        setIsLoading(false);
-        return;
+        return null;
       }
 
       // Validate that all selected items are available (instock or reserved)
@@ -359,8 +363,7 @@ export function ReservationDetailSheet({
           .map((item) => `${item.name} (#${String(item.iid).padStart(4, "0")})`)
           .join(", ");
         toast.error(`Folgende Artikel sind nicht verfügbar: ${itemNames}`);
-        setIsLoading(false);
-        return;
+        return null;
       }
 
       // Convert datetime-local (local time) → UTC ISO 8601 for DB storage
@@ -395,17 +398,46 @@ export function ReservationDetailSheet({
           .update<Reservation>(reservation.id, formData);
         toast.success("Reservierung erfolgreich aktualisiert");
       } else {
-        return;
+        return null;
       }
 
-      onSave?.(savedReservation);
-      onOpenChange(false);
+      return savedReservation;
     } catch (err) {
       console.error("Error saving reservation:", err);
       toast.error("Fehler beim Speichern der Reservierung");
+      return null;
     } finally {
       isSavingRef.current = false;
       setIsLoading(false);
+    }
+  };
+
+  const handleSave = async (data: ReservationFormValues) => {
+    const savedReservation = await persistReservation(data);
+    if (!savedReservation) return;
+    onSave?.(savedReservation);
+    onOpenChange(false);
+  };
+
+  // Converting takes what the form shows: unsaved changes (e.g. a customer
+  // just created via "Als neuen Nutzer anlegen") are saved first, so neither
+  // the rental nor the reservation loses them.
+  const handleSaveAndConvert = async (data: ReservationFormValues) => {
+    const savedReservation = await persistReservation(data);
+    if (!savedReservation) return;
+    onSave?.(savedReservation);
+    onConvertToRental?.({
+      ...savedReservation,
+      expand: { items: selectedItems },
+    });
+  };
+
+  const handleConvert = () => {
+    if (!reservation) return;
+    if (isDirty) {
+      form.handleSubmit(handleSaveAndConvert)();
+    } else {
+      onConvertToRental?.(reservation);
     }
   };
 
@@ -475,20 +507,8 @@ export function ReservationDetailSheet({
   };
 
   const handleCreateCustomer = () => {
-    const formValues = form.getValues();
-
-    // Parse customer name into firstname and lastname
-    const nameParts = (formValues.customer_name || "").trim().split(" ");
-    const firstname = nameParts[0] || "";
-    const lastname = nameParts.slice(1).join(" ") || "";
-
     // Prepare customer data from reservation form
-    setNewCustomerData({
-      firstname,
-      lastname,
-      email: formValues.customer_email || undefined,
-      phone: formatPhoneNumber(formValues.customer_phone || "") || undefined,
-    });
+    setNewCustomerData(customerDraftFromContact(form.getValues()));
 
     setShowCustomerSheet(true);
   };
@@ -1144,11 +1164,11 @@ export function ReservationDetailSheet({
                   <Button
                     type="button"
                     variant="secondary"
-                    onClick={() => onConvertToRental(reservation)}
+                    onClick={handleConvert}
                     disabled={isLoading}
                   >
                     <ArrowRightIcon className="size-4 mr-2" />
-                    In Ausleihe umwandeln
+                    {isDirty ? "Speichern und in Ausleihe umwandeln" : "In Ausleihe umwandeln"}
                   </Button>
                 )}
                 <Button

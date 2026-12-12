@@ -11,7 +11,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { toast } from 'sonner';
-import { SaveIcon, XIcon, Grid2x2Check, Blocks,  CheckIcon, ChevronsUpDownIcon, CalendarIcon, TrashIcon, MinusIcon, PlusIcon, PrinterIcon } from 'lucide-react';
+import { SaveIcon, XIcon, Grid2x2Check, Blocks,  CheckIcon, ChevronsUpDownIcon, CalendarIcon, TrashIcon, MinusIcon, PlusIcon, PrinterIcon, UserPlusIcon } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -52,7 +52,7 @@ import { buildCustomerSearchFilter } from '@/lib/filters/filter-utils';
 import { formatDate, formatCurrency, calculateRentalStatus, dateToLocalString, localStringToDate, formatPhoneNumber, formatPhoneNumberForTel, toBusinessDay } from '@/lib/utils/formatting';
 import { cn } from '@/lib/utils';
 import { useIdentity } from '@/hooks/use-identity';
-import { RentalStatus, type Rental, type RentalExpanded, type Customer, type Item } from '@/types';
+import { RentalStatus, type Rental, type RentalExpanded, type Customer, type Item, type Reservation } from '@/types';
 import { getItemStatusLabel, getRentalStatusLabel } from '@/lib/constants/statuses';
 import {
   CUSTOMER_HIGHLIGHT_MEANINGS,
@@ -64,6 +64,8 @@ import { getMultipleItemAvailability, type ItemAvailability } from '@/lib/utils/
 import { getReturnedCopyCount } from '@/lib/utils/partial-returns';
 import { buildPartialReturnUpdate } from '@/lib/utils/partial-return-update';
 import { generateRentalPrintContent } from '@/components/print/rental-print-content';
+import { customerDraftFromContact, reservationNeedsCustomer } from '@/lib/utils/customer-draft';
+import { CustomerDetailSheet } from './customer-detail-sheet';
 import { FormHelpPanel } from './form-help-panel';
 import { DOCUMENTATION } from '@/lib/constants/documentation';
 import { useHelpCollapsed } from '@/hooks/use-help-collapsed';
@@ -179,6 +181,13 @@ export function RentalDetailSheet({
   const [customerSearchOpen, setCustomerSearchOpen] = useState(false);
   const [isSearchingCustomers, setIsSearchingCustomers] = useState(false);
 
+  // Reservation this new rental is converted from, loaded by id so every
+  // entry point (reservation sheet, list row, dashboard) behaves the same.
+  // While it has no registered customer, the sheet shows its contact details
+  // and offers to register them.
+  const [sourceReservation, setSourceReservation] = useState<Reservation | null>(null);
+  const [showCustomerSheet, setShowCustomerSheet] = useState(false);
+
   // Item state
   const [itemSearch, setItemSearch] = useState('');
   const [itemResults, setItemResults] = useState<Item[]>([]);
@@ -197,6 +206,35 @@ export function RentalDetailSheet({
   const [returnedOnPickerOpen, setReturnedOnPickerOpen] = useState(false);
 
   const isNewRental = !rental?.id;
+
+  useEffect(() => {
+    if (!open || !isNewRental || !sourceReservationId) {
+      setSourceReservation(null);
+      return;
+    }
+
+    let cancelled = false;
+    collections
+      .reservations()
+      .getOne<Reservation>(sourceReservationId)
+      .then((reservation) => {
+        if (!cancelled) setSourceReservation(reservation);
+      })
+      .catch((err) => {
+        // Only the contact box is missing then; the rental still works
+        console.error('Error loading source reservation:', err);
+        if (!cancelled) setSourceReservation(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, isNewRental, sourceReservationId]);
+
+  // Contact details to show (and register) while no customer is chosen
+  const reservationContact =
+    sourceReservation && reservationNeedsCustomer(sourceReservation) && !selectedCustomer
+      ? sourceReservation
+      : null;
 
   const form = useForm<RentalFormValues>({
     resolver: zodResolver(rentalSchema),
@@ -503,6 +541,11 @@ export function RentalDetailSheet({
     showCustomerNotifications(customer);
   };
 
+  const handleCustomerCreated = (customer: Customer) => {
+    handleCustomerSelect(customer);
+    toast.success(`Nutzer ${customer.firstname} ${customer.lastname} wurde erstellt`);
+  };
+
   const handleItemSelect = (item: Item) => {
     // Check if item is already selected
     if (selectedItems.some(i => i.id === item.id)) {
@@ -697,9 +740,20 @@ export function RentalDetailSheet({
         // Retry once on failure so a transient network blip doesn't leave the
         // reservation open as "Offen" forever.
         if (sourceReservationId) {
+          // A reservation without registered customer also gets the rental's
+          // customer, so it shows who picked it up.
+          const reservationUpdate: Partial<Reservation> = { done: true };
+          if (
+            selectedCustomer &&
+            sourceReservation?.id === sourceReservationId &&
+            reservationNeedsCustomer(sourceReservation)
+          ) {
+            reservationUpdate.customer_iid = selectedCustomer.iid;
+            reservationUpdate.is_new_customer = false;
+          }
           try {
             await retry(() =>
-              collections.reservations().update(sourceReservationId, { done: true })
+              collections.reservations().update(sourceReservationId, reservationUpdate)
             );
           } catch (err) {
             console.error('Error marking reservation as complete:', err);
@@ -1133,6 +1187,46 @@ export function RentalDetailSheet({
                       </p>
                     )}
                   </div>
+
+                  {/* Contact details from the source reservation */}
+                  {reservationContact && (
+                    <div className="border border-dashed rounded-lg p-4">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1">
+                        Aus der Reservierung
+                      </p>
+                      <p className="font-semibold text-lg">
+                        {reservationContact.customer_name || 'Ohne Namen'}
+                      </p>
+                      <div className="space-y-1 text-sm text-muted-foreground">
+                        {reservationContact.customer_email && (
+                          <p>{reservationContact.customer_email}</p>
+                        )}
+                        {reservationContact.customer_phone && (
+                          <p>
+                            <a
+                              href={`tel:${formatPhoneNumberForTel(reservationContact.customer_phone)}`}
+                              className="hover:underline font-mono text-base text-foreground"
+                              title="Zum Anrufen klicken"
+                            >
+                              {formatPhoneNumber(reservationContact.customer_phone)}
+                            </a>
+                          </p>
+                        )}
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-2">
+                        Noch nicht als Nutzer:in registriert. Bereits registriert? Oben suchen und auswählen.
+                      </p>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => setShowCustomerSheet(true)}
+                        className="w-full mt-3"
+                      >
+                        <UserPlusIcon className="size-4 mr-2" />
+                        Als neuen Nutzer anlegen
+                      </Button>
+                    </div>
+                  )}
 
                   {/* Selected Customer Display */}
                   {selectedCustomer && (
@@ -2060,6 +2154,16 @@ export function RentalDetailSheet({
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      {/* Customer Detail Sheet for registering the reservation's customer */}
+      {sourceReservation && (
+        <CustomerDetailSheet
+          customer={customerDraftFromContact(sourceReservation) as Customer}
+          open={showCustomerSheet}
+          onOpenChange={setShowCustomerSheet}
+          onSave={handleCustomerCreated}
+        />
+      )}
     </>
   );
 }
